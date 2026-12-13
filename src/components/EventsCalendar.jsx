@@ -1,0 +1,150 @@
+import { useMemo, useState } from 'react'
+import { events, eventCategories } from '../data/content.js'
+import { useNow, splitDuration } from '../hooks/useCountdown.js'
+
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+
+// Parse 'YYYY-MM-DD' as a local date (new Date('YYYY-MM-DD') would be UTC).
+const parse = (s) => {
+  const [y, m, d] = s.split('-').map(Number)
+  return new Date(y, m - 1, d)
+}
+const sameDay = (a, b) => a.toDateString() === b.toDateString()
+const fmt = (d, opts) => d.toLocaleDateString('en-PH', opts)
+
+const withDates = events
+  .map((e) => ({ ...e, start: parse(e.date), finish: parse(e.end ?? e.date) }))
+  .sort((a, b) => a.start - b.start)
+
+function occursOn(e, day) {
+  return day >= e.start && day <= e.finish
+}
+
+export default function EventsCalendar() {
+  const now = useNow(1000)
+  const [cats, setCats] = useState(eventCategories)
+  const [cursor, setCursor] = useState(() => new Date(now.getFullYear(), now.getMonth(), 1))
+  const [selected, setSelected] = useState(null)
+
+  const visible = useMemo(() => withDates.filter((e) => cats.includes(e.cat)), [cats])
+  const next = visible.find((e) => e.start > now)
+  const left = next ? splitDuration(next.start - now) : null
+
+  const toggleCat = (c) =>
+    setCats((cur) => (cur.includes(c) ? cur.filter((x) => x !== c) : [...cur, c]))
+
+  // Build a 6-row month grid starting on Sunday.
+  const days = useMemo(() => {
+    const first = new Date(cursor.getFullYear(), cursor.getMonth(), 1)
+    const start = new Date(first)
+    start.setDate(1 - first.getDay())
+    return Array.from({ length: 42 }, (_, i) => {
+      const d = new Date(start)
+      d.setDate(start.getDate() + i)
+      return d
+    })
+  }, [cursor])
+
+  const shiftMonth = (n) => {
+    setSelected(null)
+    setCursor((c) => new Date(c.getFullYear(), c.getMonth() + n, 1))
+  }
+
+  const monthEvents = visible.filter(
+    (e) => e.finish >= days[0] && e.start <= days[41],
+  )
+  const listed = selected ? visible.filter((e) => occursOn(e, selected)) : monthEvents.filter(
+    (e) => e.start.getMonth() === cursor.getMonth() || e.finish.getMonth() === cursor.getMonth(),
+  )
+
+  return (
+    <section id="events" className="events" aria-labelledby="events-title">
+      <div className="section-head row">
+        <div>
+          <h2 id="events-title" className="display">Events</h2>
+        </div>
+        <div className="chips" role="group" aria-label="Filter categories">
+          {eventCategories.map((c) => (
+            <button
+              key={c}
+              aria-pressed={cats.includes(c)}
+              className={`chip chip-${c.toLowerCase()}${cats.includes(c) ? ' is-on' : ''}`}
+              onClick={() => toggleCat(c)}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {next ? (
+        <div className="countdown" aria-label={`Next: ${next.title} in ${left.days} days`}>
+          <div className="countdown-what">
+            <span className="small">Up next · {fmt(next.start, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</span>
+            <strong>{next.title}</strong>
+          </div>
+          <div className="countdown-clock" aria-hidden="true">
+            {Object.entries(left).map(([unit, v]) => (
+              <div key={unit} className="cd-cell">
+                <span className="cd-num">{String(v).padStart(2, '0')}</span>
+                <span className="cd-unit">{unit}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <p className="empty light">No upcoming events in the selected categories.</p>
+      )}
+
+      <div className="cal-wrap">
+        <div className="calendar">
+          <div className="cal-head">
+            <button className="icon-btn" onClick={() => shiftMonth(-1)} aria-label="Previous month">←</button>
+            <h3>{fmt(cursor, { month: 'long', year: 'numeric' })}</h3>
+            <button className="icon-btn" onClick={() => shiftMonth(1)} aria-label="Next month">→</button>
+          </div>
+          <div className="cal-grid" role="grid">
+            {WEEKDAYS.map((w) => <span key={w} className="cal-wd" role="columnheader">{w}</span>)}
+            {days.map((d) => {
+              const dayEvents = monthEvents.filter((e) => occursOn(e, d))
+              const outside = d.getMonth() !== cursor.getMonth()
+              const isSel = selected && sameDay(selected, d)
+              return (
+                <button
+                  key={d.toISOString()}
+                  role="gridcell"
+                  className={`cal-day${outside ? ' is-outside' : ''}${sameDay(d, now) ? ' is-today' : ''}${isSel ? ' is-selected' : ''}`}
+                  onClick={() => setSelected(isSel ? null : d)}
+                  aria-label={`${fmt(d, { month: 'long', day: 'numeric' })}${dayEvents.length ? `, ${dayEvents.length} event` : ''}`}
+                >
+                  <span>{d.getDate()}</span>
+                  <span className="dots">
+                    {dayEvents.map((e) => <i key={e.title} className={`dot dot-${e.cat.toLowerCase()}`} />)}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        <div className="agenda">
+          <h3>{selected ? fmt(selected, { weekday: 'long', month: 'long', day: 'numeric' }) : 'This month'}</h3>
+          {listed.length === 0 && <p className="small">Nothing scheduled. Try the arrows to browse other months.</p>}
+          <ul>
+            {listed.map((e) => (
+              <li key={e.title} className={`agenda-item cat-${e.cat.toLowerCase()}`}>
+                <span className="agenda-date">
+                  {fmt(e.start, { month: 'short', day: 'numeric' })}
+                  {e.end && ` – ${fmt(e.finish, { month: 'short', day: 'numeric' })}`}
+                </span>
+                <strong>{e.title}</strong>
+                <span className="agenda-cat">{e.cat}{e.sample && ' · sample'}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="fineprint">Prototype schedule: events tagged “sample” stand in for the official academic calendar.</p>
+        </div>
+      </div>
+    </section>
+  )
+}
