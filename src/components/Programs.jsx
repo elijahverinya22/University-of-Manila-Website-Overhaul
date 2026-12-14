@@ -1,0 +1,83 @@
+import { useState } from 'react'
+import { programs } from '../data/content.js'
+import { catalog, findPrograms, programLink, official } from '../data/explore.js'
+import { useSaved } from '../hooks/useSaved.js'
+import CollegeMark, { COLLEGES } from './CollegeMark.jsx'
+import { Field, Icon, PageTitle } from './UI.jsx'
+import { Office } from './Resources.jsx'
+
+function Mark({item}) {
+  const name=item.graduate?'School of Graduate Studies':item.name
+  return COLLEGES[name]?<CollegeMark name={name} variant="compact" className="emblem"/>:<Icon name="book" size={36}/>
+}
+
+function NextSteps({item}) {
+  return <div className="actions">
+    {item.level==='Basic Education'?<a className="btn btn-solid" href="#directory/7">Contact the principal <Icon/></a>:
+      <a className="btn btn-solid" href={'#admissions/'+item.id}>Plan enrollment <Icon/></a>}
+    <a className="text-btn" href="#tuition">Tuition & aid <Icon/></a>
+  </div>
+}
+
+export default function Programs({program,compare,selected,setSelected}) {
+  const [q,setQ]=useState('')
+  const [level,setLevel]=useState('Undergraduate')
+  const [previous,setPrevious]=useSaved('um-recent',[])
+  const items=catalog.filter(p=>selected.includes(p.id))
+  const results=q.trim()?findPrograms(q):catalog.filter(p=>p.level===level)
+  const toggle=p=>setSelected(selected.includes(p.id)?selected.filter(id=>id!==p.id):[...selected,p.id])
+  const remember=p=>setPrevious([p.id,...previous.filter(id=>id!==p.id)].slice(0,3))
+  const selector=p=>{
+    const on=selected.includes(p.id)
+    return <button className="pick" aria-pressed={on} disabled={!on&&items.length>=3}
+      aria-label={'Compare '+p.name} onClick={()=>toggle(p)}><Icon name={on?'check':'plus'} size={17}/>{on?'Selected':'Compare'}</button>
+  }
+  const compareLink=<a className="text-btn" href="#compare">Compare ({items.length}/3) <Icon/></a>
+
+  if(compare)return <section className="page">
+    <PageTitle title="Compare programs">Choose two or three interests to compare their focus and the offices to contact.</PageTitle>
+    <div className="split"><a className="text-btn" href="#programs"><Icon name="left"/> {items.length?'Edit selection':'Choose programs'}</a>
+      {items.length>0 && <button className="text-btn" onClick={()=>setSelected([])}>Clear selection</button>}</div>
+    {items.length===1 && <p className="hint">Choose one more entry to compare.</p>}
+    <div className="comparisons">{items.map(p=><article key={p.id}>
+      <div className="split"><Mark item={p}/><button className="icon-btn" aria-label={'Remove '+p.name} onClick={()=>toggle(p)}><Icon name="close"/></button></div>
+      <h2><a href={programLink(p)}>{p.name}</a></h2>
+      <dl>{[['Level',p.level],['Focus',p.focus],['Contact',p.office.title],['Location',p.office.location]].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <NextSteps item={p}/>
+    </article>)}</div>
+  </section>
+
+  if(program)return <section className="page detail">
+    <div className="split"><span className="eyebrow">{program.level}</span>{compareLink}</div>
+    <div className="details-grid">
+      <div><Mark item={program}/><h1>{program.name}</h1>
+        <p className="lede">{program.focus}</p>
+        <p>{program.note} {program.college?'This listing is for a college or school. Contact UM to confirm the specific degree offered.':'Contact the department to confirm the current curriculum.'}</p>
+        <NextSteps item={program}/></div>
+      <aside><Office office={program.office}/>{selector(program)}</aside>
+    </div>
+    <div className="split"><a className="text-btn" href="#programs"><Icon name="left"/> Back to results</a>
+      <a className="text-btn" href={official.academic}>Official academics page <Icon name="out"/></a></div>
+  </section>
+
+  return <section className="page">
+    <PageTitle title="Program finder">Explore UM’s schools, colleges and graduate degrees.</PageTitle>
+    <div className="split finder">
+      <Field label="Search all levels" placeholder="Search all levels, e.g. BSCS, law, MBA" value={q} setValue={setQ}/>
+      {compareLink}
+    </div>
+    <div className="chips">
+      {programs.map(g=><button key={g.level} className={'chip '+(!q.trim()&&g.level===level?'is-on':'')}
+        aria-pressed={!q.trim()&&g.level===level} onClick={()=>{setLevel(g.level);setQ('')}}>{g.level} ({g.items.length})</button>)}
+    </div>
+    <p className="hint" role="status">{results.length} {results.length===1?'result':'results'}{q.trim()?' across all levels':''} · {items.length===3?'Comparison full. Deselect one to add another.':'Select up to three to compare.'}</p>
+    {!results.length && <p>No match found. <button className="text-btn" onClick={()=>setQ('')}>Clear search</button> or <a href="#directory">ask an office</a>.</p>}
+    {results.map(p=><div className="course" key={p.id}>
+      <a href={programLink(p)} onClick={()=>remember(p)}><Mark item={p}/>
+        <span>{p.name}<small>{p.level} · {p.focus}</small></span><Icon/></a>
+      {selector(p)}
+    </div>)}
+    {previous.length>0 && <div className="recent"><div className="split"><h2>Recently viewed</h2><button className="text-btn" onClick={()=>setPrevious([])}>Clear history</button></div>
+      {previous.map(id=>catalog.find(p=>p.id===id)).filter(Boolean).map(p=><a key={p.id} className="result" href={programLink(p)}>{p.name}<Icon/></a>)}</div>}
+  </section>
+}

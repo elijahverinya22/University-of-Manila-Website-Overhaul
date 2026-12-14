@@ -1,0 +1,114 @@
+import { useEffect, useRef, useState } from 'react'
+import { Icon } from './UI.jsx'
+import { reply, suggestions } from '../data/assistant.js'
+
+const GREETING = {
+  from: 'bot',
+  text: 'Magandang araw! I’m the UM campus assistant. What would you like to know?',
+}
+
+export default function Assistant({page}) {
+  const launcher=useRef(null)
+  const prompts = {admissions:['Requirements','Transferee','How do I apply?'],tuition:['Scholarships','Magkano ang tuition?','Contact'],programs:['Graduate programs','Requirements','Tuition'],campus:['Where are you?','Contact'],events:['Next event','Contact']}
+  useEffect(()=>{setOpen(false)},[page])
+  const [open, setOpen] = useState(false)
+  const [mounted, setMounted] = useState(false)
+  const [messages, setMessages] = useState([GREETING])
+  const [input, setInput] = useState('')
+  const logRef = useRef(null)
+  const inputRef = useRef(null)
+
+  useEffect(() => {
+    logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: 'smooth' })
+  }, [messages])
+
+  useEffect(() => {
+    if (open && mounted) inputRef.current?.focus()
+  }, [open,mounted])
+
+  // The chat stays mounted for the length of its closing animation, then goes.
+  useEffect(() => {
+    if (open) { setMounted(true); return }
+    const gone = setTimeout(() => setMounted(false), 400)
+    return () => clearTimeout(gone)
+  }, [open])
+
+  useEffect(() => {
+    const onKey = e => { if(open && e.key==='Escape'&&!document.querySelector('dialog[open]')){setOpen(false);launcher.current?.focus()} }
+    if(!open)return
+    const away=e=>{if(!launcher.current?.parentElement.contains(e.target))setOpen(false)}
+    document.addEventListener('pointerdown',away)
+    document.addEventListener('focusin',away)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown',away)
+      document.removeEventListener('focusin',away)
+    }
+  }, [open])
+
+  const send = (text) => {
+    const t = text.trim()
+    if (!t) return
+    setMessages((m) => [...m, { from: 'me', text: t }, { from: 'bot', ...reply(t) }])
+    setInput('')
+  }
+
+  return (
+    <div className={`assistant${open ? ' is-open' : ''}`}>
+      <button ref={launcher} className="plain-icon fab" title={open?'Close campus assistant':'Ask UM'}
+        onClick={()=>setOpen(o=>!o)} aria-expanded={open}
+        aria-label={open?'Close campus assistant':'Ask UM campus assistant'}>
+        <Icon name={open?'close':'chat'} size={22}/>
+      </button>
+      {mounted && (
+        <div className={`chat${open ? '' : ' is-closing'}`} role="dialog" aria-label="UM campus assistant" inert={!open}>
+          <div className="chat-head">
+            <div>
+              <strong>Campus Assistant</strong>
+              <span className="small">UM information guide</span>
+            </div>
+            <button className="text-btn" onClick={()=>setMessages([GREETING])}>Clear</button>
+          </div>
+
+          <div className="chat-log" ref={logRef} aria-live="polite">
+            {messages.map((m, i) => (
+              <div key={i} className={`bubble ${m.from}`}>
+                <p>{m.text}</p>
+                {m.link && (
+                  <a href={m.link} className="bubble-link" onClick={() => setOpen(false)}>Open page</a>
+                )}
+              </div>
+            ))}
+          </div>
+
+          <div className="chat-suggest">
+            {(prompts[page]||suggestions).map((s) => (
+              <button key={s} className="chip small-chip" onClick={() => send(s)}>{s}</button>
+            ))}
+          </div>
+
+          <form
+            className="chat-input"
+            onSubmit={(e) => {
+              e.preventDefault()
+              send(input)
+            }}
+          >
+            <label htmlFor="chat-text" className="sr-only">Your question</label>
+            <input
+              id="chat-text"
+              ref={inputRef}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Ask about enrollment, fees…"
+              autoComplete="off"
+            />
+            <button type="submit" className="btn btn-solid" disabled={!input.trim()}>Send</button>
+          </form>
+        </div>
+      )}
+
+    </div>
+  )
+}

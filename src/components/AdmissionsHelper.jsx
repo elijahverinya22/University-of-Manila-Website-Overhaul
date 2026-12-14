@@ -1,0 +1,122 @@
+import { Fragment, useEffect, useRef, useState } from 'react'
+import { applicantTypes, admissionSteps, scholarships, tuitionRange } from '../data/content.js'
+import { catalog, official } from '../data/explore.js'
+import { useSaved } from '../hooks/useSaved.js'
+import { Icon, PageTitle, Modal } from './UI.jsx'
+
+const steps=['Applicant','Checklist','Tuition & aid','Review']
+const peso=n=>'₱'+n.toLocaleString('en-PH')
+const range=percent=>[tuitionRange.min,tuitionRange.max].map(n=>peso(Math.round(n*(100-percent)/100))).join(' – ')
+const blank={typeId:'freshman',checked:{},perks:[],choice:'',step:0}
+
+function Aid({matches,toggle,summary}){
+  const [example,setExample]=useState('')
+  return <div className="aid">
+    <div>
+      <h2>{summary?'Possible scholarships':'Find possible scholarships'}</h2>
+      {!summary && <p>Choose what applies to you. UM decides eligibility and award amounts.</p>}
+      {!matches.length && summary && <p>No options selected.</p>}
+      <div className="benefits">
+        {(summary?matches:scholarships).map(s=><Fragment key={s.id}>
+          {!summary && <button className="pick" onClick={()=>{toggle(s.id);if(example===s.id)setExample('')}}
+            aria-pressed={matches.includes(s)}>
+            <Icon name={matches.includes(s)?'check':'plus'} size={17}/>{s.q}
+          </button>}
+          {matches.includes(s) && <article className="award">
+            <strong>{s.name}</strong><p>{s.benefit}</p>
+            {!summary && s.pct!=null && <>
+              <button className="text-btn" aria-expanded={example===s.id}
+                onClick={()=>setExample(example===s.id?'':s.id)}>
+                {example===s.id?'Hide calculation':'Preview '+s.pct+'% discount'}
+              </button>
+              {example===s.id && <p role="status">With a {s.pct}% discount, estimated tuition is <b>{s.pct===100?'₱0':range(s.pct)}</b>. Other fees may still apply. This example uses one award only.</p>}
+            </>}
+          </article>}
+        </Fragment>)}
+      </div>
+    </div>
+    <aside className="cost">
+      <div className="eyebrow">Tuition per semester</div><strong>{range(0)}</strong>
+      <p>UM’s approximate range for many programs. Actual tuition and other fees vary.</p>
+      <a href={official.aid}>Official scholarship terms ↗</a>
+      <a href="#directory/1">Ask Accounting →</a>
+    </aside>
+  </div>
+}
+
+export default function AdmissionsHelper({initial,tuitionOnly}){
+  const [saved,setSaved,persisted]=useSaved('um-admissions-v1',blank)
+  const [reset,setReset]=useState(false)
+  const data={...blank,...saved}
+  const {step,choice,perks,checked}=data
+  const type=applicantTypes.find(a=>a.id===data.typeId)??applicantTypes[0]
+  const done=checked[type.id]||[]
+  const matches=scholarships.filter(s=>perks.includes(s.id))
+  const program=catalog.find(p=>p.id===choice)
+  const heading=useRef(null)
+  const patch=values=>setSaved(prev=>({...prev,...values}))
+  const toggle=(list,v)=>list.includes(v)?list.filter(i=>i!==v):[...list,v]
+  const change=step=>{patch({step});heading.current?.focus();window.scrollTo({top:0,behavior:'instant'})}
+  useEffect(()=>{
+    const target=catalog.find(p=>p.id===initial)
+    if(target){
+      // Apply the deep link once so reloading cannot undo a new choice or reset.
+      history.replaceState(history.state, "", "#admissions")
+      setSaved(prev=>({...prev,step:0,choice:target.id,typeId:target.graduate?'graduate':prev.typeId==='graduate'?'freshman':prev.typeId||'freshman'}))
+    }
+  },[initial,setSaved])
+  const aid=<Aid matches={matches} toggle={id=>patch({perks:toggle(perks,id)})} summary={!tuitionOnly&&step===3}/>
+  if(tuitionOnly)return <section className="page">
+    <PageTitle title="Tuition & aid">Explore possible tuition discounts before planning your enrollment.</PageTitle>
+    {aid}<div className="actions"><a className="btn btn-solid" href="#admissions">Open admission planner <Icon/></a></div>
+  </section>
+
+  const checklist=<div className="documents">
+    <div className="split"><h2>{type.label} requirements</h2>
+      <strong role="status">{done.length} of {type.requirements.length} ready</strong></div>
+    <progress value={done.length} max={type.requirements.length} aria-label="Checklist completion"/>
+    {type.requirements.map((r,i)=><label className="requirement" key={r}>
+      <input type="checkbox" checked={done.includes(i)} onChange={()=>patch({checked:{...checked,[type.id]:toggle(done,i)}})}/>{r}</label>)}
+    {type.notes.map(n=><p key={n} className="note">{n}</p>)}
+    {done.length===type.requirements.length && <p className="celebrate">Checklist complete. Confirm the next steps with UM before submitting your documents.</p>}
+  </div>
+  return <section className="page planner">
+    <div ref={heading} tabIndex={-1}><PageTitle title="Admission planner">Prepare for enrollment here. Applications are submitted through UM.</PageTitle></div>
+    <div className="split save-status"><span role="status">{persisted?'Progress saved on this device':'Storage unavailable. Print your checklist before leaving.'}</span>
+      <button className="text-btn" onClick={()=>setReset(true)}>Reset plan</button></div>
+    <nav className="planner-nav" aria-label="Planning steps">
+      {steps.map((s,i)=><button key={s} aria-current={step===i?'step':undefined} onClick={()=>change(i)}><b>{i+1}</b>{s}</button>)}
+    </nav>
+    {step===0 && <div className="profile">
+      <fieldset><legend>Which describes you?</legend>
+        {applicantTypes.map(t=><label key={t.id}><input type="radio" name="applicant" checked={type===t}
+          onChange={()=>patch({typeId:t.id,choice:(t.id==='graduate')===program?.graduate?choice:''})}/>
+          <span><strong>{t.label}</strong><small>{t.blurb}</small></span></label>)}</fieldset>
+      <div><label className="select-label">Preferred college or program
+        <select value={choice} onChange={e=>patch({choice:e.target.value})}><option value="">Still deciding</option>
+          {catalog.filter(p=>type.id==='graduate'?p.graduate:p.college).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>
+        </label><a href="#programs">Explore programs</a> · <a href="#directory/7">Basic education inquiries</a>
+        <h2>UM admission process</h2><ol>{admissionSteps.map(s=><li key={s}>{s}</li>)}</ol>
+        <a href={official.admissions}>Read UM’s admission rules ↗</a>
+      </div>
+    </div>}
+    {step===1 && checklist}
+    {step===2 && aid}
+    {step===3 && <div className="review">
+      <h2>Your plan · {program?.name||'Program undecided'}</h2>{checklist}{aid}
+      <p>Confirm deadlines, program requirements and fees with UM. This plan does not submit an application.</p>
+      <div className="actions"><button className="btn btn-solid" onClick={()=>window.print()}>Print / Save PDF</button>
+        <a className="btn btn-ghost" href={official.admissions}>Official admissions <Icon name="out"/></a>
+        <a href="#directory/0">Contact the Registrar</a></div>
+    </div>}
+    <div className="planner-controls split">
+      {step>0?<button className="text-btn" onClick={()=>change(step-1)}><Icon name="left"/> Back</button>:<span/>}
+      {step<3 && <button className="btn btn-solid" onClick={()=>change(step+1)}>{['View checklist','Explore tuition','Review plan'][step]} <Icon/></button>}
+    </div>
+    {reset && <Modal title="Reset your plan?" close={()=>setReset(false)}>
+      <p>This clears all saved checklists, program choice and scholarship selections on this device.</p>
+      <div className="actions"><button className="btn btn-ghost" onClick={()=>setReset(false)}>Cancel</button>
+        <button className="btn btn-solid" onClick={()=>{setSaved(blank);setReset(false);window.scrollTo(0,0)}}>Reset plan</button></div>
+    </Modal>}
+  </section>
+}
