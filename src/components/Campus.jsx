@@ -19,7 +19,6 @@ export default function Campus() {
     </div>
     <div className="scenes gallery">{shots.map((s,i)=><button key={s.src} onClick={()=>setIndex(i)}>
       <img src={s.src} alt={s.alt} loading="lazy"/><span>{s.title}<Icon name="plus"/></span></button>)}</div>
-    <p className="hint">Photos courtesy of the University of Manila.</p>
     {photo && <Modal title={photo.title} close={()=>{setIndex(null);setLens(false)}}
       onKeyDown={e=>{if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1)}}>
         <div className="enlarged"><img src={photo.src} alt={photo.alt}/>{lens && <PhotoLens src={photo.src} fit="contain"/>}</div>

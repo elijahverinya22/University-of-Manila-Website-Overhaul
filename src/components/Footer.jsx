@@ -11,7 +11,7 @@ export default function Footer(){
       <div><h2>Resources</h2><a href="#services">Student services</a><a href="#events">Academic calendar</a><a href={official.alumni}>Alumni ↗</a></div>
       <div><h2>Get in touch</h2><a href="#contact">Visit campus</a><a href="#directory">Office directory</a><a href={'mailto:'+contact.email}>{contact.email}</a></div>
     </div>
-    <div className="footer-base"><span>HCI student redesign, independent of the official university website. Photos and content © <a href="https://www.um.edu.ph/">University of Manila</a>.</span>
+    <div className="footer-base"><span>© {new Date().getFullYear()} University of Manila — {university.motto}. All rights reserved.</span>
       <button className="text-btn" onClick={()=>{window.scrollTo(0,0);document.querySelector('.brand').focus({preventScroll:true})}}>Back to top <Icon name="up" size={16}/></button></div>
   </footer>
 }

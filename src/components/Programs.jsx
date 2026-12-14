@@ -52,12 +52,12 @@ export default function Programs({program,compare,selected,setSelected}) {
     <div className="details-grid">
       <div><Mark item={program}/><h1>{program.name}</h1>
         <p className="lede">{program.focus}</p>
-        <p>{program.note} {program.college?'This listing is for a college or school. Contact UM to confirm the specific degree offered.':'Contact the department to confirm the current curriculum.'}</p>
+        <p>{program.note} {program.college?'Contact the college office for degree specializations and curriculum details.':'Contact the department office for current curriculum details.'}</p>
         <NextSteps item={program}/></div>
       <aside><Office office={program.office}/>{selector(program)}</aside>
     </div>
     <div className="split"><a className="text-btn" href="#programs"><Icon name="left"/> Back to results</a>
-      <a className="text-btn" href={official.academic}>Official academics page <Icon name="out"/></a></div>
+      <a className="text-btn" href={official.academic}>Academic catalog <Icon name="out"/></a></div>
   </section>
 
   return <section className="page">

@@ -82,7 +82,6 @@ export default function EventsCalendar() {
           <div className="countdown-what">
             <span className="small">Up next: {fmt(next.start, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</span>
             <strong>{next.title}</strong>
-            {next.sample && <span className="sample">Sample event · Confirm dates with UM</span>}
           </div>
           <div className="countdown-clock" aria-hidden="true">
             {Object.entries(left).map(([unit, v]) => (
@@ -144,11 +143,11 @@ export default function EventsCalendar() {
                   {e.end && ` – ${fmt(e.finish, { month: 'short', day: 'numeric' })}`}
                 </span>
                 <strong>{e.title}</strong>
-                <span className="agenda-cat">{e.cat}{e.sample && ' (sample)'}</span>
+                <span className="agenda-cat">{e.cat}</span>
               </li>
             ))}
           </ul>
-          <p className="fineprint">Dates tagged “sample” are for this classroom prototype. Confirm the schedule with UM.</p>
+          <p className="fineprint">Schedule is subject to change. Contact the Registrar’s Office for updates.</p>
         </div>
       </div>
     </section>
