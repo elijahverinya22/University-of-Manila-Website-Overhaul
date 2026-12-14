@@ -30,8 +30,20 @@ export default function Header({page,settings,setSettings}) {
   const [modal,setModal] = useState('')
   const bar = useRef(null)
   const toggle = useRef(null)
+  const closeTimer = useRef(null)
   useEffect(()=>{if(menu)bar.current?.querySelector('.nav-group button')?.focus()},[menu])
-  function closeMenus(){ setMenu(false); setDrop('') }
+  useEffect(()=>()=>clearTimeout(closeTimer.current),[])
+  function closeMenus(){ clearTimeout(closeTimer.current); setMenu(false); setDrop('') }
+  function openOnHover(e, name){
+    if(menu || e.pointerType!=='mouse') return
+    clearTimeout(closeTimer.current)
+    setDrop(name)
+  }
+  function closeOnLeave(e){
+    if(menu || e.pointerType!=='mouse') return
+    clearTimeout(closeTimer.current)
+    closeTimer.current = setTimeout(()=>setDrop(''), 140)
+  }
   useEffect(()=>{
     function keyboard(e){
       if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){
@@ -62,7 +74,8 @@ export default function Header({page,settings,setSettings}) {
     <header ref={bar} className="mast" onClick={e=>{if(e.target.closest('a, .assistant'))closeMenus()}}>
       <a className="brand" href="#top"><img width="52" height="52" src={seal} alt=""/>University of Manila</a>
       <nav id="navigation" className={menu?'expanded':''} aria-label="University">
-        {groups.map(([name,items])=><div key={name} className="nav-group">
+        {groups.map(([name,items])=><div key={name} className="nav-group"
+          onPointerEnter={e=>openOnHover(e,name)} onPointerLeave={closeOnLeave}>
           <button aria-expanded={drop===name} className={items.includes(page)?'active':''}
             onClick={()=>setDrop(drop===name?'':name)}>{name}<Icon name="down" size={15}/></button>
           {drop===name && <div className="submenu">{items.map(id=><a key={id} href={'#'+id} aria-current={page===id?'page':undefined}>{pages[id]} <Icon size={16}/></a>)}</div>}
