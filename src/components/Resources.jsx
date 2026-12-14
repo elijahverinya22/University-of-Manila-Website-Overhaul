@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useReorder } from '../hooks/useMotion.js'
 import { offices, matches, official, officeLink } from '../data/explore.js'
 import { contact } from '../data/content.js'
 import { Field, Icon, PageTitle } from './UI.jsx'
@@ -14,6 +15,7 @@ export function Office({office}) {
 
 export function Directory({detail}){
   const [q,setQ]=useState('')
+  const list=useReorder(q+'|'+detail)
   const office=/^\d+$/.test(detail)?offices[detail]:undefined
   const rows=office?[office]:offices.filter(o=>matches(q,o.title,o.location,o.topic))
   return <section className="page">
@@ -22,7 +24,7 @@ export function Directory({detail}){
       <Field label="Search offices" value={q} setValue={setQ} placeholder="Registrar, tuition, library…"/>}
     <p className="hint" role="status">{rows.length} {rows.length===1?'office':'offices'} · <a href={official.directory}>University directory ↗</a></p>
     {!rows.length && <button className="text-btn" onClick={()=>setQ('')}>Clear search</button>}
-    <div className="office-grid">{rows.map(o=><Office key={o.title} office={o}/>)}</div>
+    <div ref={list} className="office-grid">{rows.map(o=><Office key={o.title} office={o}/>)}</div>
     <p className="hint">For seven-digit local numbers, call <a href="tel:+63287355085">(02) 8735-5085</a> and ask to be connected to the office.</p>
     <a href="#contact" className="btn btn-solid">Campus directions <Icon/></a>
   </section>

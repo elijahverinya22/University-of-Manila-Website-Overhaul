@@ -1,9 +1,11 @@
 import { seal, contact, university } from '../data/content.js'
 import { official } from '../data/explore.js'
+import { useInView } from '../hooks/useInView.js'
 import { Icon } from './UI.jsx'
 
 export default function Footer(){
-  return <footer className="footer">
+  const [ref,visible] = useInView({threshold:0.05})
+  return <footer ref={ref} className="footer" data-visible={visible}>
     <div className="foot-content">
       <div><a className="brand" href="#top"><img src={seal} width="44" height="44" alt=""/>University of Manila</a>
         <p>{university.closingLine}</p></div>

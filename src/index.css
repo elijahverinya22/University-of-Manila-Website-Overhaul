@@ -129,11 +129,6 @@ section { padding: clamp(44px, 6vw, 92px) var(--pad); position: relative; }
 .hero-counter { display: flex; align-items: flex-end; gap: 16px; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
 .hero-counter:hover .counter-num { color: var(--green-bright); }
 .counter-num { transition: color .25s; }
-.counter-label.is-rewound { max-width: 26ch; }
-.counter-label.is-out { opacity: 0; transform: translateY(-10px); filter: blur(4px); transition: opacity .26s ease-in, transform .26s ease-in, filter .26s ease-in; }
-.counter-label.is-in { animation: label-in .52s var(--ease) both; }
-@keyframes label-in { from { opacity: 0; transform: translateY(12px); filter: blur(4px); } }
-
 /* Scroll highlighter (useScrollHighlight.js): same gold and ink as selecting text with the cursor. */
 .hl {
   --p: 0;

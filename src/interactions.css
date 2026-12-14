@@ -1,0 +1,122 @@
+/* Interaction feedback */
+.btn-solid {isolation:isolate;position:relative;overflow:hidden}
+.btn-solid::before {
+  content:"";position:absolute;inset:0;background:var(--green-2);z-index:-1;
+  transform:scaleX(0);transform-origin:left;transition:transform .32s var(--ease)
+}
+.milestone-actions .btn-solid::before {background:#ffdc77}
+.btn-solid:hover {background:var(--green)}
+.btn-solid:is(:hover,:focus-visible)::before {transform:scaleX(1)}
+.btn:active,.icon-btn:active,.pick:active {scale:.98}
+:is(.btn,.icon-btn,.pick,.result,.requirement,.profile fieldset label,.find-field,.select-label select) {
+  transition:background-color .18s,color .18s,box-shadow .18s,border-color .18s,scale .14s,transform .2s var(--ease)
+}
+.select-label select:focus,.find-field:focus-within {border-color:var(--green-bright)}
+.text-btn,.heritage a,.foot-content div>a:not(.brand) {
+  position:relative;text-decoration:none;
+  background-image:linear-gradient(currentColor,currentColor);
+  background-repeat:no-repeat;background-position:left calc(50% + .85em);
+  background-size:0 1px;transition:background-size .25s var(--ease)
+}
+.foot-content div>a:not(.brand) {width:fit-content}
+:is(.text-btn,.heritage a,.foot-content div>a:not(.brand)):is(:hover,:focus-visible) {
+  text-decoration:none;background-size:100% 1px
+}
+@keyframes arrow-pass {
+  0% {transform:translate(0)}
+  46% {transform:translate(var(--dx),var(--dy));opacity:0}
+  47% {transform:translate(calc(-1 * var(--dx)),calc(-1 * var(--dy)));opacity:0}
+  100% {transform:translate(0);opacity:1}
+}
+[data-icon=out] {--dx:90%;--dy:-90%}
+[data-icon=right] {--dx:90%;--dy:0%}
+[data-motion=full] :is(a,button):is(:hover,:focus-visible) svg:is([data-icon=out],[data-icon=right]) path {
+  animation:arrow-pass .36s ease-out
+}
+[data-motion=full] .quick a:hover svg:last-child {transform:none}
+.chips[data-indicator] {position:relative;isolation:isolate}
+[data-motion=full] .chips[data-indicator]::before {
+  content:"";position:absolute;left:0;top:0;width:var(--w);height:var(--h);border-radius:999px;
+  background:var(--green);z-index:-1;pointer-events:none;
+  transform:translate(var(--x),var(--y));transition:transform .25s var(--ease),width .25s var(--ease)
+}
+[data-motion=full] .chips[data-indicator] .chip.is-on {background:transparent;border-color:var(--green)}
+.chip,.profile select {cursor:pointer}
+
+/* Track the step independently from the number of documents actually ready. */
+.planner-nav {position:relative}
+.planner-nav::after {position:absolute;left:0;bottom:0;height:2px;transform:scaleX(var(--step))}
+.planner-nav [aria-current] {z-index:1}
+.planner-nav b:has(svg) {background:var(--green);color:var(--paper)}
+.planner-nav b {transition:background-color .24s,color .24s;flex:none}
+.check-track {background:var(--paper-2);height:9px;margin:19px 0 8px;border-radius:99px;overflow:hidden}
+.check-track i {background:var(--green)}
+.documents progress.sr-only {width:1px;height:1px;margin:0}
+.check-box {position:relative;display:grid;place-items:center;flex:none}
+.check-box svg {display:none}
+@media screen and (forced-colors:none) {
+  .check-box input {appearance:none;border:1.5px solid var(--green);border-radius:5px;cursor:pointer;transition:background-color .16s}
+  .check-box input:checked {background:var(--green)}
+  .check-box input:checked+svg {display:block;position:absolute;color:var(--paper);pointer-events:none}
+}
+[data-icon=check] path {stroke-dasharray:1;animation:mark .26s ease-out}
+.celebrate svg {vertical-align:middle}
+@keyframes next-step {from {opacity:0;transform:translateX(var(--slide))}}
+[data-motion=full] .planner-step {animation:next-step .28s var(--ease)}
+.celebrate,.award {animation:rise .24s var(--ease)}
+
+/* Scroll-linked archive */
+.milestones {position:relative;border-color:var(--paper-2)}
+.milestones::before {content:"";position:absolute;top:0;left:-2px;width:2px;height:var(--length);background:var(--accent)}
+.milestone[data-reached=true]:not(.is-active)::before {background:var(--accent);border-color:#97731e}
+.milestone.is-active::before {box-shadow:0 0 0 4px var(--paper),0 0 0 5px var(--accent)}
+.milestone-figure img {transition:filter .5s}
+[data-motion=full] .milestone:not(.is-active) .milestone-figure img {filter:grayscale(.65)}
+@media(max-width:860px) {.milestone.is-cta::before {left:-21px}}
+
+/* Motif-specific hover motion stays inside each seal. */
+[data-motion=full] .mk-icon {transform-origin:100px 100px;transition:scale .35s var(--ease)}
+[data-motion=full] .emblem:is(:hover,:focus-visible) .mk-icon {scale:1.055}
+[data-motion=full] .emblem {
+  & :is(.balance,.mk-icon>g>path,.mk-icon>g>ellipse:not([transform]),.mk-icon>g>rect) {
+    transform-box:fill-box;transform-origin:center;transition:rotate .55s var(--ease),scale .5s var(--ease),translate .5s var(--ease)
+  }
+  &[data-motif=engineering]:hover .mk-icon>g>path:first-child {rotate:30deg}
+  &[data-motif=business]:hover rect {transform-origin:bottom;scale:1 1.12}
+  &[data-motif=law] .balance {transform-origin:50% 6%}
+  &[data-motif=law]:hover .balance {rotate:-6deg}
+  &[data-motif=education]:hover .mk-icon path:nth-child(2) {transform-origin:bottom;scale:1 1.2;rotate:8deg}
+  &[data-motif=graduate]:hover .mk-icon path:last-child {scale:1.13 1}
+  &[data-motif=foreign-service]:hover ellipse {scale:.6 1}
+  &[data-motif=computer-science]:hover rect:nth-child(2) {scale:1.25}
+  &[data-motif=hospitality]:hover ellipse:nth-child(4) {translate:0 -5px}
+  &[data-motif=liberal-arts]:hover .mk-icon>g {transform-origin:center;rotate:5deg}
+  &[data-motif=criminology]:hover .mk-icon>g>path:first-child {translate:0 -4px}
+}
+
+/* Light mode avoids large moving surfaces and continuously running effects. */
+html:not([data-motion=full]) {
+  .archive-bg,.pause {display:none}
+  .archive-img,.counter-label,.hero-statue {filter:none;transform:none;transition:none}
+  .hero-statue {filter:none!important}
+  .archive-img {transition:opacity .15s}
+  .marquee-track {animation:none;flex-wrap:wrap;width:auto;padding-inline:var(--pad)}
+  .marquee-track span:nth-child(n+5) {display:none}
+  .marquee-track span {white-space:normal;overflow-wrap:anywhere;font-size:clamp(24px,6.5vw,52px)}
+  .why-card {transform:none;opacity:1}
+  .milestone.is-active>* {transform:none}
+  .feature-photo img,.planner-step,.chat,.award,.celebrate,.bubble,.submenu,.tw-latin {animation:fade-in .16s ease-out}
+  .hero-counter::after,.tw-latin,.tw-meaning,.heritage {transition-duration:.18s}
+}
+html.still .btn:hover,html.still .quick a:hover svg:last-child {transform:none}
+html.still :is(.btn,.icon-btn,.pick):active {scale:1}
+html.still .overlay::backdrop {animation:none}
+@media print {
+  *,*::before,*::after {animation:none!important;transition:none!important}
+}
+.simple-lens {
+  position:absolute;inset:0;width:100%;height:100%;z-index:3;
+  opacity:0;cursor:zoom-in
+}
+.simple-lens:hover {opacity:1;transform:scale(2);cursor:zoom-out}
+@media(hover:none) {.simple-lens {display:none}}

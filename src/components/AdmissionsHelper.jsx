@@ -46,6 +46,7 @@ function Aid({matches,toggle,summary}){
 
 export default function AdmissionsHelper({initial,tuitionOnly}){
   const [saved,setSaved,persisted]=useSaved('um-admissions-v1',blank)
+  const [direction,setDirection]=useState(0)
   const [reset,setReset]=useState(false)
   const data={...blank,...saved}
   const {step,choice,perks,checked}=data
@@ -56,7 +57,7 @@ export default function AdmissionsHelper({initial,tuitionOnly}){
   const heading=useRef(null)
   const patch=values=>setSaved(prev=>({...prev,...values}))
   const toggle=(list,v)=>list.includes(v)?list.filter(i=>i!==v):[...list,v]
-  const change=step=>{patch({step});heading.current?.focus();window.scrollTo({top:0,behavior:'instant'})}
+  const change=next=>{setDirection(Math.sign(next-step));patch({step:next});heading.current?.focus();window.scrollTo({top:0,behavior:'instant'})}
   useEffect(()=>{
     const target=catalog.find(p=>p.id===initial)
     if(target){
@@ -74,19 +75,22 @@ export default function AdmissionsHelper({initial,tuitionOnly}){
   const checklist=<div className="documents">
     <div className="split"><h2>{type.label} requirements</h2>
       <strong role="status">{done.length} of {type.requirements.length} ready</strong></div>
-    <progress value={done.length} max={type.requirements.length} aria-label="Checklist completion"/>
+    <progress className="sr-only" value={done.length} max={type.requirements.length} aria-label="Checklist completion"/>
+    <div className="check-track" aria-hidden="true"><i style={{transform:'scaleX('+done.length/type.requirements.length+')'}}/></div>
     {type.requirements.map((r,i)=><label className="requirement" key={r}>
-      <input type="checkbox" checked={done.includes(i)} onChange={()=>patch({checked:{...checked,[type.id]:toggle(done,i)}})}/>{r}</label>)}
+      <span className="check-box"><input type="checkbox" checked={done.includes(i)} onChange={()=>patch({checked:{...checked,[type.id]:toggle(done,i)}})}/><Icon name="check" size={17}/></span>{r}</label>)}
     {type.notes.map(n=><p key={n} className="note">{n}</p>)}
-    {done.length===type.requirements.length && <p className="celebrate">Checklist complete. Bring your documents to the Admissions Office to proceed with enrollment.</p>}
+    {done.length===type.requirements.length && <p className="celebrate" role="status"><Icon name="check"/> Checklist complete. Bring your documents to the Admissions Office to proceed with enrollment.</p>}
   </div>
   return <section className="page planner">
     <div ref={heading} tabIndex={-1}><PageTitle title="Admission planner">Prepare your requirements and explore tuition discounts before visiting the Admissions Office.</PageTitle></div>
     <div className="split save-status"><span role="status">{persisted?'Progress saved on this device':'Storage unavailable. Print your checklist before leaving.'}</span>
       <button className="text-btn" onClick={()=>setReset(true)}>Reset plan</button></div>
-    <nav className="planner-nav" aria-label="Planning steps">
-      {steps.map((s,i)=><button key={s} aria-current={step===i?'step':undefined} onClick={()=>change(i)}><b>{i+1}</b>{s}</button>)}
+    <nav className="planner-nav" aria-label="Planning steps" style={{'--step':(step+1)/steps.length}}>
+      {steps.map((s,i)=><button key={s} aria-current={step===i?'step':undefined} onClick={()=>change(i)}><b>{(i===1 ? done.length===type.requirements.length : i<step) && i!==step
+        ? <Icon name="check" size={18}/> : i+1}</b>{s}</button>)}
     </nav>
+    <div key={step} className="planner-step" style={{'--slide':direction*12+'px'}}>
     {step===0 && <div className="profile">
       <fieldset><legend>Which describes you?</legend>
         {applicantTypes.map(t=><label key={t.id}><input type="radio" name="applicant" checked={type===t}
@@ -109,6 +113,7 @@ export default function AdmissionsHelper({initial,tuitionOnly}){
         <a className="btn btn-ghost" href={official.admissions}>Admissions portal <Icon name="out"/></a>
         <a href="#directory/0">Contact the Registrar</a></div>
     </div>}
+    </div>
     <div className="planner-controls split">
       {step>0?<button className="text-btn" onClick={()=>change(step-1)}><Icon name="left"/> Back</button>:<span/>}
       {step<3 && <button className="btn btn-solid" onClick={()=>change(step+1)}>{['View checklist','Explore tuition','Review plan'][step]} <Icon/></button>}
