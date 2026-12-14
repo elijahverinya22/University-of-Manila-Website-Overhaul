@@ -35,8 +35,10 @@ button:disabled{cursor:default}
 .nav-group {position:relative}
 .nav-group button {min-height:46px;font-weight:550;gap:6px;font-size:.94rem;color:var(--ink)}
 .nav-group button:hover,.nav-group .active,.nav-group button[aria-expanded=true] {color:var(--green-bright)}
+.nav-group button svg {transition:transform .18s ease}
 .nav-group button[aria-expanded=true] svg {transform:rotate(180deg)}
 .submenu {position:absolute;top:calc(100% + 5px);left:-20px;width:265px;padding:8px;background:var(--paper);box-shadow:0 12px 28px #0d3b2a1c;border:1px solid var(--line);border-radius:10px}
+.submenu::before {content:'';position:absolute;left:0;right:0;top:-10px;height:10px}
 .submenu a {display:flex;justify-content:space-between;font-size:.94rem;padding:12px 14px;border-radius:6px}
 .submenu a:hover,.submenu [aria-current] {background:var(--soft)}
 .mast-action {padding:12px 21px}
