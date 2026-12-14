@@ -1,10 +1,17 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { university, whyUM } from '../data/content.js'
 import { useInView } from '../hooks/useInView.js'
 import { useScrollHighlight } from '../hooks/useScrollHighlight.js'
 import { highlighted } from './highlighted.jsx'
 
 export default function Ideals() {
+  const marquee = useRef(null)
+  const [visible,setVisible] = useState(false)
+  useEffect(() => {
+    const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting))
+    io.observe(marquee.current)
+    return () => io.disconnect()
+  }, [])
   const [paused,setPaused] = useState(false)
   const [openLetter, setOpenLetter] = useState('A')
   const [ref, inView] = useInView()
@@ -36,8 +43,8 @@ export default function Ideals() {
       </div>
 
       <button className="text-btn pause" onClick={()=>setPaused(!paused)}>{paused?'Play':'Pause'} core values</button>
-      <div className="values-marquee" aria-label={`Core values: ${university.coreValues.join(', ')}`}>
-        <div style={{animationPlayState:paused?"paused":"running"}} className="marquee-track" aria-hidden="true">
+      <div ref={marquee} className="values-marquee" aria-label={`Core values: ${university.coreValues.join(', ')}`}>
+        <div style={{animationPlayState:paused||!visible?"paused":"running"}} className="marquee-track" aria-hidden="true">
           {[...university.coreValues, ...university.coreValues, ...university.coreValues].map((v, i) => (
             <span key={i}>{v} <b>—</b></span>
           ))}

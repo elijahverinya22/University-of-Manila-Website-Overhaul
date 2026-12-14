@@ -1,0 +1,157 @@
+/* Static layout is always the starting point. Only full motion uses scroll
+   timelines, viewport snapshots, parallax, blur or SVG tracing. */
+@keyframes fade-in { from { opacity:0 } }
+@keyframes rise { from { opacity:0; translate:0 10px } }
+@keyframes extend { from { transform:scaleX(0) } }
+@keyframes mark { from { stroke-dashoffset:1 } }
+@keyframes lift-type { from { translate:0 105% } }
+@keyframes cover {
+  from { clip-path:inset(0 100% 0 0 round 0 6px 6px 0) }
+  to { clip-path:inset(0 0 0 0 round 0 6px 6px 0) }
+}
+@keyframes glint { from {background-position:100% 0} to {background-position:0 0} }
+@keyframes drift { to {translate:0 2.5%} }
+@keyframes bronze { from {translate:0 10px} to {translate:0 -6px} }
+@keyframes reading { from {transform:scaleX(0)} to {transform:scaleX(1)} }
+
+/* The independent translate property leaves the Latin/English switch intact. */
+html[data-motion=full] {
+  .intro .eyebrow i {transform-origin:left;animation:extend .43s var(--ease)}
+  .intro .eyebrow {animation:fade-in .32s ease-out}
+  .tw-latin {animation:lift-type .68s var(--ease) .08s backwards}
+  .trilogy-word:nth-child(2) .tw-latin {animation-delay:.16s}
+  .trilogy-word:nth-child(3) .tw-latin {animation-delay:.24s}
+  .intro p,.intro .actions {animation:rise .42s var(--ease) .3s backwards}
+  .intro .actions {animation-delay:.36s}
+  .intro:focus-within :is(.tw-latin,.actions) {animation:none}
+  .feature-photo {animation:cover .82s var(--ease) .08s backwards}
+  .feature-photo:focus-within {animation:none}
+  .feature-photo figcaption a,.big-year-num {animation:rise .34s var(--ease)}
+  .mast .brand::after {
+    content:"";position:absolute;top:50%;left:0;translate:0 -50%;width:52px;aspect-ratio:1;pointer-events:none;
+    background:linear-gradient(115deg,transparent 30%,#fff9 48%,transparent 65%) 0 0 / 320% 100%;
+    animation:glint .72s ease-in-out .55s both
+  }
+  .footer[data-visible=true] .foot-content>div {animation:rise .45s var(--ease) backwards}
+  .foot-content>div:nth-child(2) {animation-delay:50ms}
+  .foot-content>div:nth-child(3) {animation-delay:100ms}
+  .foot-content>div:nth-child(4) {animation-delay:150ms}
+  .quick[data-visible=true]::before,.quick[data-visible=true]::after,
+  .footer[data-visible=true] .footer-base::before {animation:extend .7s var(--ease)}
+}
+.numbering i {background:#ffffff59}
+.numbering i::after,.check-track i,.planner-nav::after {
+  display:block;content:"";width:100%;height:100%;background:var(--accent);
+  transform:scaleX(var(--portion));transform-origin:left;transition:transform .4s var(--ease)
+}
+.mast .brand {position:relative}
+.mast .brand::after {clip-path:circle(49%);max-width:52px}
+@media(max-width:700px) {.mast .brand::after {max-width:39px}}
+@media(max-width:390px) {.mast .brand::after {max-width:34px}}
+.heritage {transition:background-color .9s ease}
+.heritage[data-era=founding] {background-color:#e9dabb}
+.contrast .heritage {background:var(--paper)}
+.hero-statue {transition:filter 1s ease}
+.heritage[data-era=founding] .hero-statue {filter:sepia(.82) contrast(.93)}
+.hero-counter::after {
+  content:"";height:2px;background:#bc902e;position:absolute;bottom:0;left:0;right:0;
+  transform-origin:left;transition:transform 1.25s cubic-bezier(.22,.65,.3,1)
+}
+.hero-counter.is-rewound::after {transform:scaleX(.035)}
+.rewind svg {transition:transform .4s var(--ease)}
+.is-rewound .rewind svg {transform:rotate(180deg)}
+.counter-num {flex:0 0 3ch;text-align:right}
+.counter-label {display:grid;flex:1;max-width:24ch;align-items:end}
+.counter-label span {grid-area:1/1;opacity:0;visibility:hidden}
+.counter-label [data-active=true] {opacity:1;visibility:visible}
+[data-motion=full] .counter-label span {
+  transition:opacity .18s,translate .2s var(--ease),visibility .18s;
+}
+[data-motion=full] .counter-label span[data-active=false] {translate:0 -6px}
+[data-motion=full] .counter-label span[data-active=true] {transition-delay:.18s}
+@media(max-width:420px) {.counter-num {font-size:clamp(66px,21vw,86px)}}
+.footer-base,.quick {position:relative;border-block:0}
+.footer-base::before,.quick::after,.quick::before {
+  position:absolute;content:"";height:1px;inset:0 0 auto;background:var(--line);transform-origin:left
+}
+.quick::after {top:auto;bottom:0}
+.footer-base::before {background:#ffffff50}
+@supports (animation-timeline:view()) {
+  html[data-motion=full] {
+    .feature-photo img {
+      height:106%;top:-3%;animation:appear .55s ease-out,drift linear both;
+      animation-timeline:auto,view();animation-range:normal,exit 0% exit 100%
+    }
+    .hero-statue {animation:bronze linear both;animation-timeline:view();animation-range:entry 0% cover 55%}
+    .mast::after {
+      position:absolute;content:"";inset:auto 0 -1px;height:2px;background:var(--accent);
+      transform-origin:left;animation:reading linear both;animation-timeline:scroll(root)
+    }
+  }
+}
+
+/* Moving the mast keeps its original space in the document. */
+.mast {transition:translate .26s var(--ease)}
+.mast>:is(.brand,nav,.plain-icon,.mast-action,.assistant) {transition:translate .26s var(--ease)}
+.mast .brand img {transition:scale .26s var(--ease)}
+@media(min-width:1101px) {
+  [data-motion=full] .mast.compact {translate:0 -14px}
+  [data-motion=full] .mast.compact>:is(.brand,nav,.plain-icon,.mast-action,.assistant) {translate:0 7px}
+  [data-motion=full] .mast.compact .brand img {scale:.86}
+  #navigation {position:relative}
+  #navigation::before {
+    content:"";position:absolute;left:0;bottom:0;height:2px;width:var(--w,0px);background:var(--accent);
+    transform:translateX(var(--x,0px));opacity:0;pointer-events:none;
+    transition:transform .27s var(--ease),width .25s var(--ease),opacity .16s
+  }
+  #navigation[data-indicator]::before {opacity:1}
+}
+@keyframes unfold {from {opacity:0;transform:translateY(-5px) scaleY(.97)}}
+[data-motion=full] :is(.submenu,#navigation.expanded) {transform-origin:top;animation:unfold .19s var(--ease)}
+[data-motion=full] .submenu a {animation:rise .18s var(--ease) backwards}
+.submenu a:nth-child(2) {animation-delay:25ms}
+.submenu a:nth-child(3) {animation-delay:50ms}
+.submenu a:nth-child(4) {animation-delay:75ms}
+.mobile-toggle path {transform-origin:center;transition:transform .2s var(--ease),opacity .14s}
+.mobile-toggle[aria-expanded=true] path:first-child {transform:rotate(45deg) translateY(6px)}
+.mobile-toggle[aria-expanded=true] path:nth-child(2) {opacity:0}
+.mobile-toggle[aria-expanded=true] path:last-child {transform:rotate(-45deg) translateY(-6px)}
+@keyframes expand-search {from {opacity:0;transform:scale(.82)}}
+[data-motion=full] .overlay[open]:has(input[type=search]) {
+  transform-origin:var(--origin,center);animation:expand-search .26s var(--ease)
+}
+[data-motion=full] .overlay:has(input[type=search])::backdrop {backdrop-filter:blur(3px);animation:fade-in .2s}
+.overlay[open]:not(:has(.enlarged)) {animation:fade-in .15s ease-out}
+@keyframes page-out {to {opacity:0}}
+@keyframes page-in {from {opacity:0;transform:translateY(10px)}}
+html[data-transition=page] .mast {view-transition-name:mast}
+html[data-transition=page] .utility {view-transition-name:utility}
+html[data-transition=page]::view-transition-old(root) {animation:page-out .15s ease-in both}
+html[data-transition=page]::view-transition-new(root) {animation:page-in .27s var(--ease) both}
+html[data-transition=page]::view-transition-group(mast),
+html[data-transition=page]::view-transition-group(utility) {animation-duration:.22s}
+html[data-motion=light] #main>section:first-of-type {animation:fade-in .15s ease-out}
+@supports not (view-transition-name:root) {
+  [data-motion=full] #main>section:first-of-type {animation:rise .23s var(--ease)}
+}
+
+/* Preserve image aspect and keep the still photograph anchored in its frame. */
+.photo-frame {overflow:hidden;border-radius:6px;position:relative}
+.photo-frame img {transition:transform .55s var(--ease)}
+.enlarged {position:relative;overflow:hidden}
+.enlarged img {display:block}
+html[data-transition=gallery] .enlarged {view-transition-name:campus-photo}
+html[data-transition=gallery]::view-transition-group(campus-photo) {
+  animation-duration:.38s;animation-timing-function:var(--ease);overflow:hidden;z-index:1
+}
+html[data-transition=gallery]::view-transition-old(campus-photo),
+html[data-transition=gallery]::view-transition-new(campus-photo) {height:100%;width:100%;object-fit:cover;animation-duration:.32s}
+html[data-transition=gallery]::view-transition-old(root),
+html[data-transition=gallery]::view-transition-new(root) {animation-duration:.22s}
+html:not([data-transition=gallery]) .enlarged img {animation:fade-in .2s ease-out}
+@media(hover:hover) and (pointer:fine) {
+  [data-motion=full] .scenes :is(button,a):hover img {transform:scale(1.04)}
+  [data-motion=full] .gallery .photo-frame {
+    cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='32'%3E%3Crect x='1' y='1' width='88' height='30' rx='15' fill='%230d3b2a' stroke='%23e2b94a'/%3E%3Ctext x='45' y='20' text-anchor='middle' fill='white' font-family='Arial' font-size='13'%3EView photo%3C/text%3E%3C/svg%3E") 45 16,zoom-in
+  }
+}

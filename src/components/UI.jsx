@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 
 const paths = {
   right:'M4 12h16m-7-7 7 7-7 7', left:'M20 12H4m7-7-7 7 7 7',
@@ -18,19 +18,25 @@ const paths = {
 }
 
 export function Icon({ name = 'right', size = 20 }) {
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-    strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]} /></svg>
+  return <svg data-icon={name} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path pathLength={name==='check'?1:undefined} d={paths[name]} /></svg>
 }
 
-export function Modal({ title, close, children, onKeyDown }) {
+export function Modal({ title, close, children, origin, onKeyDown }) {
   const ref = useRef(null)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current
     el.showModal()
+    const trigger = origin && document.querySelector(origin)
+    if (trigger) {
+      const from = trigger.getBoundingClientRect()
+      const to = el.getBoundingClientRect()
+      el.style.setProperty('--origin', (from.x+from.width/2-to.x)+'px '+(from.y+from.height/2-to.y)+'px')
+    }
     el.querySelector('input[type=search]')?.focus()
     return () => el.close()
-  }, [])
-  return <dialog onKeyDown={onKeyDown} ref={ref} className="overlay" aria-label={title} onCancel={close}
+  }, [origin])
+  return <dialog onKeyDown={onKeyDown} ref={ref} className="overlay" aria-label={title} onCancel={e=>{e.preventDefault();close()}}
     onClick={e => { if (e.target === ref.current || e.target.closest('a')) close() }}>
     <div className="dialog-body">
       <div className="split"><h2>{title}</h2><button className="icon-btn" aria-label="Close" onClick={close}><Icon name="close"/></button></div>

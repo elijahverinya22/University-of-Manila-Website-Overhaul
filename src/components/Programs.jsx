@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useIndicator, useReorder } from '../hooks/useMotion.js'
 import { programs } from '../data/content.js'
 import { catalog, findPrograms, programLink, official } from '../data/explore.js'
 import { useSaved } from '../hooks/useSaved.js'
@@ -6,9 +7,9 @@ import CollegeMark, { COLLEGES } from './CollegeMark.jsx'
 import { Field, Icon, PageTitle } from './UI.jsx'
 import { Office } from './Resources.jsx'
 
-function Mark({item}) {
+function Mark({item,draw}) {
   const name=item.graduate?'School of Graduate Studies':item.name
-  return COLLEGES[name]?<CollegeMark name={name} variant="compact" className="emblem"/>:<Icon name="book" size={36}/>
+  return COLLEGES[name]?<CollegeMark key={name} draw={draw} name={name} variant="compact" className="emblem"/>:<Icon name="book" size={36}/>
 }
 
 function NextSteps({item}) {
@@ -23,6 +24,8 @@ export default function Programs({program,compare,selected,setSelected}) {
   const [q,setQ]=useState('')
   const [level,setLevel]=useState('Undergraduate')
   const [previous,setPrevious]=useSaved('um-recent',[])
+  const filters=useIndicator(program?.id || (compare ? 'compare' : q.trim() ? '' : level))
+  const list=useReorder(q+'|'+level+'|'+(program?.id || compare || 'list'))
   const items=catalog.filter(p=>selected.includes(p.id))
   const results=q.trim()?findPrograms(q):catalog.filter(p=>p.level===level)
   const toggle=p=>setSelected(selected.includes(p.id)?selected.filter(id=>id!==p.id):[...selected,p.id])
@@ -50,7 +53,7 @@ export default function Programs({program,compare,selected,setSelected}) {
   if(program)return <section className="page detail">
     <div className="split"><span className="eyebrow">{program.level}</span>{compareLink}</div>
     <div className="details-grid">
-      <div><Mark item={program}/><h1>{program.name}</h1>
+      <div><Mark draw item={program}/><h1>{program.name}</h1>
         <p className="lede">{program.focus}</p>
         <p>{program.note} {program.college?'Contact the college office for degree specializations and curriculum details.':'Contact the department office for current curriculum details.'}</p>
         <NextSteps item={program}/></div>
@@ -66,17 +69,17 @@ export default function Programs({program,compare,selected,setSelected}) {
       <Field label="Search all levels" placeholder="Search all levels, e.g. BSCS, law, MBA" value={q} setValue={setQ}/>
       {compareLink}
     </div>
-    <div className="chips">
+    <div ref={filters} className="chips">
       {programs.map(g=><button key={g.level} className={'chip '+(!q.trim()&&g.level===level?'is-on':'')}
         aria-pressed={!q.trim()&&g.level===level} onClick={()=>{setLevel(g.level);setQ('')}}>{g.level} ({g.items.length})</button>)}
     </div>
     <p className="hint" role="status">{results.length} {results.length===1?'result':'results'}{q.trim()?' across all levels':''} · {items.length===3?'Comparison full. Deselect one to add another.':'Select up to three to compare.'}</p>
     {!results.length && <p>No match found. <button className="text-btn" onClick={()=>setQ('')}>Clear search</button> or <a href="#directory">ask an office</a>.</p>}
-    {results.map(p=><div className="course" key={p.id}>
+    <div ref={list}>{results.map(p=><div className="course" key={p.id}>
       <a href={programLink(p)} onClick={()=>remember(p)}><Mark item={p}/>
         <span>{p.name}<small>{p.level} · {p.focus}</small></span><Icon/></a>
       {selector(p)}
-    </div>)}
+    </div>)}</div>
     {previous.length>0 && <div className="recent"><div className="split"><h2>Recently viewed</h2><button className="text-btn" onClick={()=>setPrevious([])}>Clear history</button></div>
       {previous.map(id=>catalog.find(p=>p.id===id)).filter(Boolean).map(p=><a key={p.id} className="result" href={programLink(p)}>{p.name}<Icon/></a>)}</div>}
   </section>

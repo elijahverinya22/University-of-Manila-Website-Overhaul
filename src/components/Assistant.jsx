@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useMotion } from '../hooks/useMotion.js'
 import { Icon } from './UI.jsx'
 import { reply, suggestions } from '../data/assistant.js'
 
@@ -8,6 +9,7 @@ const GREETING = {
 }
 
 export default function Assistant({page}) {
+  const mode = useMotion()
   const launcher=useRef(null)
   const prompts = {admissions:['Requirements','Transferee','How do I apply?'],tuition:['Scholarships','Magkano ang tuition?','Contact'],programs:['Graduate programs','Requirements','Tuition'],campus:['Where are you?','Contact'],events:['Next event','Contact']}
   useEffect(()=>{setOpen(false)},[page])
@@ -19,8 +21,8 @@ export default function Assistant({page}) {
   const inputRef = useRef(null)
 
   useEffect(() => {
-    logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: 'smooth' })
-  }, [messages])
+    logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: mode === 'full' ? 'smooth' : 'instant' })
+  }, [messages, mode])
 
   useEffect(() => {
     if (open && mounted) inputRef.current?.focus()
@@ -29,9 +31,10 @@ export default function Assistant({page}) {
   // The chat stays mounted for the length of its closing animation, then goes.
   useEffect(() => {
     if (open) { setMounted(true); return }
+    if (mode !== "full") { setMounted(false); return }
     const gone = setTimeout(() => setMounted(false), 400)
     return () => clearTimeout(gone)
-  }, [open])
+  }, [open, mode])
 
   useEffect(() => {
     const onKey = e => { if(open && e.key==='Escape'&&!document.querySelector('dialog[open]')){setOpen(false);launcher.current?.focus()} }

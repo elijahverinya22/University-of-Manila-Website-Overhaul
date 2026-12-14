@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import { useIndicator, useMotion } from '../hooks/useMotion.js'
 import { timeline } from '../data/content.js'
 import PhotoLens from './PhotoLens.jsx'
 import { useScrollHighlight } from '../hooks/useScrollHighlight.js'
@@ -18,29 +19,52 @@ export default function Timeline() {
   const [magnify,setMagnify] = useState(false)
   const [tag, setTag] = useState('All')
   const [activeIdx, setActiveIdx] = useState(0)
-  const itemRefs = useRef([])
+  const filters = useIndicator(tag)
+  const mode = useMotion()
+  const rail = useRef(null)
 
   const items = useMemo(
     () => (tag === 'All' ? timeline : timeline.filter((m) => m.tag === tag)),
     [tag],
   )
 
-  // The milestone crossing the middle of the viewport becomes "active".
+  // Cache row positions on resize. Scrolling needs just one viewport read.
   useEffect(() => {
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) setActiveIdx(Number(e.target.dataset.idx))
-        })
-      },
-      { rootMargin: '-45% 0px -50% 0px' },
-    )
-    itemRefs.current.slice(0, items.length).forEach((el) => el && io.observe(el))
-    return () => io.disconnect()
-  }, [items])
-
-  // Reset only when the filter changes, not on every render.
-  useEffect(() => setActiveIdx(0), [tag])
+    const list = rail.current
+    let positions, frame = 0, last = -1
+    function update() {
+      frame = 0
+      const point = innerHeight * .48 - list.getBoundingClientRect().top
+      let index = 0
+      while (index + 1 < positions.length && positions[index+1] <= point) index++
+      if (index !== last) {
+        last = index
+        setActiveIdx(index)
+      }
+      if (mode === 'full') {
+        const length = Math.max(0, Math.min(positions.at(-1), point))
+        list.style.setProperty('--length', length+'px')
+      } else list.style.setProperty('--length', positions[index]+'px')
+    }
+    function measure() {
+      positions = Array.from(list.children, el => el.offsetTop + 11)
+      update()
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(list)
+    window.addEventListener('scroll', schedule, {passive:true})
+    window.addEventListener('resize', measure)
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', measure)
+    }
+  }, [items, mode])
 
   const active = items[Math.min(activeIdx, items.length - 1)]
   const nowYear = new Date().getFullYear()
@@ -51,7 +75,8 @@ export default function Timeline() {
     items.forEach((m, i) => {
       if (Math.abs(m.year - year) < Math.abs(items[best].year - year)) best = i
     })
-    itemRefs.current[best]?.scrollIntoView({ behavior: 'auto', block: 'center' })
+    const row = rail.current.children[best]
+    window.scrollBy({top:row.getBoundingClientRect().top - innerHeight * .43, behavior:'instant'})
   }
 
   return (
@@ -81,14 +106,14 @@ export default function Timeline() {
                   />
                 </Fragment>
               ))}
-              {magnify && active.img && <PhotoLens src={active.img.src} fit={active.img.kind === 'portrait' ? 'contain' : 'cover'} />}
+              {mode !== 'still' && magnify && active.img && <PhotoLens src={active.img.src} fit={active.img.kind === 'portrait' ? 'contain' : 'cover'} />}
             </div>
             <figcaption>{active.img?.caption}</figcaption>
           </figure>
 
           <button className="text-btn lens-control" onClick={()=>setMagnify(!magnify)} aria-pressed={magnify}>{magnify?"Disable":"Enable"} magnifier</button>
           <div className="big-year" aria-live="polite">
-            <span className="big-year-num">{active.year}</span>
+            <span key={active.year} className="big-year-num">{active.year}</span>
             <span className="big-year-ago">
               {active.cta ? 'now' : `${nowYear - active.year} years ago`}
             </span>
@@ -107,7 +132,7 @@ export default function Timeline() {
             <span className="scrubber-ends" aria-hidden="true"><span>{FIRST}</span><span>{LAST}</span></span>
           </label>
 
-          <div className="chips" role="group" aria-label="Filter milestones">
+          <div ref={filters} className="chips" role="group" aria-label="Filter milestones">
             {TAGS.filter(t=>t==="All"||timeline.some(m=>m.tag===t)).map((t) => (
               <button
                 key={t}
@@ -121,12 +146,11 @@ export default function Timeline() {
           </div>
         </aside>
 
-        <ol className="milestones">
+        <ol ref={rail} className="milestones">
           {items.map((m, i) => (
             <li
               key={`${m.year}-${m.title}`}
-              ref={(el) => (itemRefs.current[i] = el)}
-              data-idx={i}
+              data-reached={i<=activeIdx}
               className={`milestone${i === activeIdx ? ' is-active' : ''}${m.cta ? ' is-cta' : ''}`}
             >
               <p className="milestone-meta">

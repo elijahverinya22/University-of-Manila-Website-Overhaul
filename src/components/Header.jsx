@@ -1,3 +1,4 @@
+import { useIndicator, useReorder } from '../hooks/useMotion.js'
 import Assistant from './Assistant.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { seal } from '../data/content.js'
@@ -13,14 +14,15 @@ const groups = [
 
 function Search({close}) {
   const [query,setQuery] = useState('')
+  const results = useReorder(query)
   const rows = searchSite(query)
-  return <Modal title="Search UM" close={close}>
+  return <Modal origin=".search-trigger" title="Search UM" close={close}>
     <form onSubmit={e=>{e.preventDefault(); if(rows.length){location.hash=rows[0][2];close()}}}>
       <Field focus label="Search the university" placeholder="Programs, offices, tuition…" value={query} setValue={setQuery}/>
     </form>
     <p className="eyebrow" role="status">{query.trim()?rows.length+' results':'Quick links'}</p>
     {!rows.length && <p>Try a shorter search or <a href="#directory">browse the directory</a>.</p>}
-    {rows.map(([s,type,link])=><a key={link} href={link} className="result"><span>{s}<small>{type}</small></span><Icon/></a>)}
+    <div ref={results}>{rows.map(([s,type,link])=><a key={link} href={link} className="result"><span>{s}<small>{type}</small></span><Icon/></a>)}</div>
   </Modal>
 }
 
@@ -28,9 +30,24 @@ export default function Header({page,settings,setSettings}) {
   const [menu,setMenu] = useState(false)
   const [drop,setDrop] = useState('')
   const [modal,setModal] = useState('')
+  const nav = useIndicator(drop || page, drop ? '.nav-group:has([aria-expanded=true])' : '.nav-group:has(.active)')
   const bar = useRef(null)
   const toggle = useRef(null)
   const closeTimer = useRef(null)
+  useEffect(()=>{
+    const header = bar.current
+    let compact
+    const adjust = () => {
+      const next = window.scrollY > 90
+      if (next !== compact) {
+        header.classList.toggle('compact',next)
+        compact = next
+      }
+    }
+    adjust()
+    window.addEventListener('scroll',adjust,{passive:true})
+    return () => window.removeEventListener('scroll',adjust)
+  },[])
   useEffect(()=>{if(menu)bar.current?.querySelector('.nav-group button')?.focus()},[menu])
   useEffect(()=>()=>clearTimeout(closeTimer.current),[])
   function closeMenus(){ clearTimeout(closeTimer.current); setMenu(false); setDrop('') }
@@ -73,7 +90,7 @@ export default function Header({page,settings,setSettings}) {
     <div className="utility"><a href="#contact"><Icon name="pin" size={15}/> Sampaloc, Manila</a><div>{utilities}</div></div>
     <header ref={bar} className="mast" onClick={e=>{if(e.target.closest('a, .assistant'))closeMenus()}}>
       <a className="brand" href="#top"><img width="52" height="52" src={seal} alt=""/>University of Manila</a>
-      <nav id="navigation" className={menu?'expanded':''} aria-label="University">
+      <nav ref={nav} id="navigation" className={menu?'expanded':''} aria-label="University">
         {groups.map(([name,items])=><div key={name} className="nav-group"
           onPointerEnter={e=>openOnHover(e,name)} onPointerLeave={closeOnLeave}>
           <button aria-expanded={drop===name} className={items.includes(page)?'active':''}
@@ -83,9 +100,11 @@ export default function Header({page,settings,setSettings}) {
         <div className="mobile-utilities">{utilities}<a className="btn btn-solid" href="#admissions">Plan my enrollment</a></div>
       </nav>
       <Assistant page={page}/>
-      <button className="plain-icon" aria-label="Search UM" title="Search UM (Ctrl + K)" onClick={()=>{closeMenus();setModal('search')}}><Icon name="search" size={23}/></button>
+      <button className="plain-icon search-trigger" aria-label="Search UM" title="Search UM (Ctrl + K)" onClick={()=>{closeMenus();setModal('search')}}><Icon name="search" size={23}/></button>
       <a className="btn btn-solid mast-action" href="#admissions">Plan enrollment <Icon name="out" size={17}/></a>
-      <button ref={toggle} className="plain-icon mobile-toggle" aria-controls="navigation" aria-label={menu?'Close menu':'Open menu'} aria-expanded={menu} onClick={()=>{setMenu(!menu);setDrop('')}}><Icon name={menu?'close':'menu'} size={26}/></button>
+      <button ref={toggle} className="plain-icon mobile-toggle" aria-controls="navigation" aria-label={menu?'Close menu':'Open menu'} aria-expanded={menu} onClick={()=>{setMenu(!menu);setDrop('')}}><svg width="26" height="26" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+          <path d="M3 6H21"/><path d="M3 12H21"/><path d="M3 18H21"/>
+        </svg></button>
     </header>
     {modal==='search' && <Search close={()=>setModal('')}/>}
     {modal==='access' && <Modal title="Reading preferences" close={()=>setModal('')}>

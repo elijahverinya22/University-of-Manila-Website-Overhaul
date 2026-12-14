@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef } from 'react'
 
+import { useMotion } from '../hooks/useMotion.js'
+
 // College and school marks, drawn for this site (not UM's official logos).
 // Each one keeps the motif of the college's real emblem on um.edu.ph, rebuilt
 // on one geometric system so the set reads as a family:
@@ -142,10 +144,13 @@ const ICONS = {
   law: () => (
     <g>
       <circle cx="100" cy="64" r="5" fill={GOLD} />
-      <path d="M100 70 V130 M66 78 H134" {...line} />
+      <path d="M100 70 V130" {...line} />
+      <g className="balance">
+      <path d="M66 78 H134" {...line} />
       <path d="M70 78 L60 106 M70 78 L80 106 M130 78 L120 106 M130 78 L140 106" {...line} strokeWidth="2.5" />
       <path d="M58 106 H82 A12 10 0 0 1 58 106 Z" fill={GOLD} />
       <path d="M118 106 H142 A12 10 0 0 1 118 106 Z" fill={GOLD} />
+      </g>
       <rect x="82" y="130" width="36" height="6" rx="3" fill={GOLD} />
     </g>
   ),
@@ -178,35 +183,29 @@ export const COLLEGES = {
 
 const SHAPES = 'path, circle, ellipse, rect, line, polygon, polyline'
 
-// With `draw`, the icon traces itself in when it scrolls into view and again
-// whenever the pointer enters its list row (or the mark itself). Outlines are
-// drawn first (pathLength 1 makes one dash length fit every shape), then the
-// fills fade in; see the .mk-draw rules in index.css.
+// Trace only a visible detail emblem. Hover motion is specific to its motif.
 function useDraw(svg, enabled) {
+  const mode = useMotion()
   useEffect(() => {
     const el = svg.current
     const g = el?.querySelector('.mk-icon')
-    if (!enabled || !g || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!enabled || !g || mode !== 'full') return
     g.querySelectorAll(SHAPES).forEach((s, i) => {
       s.setAttribute('pathLength', '1')
-      s.style.setProperty('--d', `${i * 55}ms`)
+      s.style.setProperty('--d', `${Math.min(i * 38, 320)}ms`)
       s.classList.toggle('mk-own', getComputedStyle(s).stroke !== 'none')
     })
-    const play = () => {
-      g.classList.remove('mk-draw')
-      void g.getBoundingClientRect() // restart the animation
-      g.classList.add('mk-draw')
-    }
-    const host = el.closest('li') ?? el
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return
-      play()
+      g.classList.add('mk-draw')
       io.disconnect()
-    }, { rootMargin: '0px 0px -8% 0px' })
+    })
     io.observe(el)
-    host.addEventListener('pointerenter', play)
-    return () => { io.disconnect(); host.removeEventListener('pointerenter', play) }
-  }, [svg, enabled])
+    return () => {
+      io.disconnect()
+      g.classList.remove('mk-draw')
+    }
+  }, [svg, enabled, mode])
 }
 
 export default function CollegeMark({ name, variant = 'full', className = '', label, draw = false }) {
@@ -221,6 +220,7 @@ export default function CollegeMark({ name, variant = 'full', className = '', la
   return (
     <svg
       ref={svg}
+      data-motif={c?.icon}
       className={className}
       viewBox="0 0 200 200"
       {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}

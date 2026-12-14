@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react'
 
+import { useMotion } from './useMotion.js'
+
 // Highlights the `.hl` phrases inside the referenced block as it scrolls up the
 // screen, one phrase after another, like a pen dragged across the words. It
 // reverses when scrolling back up. Progress is written to each phrase as the
@@ -10,12 +12,14 @@ import { useEffect, useRef } from 'react'
 // complete. Starting at 0.68 means nothing happens until the text has climbed
 // well into view, so the sweep is noticed instead of happening unseen at the edge.
 export function useScrollHighlight(start = 0.68, end = 0.28) {
+  const mode = useMotion()
   const ref = useRef(null)
   useEffect(() => {
     const root = ref.current
     if (!root) return
     const marks = [...root.querySelectorAll('.hl')]
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!marks.length) return
+    if (mode !== 'full') {
       marks.forEach((m) => m.style.setProperty('--p', 1))
       return
     }
@@ -31,14 +35,23 @@ export function useScrollHighlight(start = 0.68, end = 0.28) {
       })
     }
     const schedule = () => { if (!raf) raf = requestAnimationFrame(draw) }
-    draw()
-    window.addEventListener('scroll', schedule, { passive: true })
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        schedule()
+        window.addEventListener('scroll', schedule, { passive:true })
+      } else {
+        window.removeEventListener('scroll', schedule)
+        marks.forEach(m => m.style.setProperty('--p', entry.boundingClientRect.top < 0 ? 1 : 0))
+      }
+    })
+    io.observe(root)
     window.addEventListener('resize', schedule)
     return () => {
+      io.disconnect()
       cancelAnimationFrame(raf)
       window.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', schedule)
     }
-  }, [start, end])
+  }, [start, end, mode])
   return ref
 }

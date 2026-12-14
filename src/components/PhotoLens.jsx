@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef } from 'react'
 
+import { useMotion } from '../hooks/useMotion.js'
+
 // A liquid magnifier that follows the mouse over a photo. Drop it inside a
 // positioned, overflow-hidden photo box (it finds that box through its parent)
 // and pass the same image: the zoomed photo shows through a blob of "liquid".
@@ -62,7 +64,21 @@ function makeMaps() {
   return maps
 }
 
-export default function PhotoLens({ src, fit = 'cover' }) {
+// The lighter magnifier has no distortion, blur or animation loop.
+export default function PhotoLens(props) {
+  const mode = useMotion()
+  if (mode === 'full') return <LiquidLens {...props}/>
+  if (mode === 'still') return null
+  return <img className="simple-lens" src={props.src} alt="" aria-hidden="true"
+    style={{objectFit:props.fit || 'cover'}}
+    onPointerMove={e => {
+      const el = e.currentTarget
+      const {left,top,width,height} = el.parentElement.getBoundingClientRect()
+      el.style.transformOrigin = (e.clientX-left)/width*100+'% '+(e.clientY-top)/height*100+'%'
+    }}/>
+}
+
+function LiquidLens({ src, fit = 'cover' }) {
   const uid = useId().replace(/:/g, '')
   const svg = useRef(null)
   const C = PRESETS[PRESET]

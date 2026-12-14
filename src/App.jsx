@@ -1,4 +1,5 @@
 import { useLayoutEffect, useState, useEffect } from 'react'
+import { Motion, useMotionMode, changeView } from './hooks/useMotion.js'
 import Header from './components/Header.jsx'
 import Hero from './components/Hero.jsx'
 import Timeline from './components/Timeline.jsx'
@@ -16,12 +17,13 @@ import { useSaved } from './hooks/useSaved.js'
 export default function App() {
   const [hash,setHash] = useState(location.hash)
   const [settings,setSettings] = useSaved('um-reading',{})
+  const motion = useMotionMode(settings.still)
   const [selected,setSelected] = useSaved('um-compare',[])
   const [raw,detail] = hash.slice(1).split('/')
   const page = Object.hasOwn(pages,raw) ? raw : 'top'
   const program = page==='programs' && catalog.find(p=>p.id===detail)
   useEffect(()=>{
-    const change = ()=>setHash(location.hash)
+    const change = ()=>changeView('page', () => setHash(location.hash))
     window.addEventListener('hashchange',change)
     return ()=>window.removeEventListener('hashchange',change)
   },[])
@@ -31,7 +33,7 @@ export default function App() {
     window.scrollTo({top:0,behavior:'instant'})
   },[hash])
   useLayoutEffect(()=>{
-    for(const k of ['contrast','large','still'])document.documentElement.classList.toggle(k,!!settings[k])
+    for(const k of ['contrast','large'])document.documentElement.classList.toggle(k,!!settings[k])
   },[settings])
   const content = {
     top:<Hero/>, story:<Timeline/>, ideals:<Ideals/>, campus:<Campus/>, events:<EventsCalendar/>,
@@ -40,7 +42,7 @@ export default function App() {
     admissions:<AdmissionsHelper initial={detail}/>, tuition:<AdmissionsHelper tuitionOnly/>,
     directory:<Directory detail={detail}/>, services:<Services/>, contact:<Visit/>,
   }
-  return <>
+  return <Motion.Provider value={motion}>
     <a className="skip-link" href="#main" onClick={e=>{e.preventDefault();document.getElementById('main').focus()}}>Skip to content</a>
     <Header page={page} settings={settings} setSettings={setSettings}/>
     <main id="main" tabIndex={-1}>
@@ -50,5 +52,5 @@ export default function App() {
     </main>
     <Footer/>
     {new URLSearchParams(location.search).has('data') && <DevDataToggle/>}
-  </>
+  </Motion.Provider>
 }
