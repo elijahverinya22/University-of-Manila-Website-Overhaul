@@ -15,6 +15,7 @@ const FIRST = timeline[0].year
 const LAST = timeline[timeline.length - 1].year
 
 export default function Timeline() {
+  const [magnify,setMagnify] = useState(false)
   const [tag, setTag] = useState('All')
   const [activeIdx, setActiveIdx] = useState(0)
   const itemRefs = useRef([])
@@ -50,14 +51,14 @@ export default function Timeline() {
     items.forEach((m, i) => {
       if (Math.abs(m.year - year) < Math.abs(items[best].year - year)) best = i
     })
-    itemRefs.current[best]?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    itemRefs.current[best]?.scrollIntoView({ behavior: 'auto', block: 'center' })
   }
 
   return (
     <section id="story" className="timeline-section" aria-labelledby="story-title">
       <div className="section-head">
-        <h2 id="story-title" className="display">{nowYear - FIRST} years,<br />one story.</h2>
-        <p className="lede">Scroll through UM&rsquo;s history. The year follows you, or you can drag the scrubber to time-travel.</p>
+        <h1 id="story-title" className="display">{nowYear - FIRST} years,<br />one story.</h1>
+        <p className="lede">Key milestones from the 1913 founding in Intramuros to today.</p>
       </div>
 
       <div className="timeline-grid">
@@ -80,11 +81,12 @@ export default function Timeline() {
                   />
                 </Fragment>
               ))}
-              {active.img && <PhotoLens src={active.img.src} fit={active.img.kind === 'portrait' ? 'contain' : 'cover'} />}
+              {magnify && active.img && <PhotoLens src={active.img.src} fit={active.img.kind === 'portrait' ? 'contain' : 'cover'} />}
             </div>
             <figcaption>{active.img?.caption}</figcaption>
           </figure>
 
+          <button className="text-btn lens-control" onClick={()=>setMagnify(!magnify)} aria-pressed={magnify}>{magnify?"Disable":"Enable"} magnifier</button>
           <div className="big-year" aria-live="polite">
             <span className="big-year-num">{active.year}</span>
             <span className="big-year-ago">
@@ -106,7 +108,7 @@ export default function Timeline() {
           </label>
 
           <div className="chips" role="group" aria-label="Filter milestones">
-            {TAGS.map((t) => (
+            {TAGS.filter(t=>t==="All"||timeline.some(m=>m.tag===t)).map((t) => (
               <button
                 key={t}
                 className={`chip${tag === t ? ' is-on' : ''}`}
@@ -141,7 +143,7 @@ export default function Timeline() {
               <MilestoneText text={m.text} marks={m.mark ? [m.mark] : []} />
               {m.cta && (
                 <div className="milestone-actions">
-                  <a href="#admissions" className="btn btn-solid">Write your chapter →</a>
+                  <a href="#admissions" className="btn btn-solid">Start admissions</a>
                   <a href="#programs" className="btn btn-ghost light">Browse programs</a>
                 </div>
               )}

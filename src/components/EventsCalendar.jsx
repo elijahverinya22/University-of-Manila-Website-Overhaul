@@ -61,7 +61,7 @@ export default function EventsCalendar() {
     <section id="events" className="events" aria-labelledby="events-title">
       <div className="section-head row">
         <div>
-          <h2 id="events-title" className="display">Events</h2>
+          <h1 id="events-title" className="display">Events</h1>
         </div>
         <div className="chips" role="group" aria-label="Filter categories">
           {eventCategories.map((c) => (
@@ -80,8 +80,9 @@ export default function EventsCalendar() {
       {next ? (
         <div className="countdown" aria-label={`Next: ${next.title} in ${left.days} days`}>
           <div className="countdown-what">
-            <span className="small">Up next · {fmt(next.start, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</span>
+            <span className="small">Up next: {fmt(next.start, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</span>
             <strong>{next.title}</strong>
+            {next.sample && <span className="sample">Sample event · Confirm dates with UM</span>}
           </div>
           <div className="countdown-clock" aria-hidden="true">
             {Object.entries(left).map(([unit, v]) => (
@@ -103,8 +104,9 @@ export default function EventsCalendar() {
             <h3>{fmt(cursor, { month: 'long', year: 'numeric' })}</h3>
             <button className="icon-btn" onClick={() => shiftMonth(1)} aria-label="Next month">→</button>
           </div>
-          <div className="cal-grid" role="grid">
-            {WEEKDAYS.map((w) => <span key={w} className="cal-wd" role="columnheader">{w}</span>)}
+          <button className="text-btn today" onClick={()=>{setSelected(null);setCursor(new Date(now.getFullYear(),now.getMonth(),1))}}>This month</button>
+          <div className="cal-grid" role="group" aria-label="Calendar dates">
+            {WEEKDAYS.map((w) => <span key={w} className="cal-wd" aria-hidden="true">{w}</span>)}
             {days.map((d) => {
               const dayEvents = monthEvents.filter((e) => occursOn(e, d))
               const outside = d.getMonth() !== cursor.getMonth()
@@ -112,14 +114,18 @@ export default function EventsCalendar() {
               return (
                 <button
                   key={d.toISOString()}
-                  role="gridcell"
+                  aria-pressed={!!isSel}
                   className={`cal-day${outside ? ' is-outside' : ''}${sameDay(d, now) ? ' is-today' : ''}${isSel ? ' is-selected' : ''}`}
-                  onClick={() => setSelected(isSel ? null : d)}
-                  aria-label={`${fmt(d, { month: 'long', day: 'numeric' })}${dayEvents.length ? `, ${dayEvents.length} event` : ''}`}
+                  aria-current={sameDay(d, now)?'date':undefined}
+                  onClick={() => {
+                    if (outside) setCursor(new Date(d.getFullYear(), d.getMonth(), 1))
+                    setSelected(isSel ? null : d)
+                  }}
+                  aria-label={`${fmt(d, { weekday:'long', month:'long', day:'numeric', year:'numeric' })}${dayEvents.length ? `, ${dayEvents.length} event` : ''}`}
                 >
                   <span>{d.getDate()}</span>
-                  <span className="dots">
-                    {dayEvents.map((e) => <i key={e.title} className={`dot dot-${e.cat.toLowerCase()}`} />)}
+                  <span className="cal-marks" aria-hidden="true">
+                    {dayEvents.map((e) => <i key={e.title} className={`cal-mark mark-${e.cat.toLowerCase()}`} />)}
                   </span>
                 </button>
               )
@@ -127,7 +133,7 @@ export default function EventsCalendar() {
           </div>
         </div>
 
-        <div className="agenda">
+        <div className="agenda" aria-live="polite">
           <h3>{selected ? fmt(selected, { weekday: 'long', month: 'long', day: 'numeric' }) : 'This month'}</h3>
           {listed.length === 0 && <p className="small">Nothing scheduled. Try the arrows to browse other months.</p>}
           <ul>
@@ -138,11 +144,11 @@ export default function EventsCalendar() {
                   {e.end && ` – ${fmt(e.finish, { month: 'short', day: 'numeric' })}`}
                 </span>
                 <strong>{e.title}</strong>
-                <span className="agenda-cat">{e.cat}{e.sample && ' · sample'}</span>
+                <span className="agenda-cat">{e.cat}{e.sample && ' (sample)'}</span>
               </li>
             ))}
           </ul>
-          <p className="fineprint">Prototype schedule: events tagged “sample” stand in for the official academic calendar.</p>
+          <p className="fineprint">Dates tagged “sample” are for this classroom prototype. Confirm the schedule with UM.</p>
         </div>
       </div>
     </section>

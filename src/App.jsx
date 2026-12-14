@@ -1,3 +1,4 @@
+import { useLayoutEffect, useState, useEffect } from 'react'
 import Header from './components/Header.jsx'
 import Hero from './components/Hero.jsx'
 import Timeline from './components/Timeline.jsx'
@@ -8,27 +9,46 @@ import AdmissionsHelper from './components/AdmissionsHelper.jsx'
 import EventsCalendar from './components/EventsCalendar.jsx'
 import DevDataToggle from './components/DevDataToggle.jsx'
 import Footer from './components/Footer.jsx'
-import Assistant from './components/Assistant.jsx'
-import ScrollThumb from './components/ScrollThumb.jsx'
+import { Directory, Services, Visit } from './components/Resources.jsx'
+import { catalog, pages } from './data/explore.js'
+import { useSaved } from './hooks/useSaved.js'
 
 export default function App() {
-  return (
-    <>
-      <a className="skip-link" href="#main">Skip to content</a>
-      <Header />
-      <ScrollThumb />
-      <main id="main">
-        <Hero />
-        <Timeline />
-        <Ideals />
-        <Campus />
-        <Programs />
-        <AdmissionsHelper />
-        <EventsCalendar />
-      </main>
-      <Footer />
-      <Assistant />
-      <DevDataToggle />
-    </>
-  )
+  const [hash,setHash] = useState(location.hash)
+  const [settings,setSettings] = useSaved('um-reading',{})
+  const [selected,setSelected] = useSaved('um-compare',[])
+  const [raw,detail] = hash.slice(1).split('/')
+  const page = Object.hasOwn(pages,raw) ? raw : 'top'
+  const program = page==='programs' && catalog.find(p=>p.id===detail)
+  useEffect(()=>{
+    const change = ()=>setHash(location.hash)
+    window.addEventListener('hashchange',change)
+    return ()=>window.removeEventListener('hashchange',change)
+  },[])
+  useLayoutEffect(()=>{
+    document.title=(program?.name||pages[page])+' | University of Manila'
+    document.getElementById('main').focus({preventScroll:true})
+    window.scrollTo({top:0,behavior:'instant'})
+  },[hash])
+  useLayoutEffect(()=>{
+    for(const k of ['contrast','large','still'])document.documentElement.classList.toggle(k,!!settings[k])
+  },[settings])
+  const content = {
+    top:<Hero/>, story:<Timeline/>, ideals:<Ideals/>, campus:<Campus/>, events:<EventsCalendar/>,
+    programs:<Programs program={program} selected={selected} setSelected={setSelected}/>,
+    compare:<Programs compare selected={selected} setSelected={setSelected}/>,
+    admissions:<AdmissionsHelper initial={detail}/>, tuition:<AdmissionsHelper tuitionOnly/>,
+    directory:<Directory detail={detail}/>, services:<Services/>, contact:<Visit/>,
+  }
+  return <>
+    <a className="skip-link" href="#main" onClick={e=>{e.preventDefault();document.getElementById('main').focus()}}>Skip to content</a>
+    <Header page={page} settings={settings} setSettings={setSettings}/>
+    <main id="main" tabIndex={-1}>
+      {page!=='top' && <nav className="crumb" aria-label="Breadcrumb"><a href="#top">Home</a><span>/</span>
+        {program?<><a href="#programs">Program finder</a><span>/</span>{program.name}</>:pages[page]}</nav>}
+      {content[page]}
+    </main>
+    <Footer/>
+    {new URLSearchParams(location.search).has('data') && <DevDataToggle/>}
+  </>
 }

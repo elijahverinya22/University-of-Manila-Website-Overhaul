@@ -1,8 +1,6 @@
 # University of Manila: interactive redesign (HCI project)
 
-A redesign concept of www.um.edu.ph, built as a **living timeline** in a **bold editorial** style
-with React and Vite. It's a student prototype made for a class requirement. It is not the official
-site and is not affiliated with or endorsed by the University of Manila.
+This React and Vite prototype helps visitors explore the University of Manila, compare academic options and prepare for enrollment. It is a student project for an HCI class. The university has no affiliation with the project and has not endorsed it.
 
 ## Run it
 
@@ -14,21 +12,27 @@ npm run preview    # serve the build on http://localhost:4173
 node scripts/shoot.mjs   # with preview running: desktop + mobile screenshots into docs/screenshots/
 ```
 
-## What's on the page
+## Explore the prototype
 
-| Section | Interaction |
+Use the search icon or Ctrl/Cmd + K to find a program, office or service. The header also opens the rule-based campus assistant. The Accessibility menu stores preferences for contrast, text size and motion on this device.
+
+| Route | Visitor task |
 |---|---|
-| Hero | Hover/tap *Patria · Scientia · Virtus* to reveal the meaning of each word; years-of-teaching counter; statue of Dr. Mariano V. de los Santos beside his quote; full-width facade photo |
-| Living timeline (`Timeline.jsx`) | Sticky year and archive photo that change as you scroll, a year scrubber to time-travel, filters (Academics / Leadership / Campus) |
-| Ideals (`Ideals.jsx`) | ACE mission cards, core-values marquee, "Why UM" cards that reveal as you scroll |
-| Campus (`Campus.jsx`) | Photo gallery that pins in place while the page scrolls and moves sideways with it; Buildings / Student life filters and previous/next buttons |
-| Programs (`Programs.jsx`) | Level tabs, college marks, and live search across all levels |
-| Admissions helper (`AdmissionsHelper.jsx`) | Applicant type → requirements checklist with a progress ring (saved in localStorage) → tuition estimator with scholarship matcher |
-| Events (`EventsCalendar.jsx`) | Live countdown to the next event, month calendar, category filters, agenda for each day |
-| Contact (`Footer.jsx`) | Address, phone, email and an embedded map |
-| Campus assistant (`Assistant.jsx`) | Floating chat with suggestion chips; rule-based answers built only from site content (`src/data/assistant.js`) |
+| #top | Explore the motto, photos, history and common tasks |
+| #programs and #compare | Search all levels by name or abbreviation, review a listing and compare up to three options |
+| #admissions | Choose an applicant type, check requirements, explore aid and print or save a plan as PDF |
+| #tuition | Preview individual scholarship examples and find the accounting office |
+| #directory, #services and #contact | Look up an office, find student services or get campus directions |
+| #campus and #events | Filter photos, browse with arrow keys or check a sample calendar |
+| #story and #ideals | Explore the interactive timeline, mission and values |
 
-All content lives in `src/data/content.js`. Edit that file and every section updates.
+Progress, comparison selections and recent programs use local browser storage. The planner sends no documents or applications. Official links take visitors to UM for confirmation. Undergraduate listings describe schools and colleges. Search aliases help visitors locate them without promising a specific degree.
+
+Edit the base catalog, campus information and checklist data in src/data/content.js. The office directory, aliases and search rules live in src/data/explore.js. The assistant uses src/data/assistant.js.
+
+## Suggested HCI evaluation
+
+Give participants the same tasks on the original website and this redesign. Alternate which version they see first. Ask them to find the computing department, identify documents for a transferee and locate the office that handles tuition payments. Record completion without help, time, wrong turns and a 1-5 ease rating for each task. Note where someone hesitates and ask what they expected to happen. Report the actual observations separately from browser checks.
 
 ## Content sources and caveats
 

@@ -1,54 +1,85 @@
-import { useEffect, useState } from 'react'
+import Assistant from './Assistant.jsx'
+import { useEffect, useRef, useState } from 'react'
 import { seal } from '../data/content.js'
+import { official, pages, searchSite } from '../data/explore.js'
+import { Field, Icon, Modal } from './UI.jsx'
 
-const links = [
-  { href: '#story', label: 'Our Story' },
-  { href: '#ideals', label: 'Ideals' },
-  { href: '#campus', label: 'Campus' },
-  { href: '#programs', label: 'Programs' },
-  { href: '#admissions', label: 'Admissions' },
-  { href: '#events', label: 'Events' },
-  { href: '#contact', label: 'Contact' },
+const groups = [
+  ['Academics',['programs','compare']],
+  ['Admissions',['admissions','tuition']],
+  ['Campus life',['campus','events','services']],
+  ['About UM',['story','ideals','directory','contact']],
 ]
 
-export default function Header() {
-  const [scrolled, setScrolled] = useState(false)
-  const [open, setOpen] = useState(false)
+function Search({close}) {
+  const [query,setQuery] = useState('')
+  const rows = searchSite(query)
+  return <Modal title="Search UM" close={close}>
+    <form onSubmit={e=>{e.preventDefault(); if(rows.length){location.hash=rows[0][2];close()}}}>
+      <Field focus label="Search the university" placeholder="Programs, offices, tuition…" value={query} setValue={setQuery}/>
+    </form>
+    <p className="eyebrow" role="status">{query.trim()?rows.length+' results':'Quick links'}</p>
+    {!rows.length && <p>Try a shorter search or <a href="#directory">browse the directory</a>.</p>}
+    {rows.map(([s,type,link])=><a key={link} href={link} className="result"><span>{s}<small>{type}</small></span><Icon/></a>)}
+  </Modal>
+}
 
-  useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 40)
+export default function Header({page,settings,setSettings}) {
+  const [menu,setMenu] = useState(false)
+  const [drop,setDrop] = useState('')
+  const [modal,setModal] = useState('')
+  const bar = useRef(null)
+  const toggle = useRef(null)
+  useEffect(()=>{if(menu)bar.current?.querySelector('.nav-group button')?.focus()},[menu])
+  function closeMenus(){ setMenu(false); setDrop('') }
+  useEffect(()=>{
+    function keyboard(e){
+      if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){
+        e.preventDefault()
+        closeMenus()
+        setModal('search')
+      }
+      if(e.key==='Escape'){
+        if(menu) toggle.current?.focus()
+        else if(drop) bar.current?.querySelector('.nav-group [aria-expanded="true"]')?.focus()
+        closeMenus()
+      }
     }
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
-  return (
-    <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
-      <div className="header-inner">
-        <a href="#top" className="wordmark" aria-label="University of Manila, home">
-          <img className="wordmark-seal" src={seal} alt="" width="44" height="44" />
-          <span className="wordmark-text">
-            <strong>University of Manila</strong>
-            <em>Est. 1913</em>
-          </span>
-        </a>
-        <button
-          className="menu-toggle"
-          aria-expanded={open}
-          aria-controls="primary-nav"
-          onClick={() => setOpen((o) => !o)}
-        >
-          {open ? 'Close' : 'Menu'}
-        </button>
-        <nav id="primary-nav" className={`primary-nav${open ? ' is-open' : ''}`} aria-label="Primary">
-          {links.map((l) => (
-            <a key={l.href} href={l.href} onClick={() => setOpen(false)}>{l.label}</a>
-          ))}
-          <a href="#admissions" className="btn btn-solid nav-cta" onClick={() => setOpen(false)}>Apply Now</a>
-        </nav>
-      </div>
+    const away = e=>{if(!bar.current?.contains(e.target))closeMenus()}
+    window.addEventListener('keydown',keyboard)
+    document.addEventListener('pointerdown',away)
+    document.addEventListener('focusin',away)
+    return ()=>{window.removeEventListener('keydown',keyboard); document.removeEventListener('pointerdown',away);document.removeEventListener('focusin',away)}
+  },[drop,menu])
+  const utilities = <>
+    <a href={official.students}>Current students <Icon name="out" size={13}/></a>
+    <a href={official.alumni}>Alumni <Icon name="out" size={13}/></a>
+    <a href="#directory">Office directory</a>
+    <button onClick={()=>{closeMenus();setModal('access')}}><Icon name="access" size={16}/> Accessibility</button>
+  </>
+  return <>
+    <div className="utility"><a href="#contact"><Icon name="pin" size={15}/> Sampaloc, Manila</a><div>{utilities}</div></div>
+    <header ref={bar} className="mast" onClick={e=>{if(e.target.closest('a, .assistant'))closeMenus()}}>
+      <a className="brand" href="#top"><img width="52" height="52" src={seal} alt=""/>University of Manila</a>
+      <nav id="navigation" className={menu?'expanded':''} aria-label="University">
+        {groups.map(([name,items])=><div key={name} className="nav-group">
+          <button aria-expanded={drop===name} className={items.includes(page)?'active':''}
+            onClick={()=>setDrop(drop===name?'':name)}>{name}<Icon name="down" size={15}/></button>
+          {drop===name && <div className="submenu">{items.map(id=><a key={id} href={'#'+id} aria-current={page===id?'page':undefined}>{pages[id]} <Icon size={16}/></a>)}</div>}
+        </div>)}
+        <div className="mobile-utilities">{utilities}<a className="btn btn-solid" href="#admissions">Plan my enrollment</a></div>
+      </nav>
+      <Assistant page={page}/>
+      <button className="plain-icon" aria-label="Search UM" title="Search UM (Ctrl + K)" onClick={()=>{closeMenus();setModal('search')}}><Icon name="search" size={23}/></button>
+      <a className="btn btn-solid mast-action" href="#admissions">Plan enrollment <Icon name="out" size={17}/></a>
+      <button ref={toggle} className="plain-icon mobile-toggle" aria-controls="navigation" aria-label={menu?'Close menu':'Open menu'} aria-expanded={menu} onClick={()=>{setMenu(!menu);setDrop('')}}><Icon name={menu?'close':'menu'} size={26}/></button>
     </header>
-  )
+    {modal==='search' && <Search close={()=>setModal('')}/>}
+    {modal==='access' && <Modal title="Reading preferences" close={()=>setModal('')}>
+      <p>Adjust the site on this device.</p>
+      {Object.entries({contrast:'Higher contrast',large:'Larger text',still:'Reduce motion'}).map(([key,label])=>
+        <label className="result" key={key}>{label}<input type="checkbox" checked={!!settings[key]} onChange={()=>setSettings({...settings,[key]:!settings[key]})}/></label>)}
+      <button className="text-btn" onClick={()=>setSettings({})}>Restore defaults</button>
+    </Modal>}
+  </>
 }

@@ -17,14 +17,14 @@ export const intents = [
     answer: () => `Cross-enrollees:\n${reqs('cross')}`, link: '#admissions' },
   { keys: ['summer'],
     answer: () => 'Summer classes are for students with deficiencies or back subjects. The regular load is 9 units (12 if you graduate that summer and took no overload). Classes run Monday–Saturday for 31 days.' },
-  { keys: ['requirement', 'documents', 'form 138', 'report card', 'good moral', 'need to bring'],
+  { keys: ['kailangan', 'requirement', 'documents', 'form 138', 'report card', 'good moral', 'need to bring'],
     answer: () => `Freshman requirements:\n${reqs('freshman')}\n\nOther applicant types differ. Pick yours in the Admissions helper.`, link: '#admissions' },
-  { keys: ['apply', 'admission', 'enroll', 'application', 'entrance exam', 'how to get in'],
+  { keys: ['paano mag enroll', 'paano mag-apply', 'apply', 'admission', 'enroll', 'application', 'entrance exam', 'how to get in'],
     answer: () => `The UM admission process has 5 steps:\n${admissionSteps.map((s, i) => `${i + 1}. ${s}`).join('\n')}`, link: '#admissions' },
-  { keys: ['tuition', 'fee', 'cost', 'how much', 'price', 'magkano'],
-    answer: () => `Tuition is roughly ₱${tuitionRange.min.toLocaleString()}–₱${tuitionRange.max.toLocaleString()} per semester for many programs. The estimator in Admissions shows what scholarships could take off.`, link: '#admissions' },
+  { keys: ['magkano', 'bayad', 'tuition', 'fee', 'cost', 'how much', 'price', 'magkano'],
+    answer: () => `Tuition is roughly ₱${tuitionRange.min.toLocaleString()}–₱${tuitionRange.max.toLocaleString()} per semester for many programs. The estimator in Admissions shows what scholarships could take off.`, link: '#tuition' },
   { keys: ['scholar', 'discount', 'grant', 'free tuition', 'valedictorian', 'salutatorian'],
-    answer: () => `UM offers ${scholarships.length}+ scholarships and discounts, including:\n${scholarships.slice(0, 6).map((s) => `• ${s.name}: ${s.benefit}`).join('\n')}\n…and more in the Admissions helper.`, link: '#admissions' },
+    answer: () => `UM offers ${scholarships.length}+ scholarships and discounts, including:\n${scholarships.slice(0, 6).map((s) => `• ${s.name}: ${s.benefit}`).join('\n')}\n…and more in the Admissions helper.`, link: '#tuition' },
   { keys: ['graduate', 'master', 'doctor', 'mba', 'phd', 'postgrad'],
     answer: () => `Graduate programs: ${progs('Graduate')}.`, link: '#programs' },
   { keys: ['elementary', 'high school', 'basic ed', 'grade school'],
@@ -34,9 +34,9 @@ export const intents = [
       if (q.includes('nursing')) return `I don’t see Nursing among UM’s current colleges. Undergraduate colleges: ${progs('Undergraduate')}.`
       return `Undergraduate colleges: ${progs('Undergraduate')}.`
     }, link: '#programs' },
-  { keys: ['event', 'calendar', 'schedule', 'when is', 'anniversary', 'graduation', 'commencement'],
-    answer: () => 'The Events section has a live countdown to the next event, plus a calendar you can filter.', link: '#events' },
-  { keys: ['where', 'address', 'location', 'located', 'map', 'directions'],
+  { keys: ['kailan', 'event', 'calendar', 'schedule', 'when is', 'anniversary', 'graduation', 'commencement'],
+    answer: () => 'The calendar shows sample events for this class project. Please confirm dates with UM.', link: '#events' },
+  { keys: ['saan', 'address ng', 'where', 'address', 'location', 'located', 'map', 'directions'],
     answer: () => `We’re at ${contact.address}.`, link: '#contact' },
   { keys: ['phone', 'call', 'number', 'contact', 'mobile'],
     answer: () => `Call ${contact.phones.join(' / ')} or text ${contact.mobiles.join(' / ')}.`, link: '#contact' },
@@ -53,7 +53,7 @@ export const intents = [
   { keys: ['accredit', 'level iv', 'pacucoa'],
     answer: () => `UM is accredited ${university.accreditation.join(' and ')}.`, link: '#ideals' },
   { keys: ['thank', 'salamat', 'thanks'],
-    answer: () => 'You’re welcome! Patria, Scientia et Virtus. 💚' },
+    answer: () => 'You’re welcome. Patria, Scientia et Virtus.' },
   // Greetings last and whole-word only, so "hi" doesn't match "high school".
   { keys: ['hi', 'hello', 'hey', 'kumusta', 'good morning', 'good afternoon'], whole: true,
     answer: () => 'Hi! I’m the UM campus assistant. Ask me about admissions, requirements, tuition, scholarships, programs, events or how to reach us.' },
@@ -70,9 +70,10 @@ function matches(q, key, whole) {
 
 export function reply(text) {
   const q = text.toLowerCase()
+  if (/\b(registrar|transcript|records)\b/.test(q)) return {text:'Visit the Registrar on the ground floor of the Annex Building.',link:'#directory/0'}
   const hit = intents.find((i) => i.keys.some((k) => matches(q, k, i.whole)))
   if (hit) return { text: hit.answer(q), link: hit.link }
   return {
-    text: `Sorry, I don’t know that one yet. Try one of the suggestions below, or reach a person at ${contact.phones[0]} or ${contact.email}.`,
+    text: `Sorry, I don’t know that one yet. Try one of the suggestions below, or reach a person at ${contact.phones[0]} or ${contact.email}.`, link: "#directory",
   }
 }

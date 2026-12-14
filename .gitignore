@@ -7,5 +7,6 @@ docs/screenshots
 # local tooling, not part of the site
 .claude
 .impeccable
+.unslop-anything
 *.log
 .DS_Store

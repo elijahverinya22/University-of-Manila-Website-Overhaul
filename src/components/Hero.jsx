@@ -1,3 +1,6 @@
+import { campus } from '../data/content.js'
+import { shortcuts } from '../data/explore.js'
+import { Icon } from './UI.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { university, timeline, FOUNDED } from '../data/content.js'
 import { useScrollHighlight } from '../hooks/useScrollHighlight.js'
@@ -15,7 +18,7 @@ function useCountTo(target, duration = 1600) {
   const shown = useRef(0)
   useEffect(() => {
     const set = (v) => { shown.current = v; setValue(v) }
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if ((document.documentElement.classList.contains('still') || window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
       set(target)
       return
     }
@@ -36,7 +39,7 @@ function useCountTo(target, duration = 1600) {
 // The three verbs of the founder's quote are the only words that get the highlighter.
 const QUOTE_MARKS = ['live rightly', 'think clearly', 'serve']
 
-export default function Hero() {
+function Heritage() {
   const quoteRef = useScrollHighlight()
   const [rewound, setRewound] = useState(false) // clicked: back to the founding day
   const years = useCountTo(rewound ? 0 : yearsSinceFounding())
@@ -47,30 +50,15 @@ export default function Hero() {
   const first = useRef(true)
   useEffect(() => {
     if (first.current) { first.current = false; return }
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setCaption(rewound); return }
+    if ((document.documentElement.classList.contains('still') || window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { setCaption(rewound); return }
     setPhase('out')
     const swap = setTimeout(() => { setCaption(rewound); setPhase('in') }, 260)
     const done = setTimeout(() => setPhase('idle'), 260 + 520)
     return () => { clearTimeout(swap); clearTimeout(done) }
   }, [rewound])
 
-  return (
-    <>
-    <section id="top" className="hero">
-      <div className="hero-kicker">
-        <span>Sampaloc, Manila</span>
-        <span>Since October 5, 1913</span>
-      </div>
-
-      <h1 className="hero-title">
-        {university.trilogy.map((t) => (
-          <span key={t.word} className="trilogy-word" tabIndex={0}>
-            <span className="tw-latin">{t.word}.</span>
-            <span className="tw-meaning">{t.meaning}</span>
-          </span>
-        ))}
-      </h1>
-
+  return <section className="heritage">
+    <div className="split"><a href="#story">Read our history <Icon/></a><a href="#ideals">Mission & values <Icon/></a></div>
       <div className="hero-bottom">
         <div className="hero-quote-wrap">
           <img
@@ -96,28 +84,61 @@ export default function Hero() {
               ? `years old. ${timeline[0].date}: five young Filipinos found the Instituto de Manila.`
               : 'years of teaching Manila to live rightly, think clearly and serve.'}
           </span>
-        </button>
+        <span className="rewind">{rewound?'Return to today':'Rewind to 1913'} <Icon name="left" size={16}/></span></button>
       </div>
 
-      <div className="hero-actions">
-        <a href="#story" className="btn btn-solid">Scroll the story ↓</a>
-        <a href="#admissions" className="btn btn-ghost">Plan my enrollment</a>
+  </section>
+}
+
+const slides = [
+  {src:import.meta.env.BASE_URL+'photos/facade.webp',title:'Main entrance',alt:'The university name above a wrought-iron gate on Mariano V. delos Santos Street'},
+  campus[2], campus[3], campus[7],
+]
+
+function CampusPreview() {
+  const [slide,setSlide] = useState(0)
+  const current=slides[slide]
+  return <figure className="feature-photo" aria-label="Campus highlights">
+    <img key={current.src} src={current.src} alt={current.alt} fetchPriority="high"/>
+    <figcaption>
+      <div aria-live="polite"><div className="numbering">0{slide+1}<i/>0{slides.length}</div>
+        <a href="#campus">{current.title} <Icon name="out" size={18}/></a></div>
+      <div className="photo-arrows">{[-1,1].map(d=><button key={d} className="icon-btn"
+        aria-label={d===1?'Next photo':'Previous photo'} onClick={()=>setSlide((slide+d+slides.length)%slides.length)}>
+        <Icon name={d===1?'right':'left'}/></button>)}</div>
+    </figcaption>
+  </figure>
+}
+
+export default function Hero(){
+  const [revealed,setRevealed]=useState('')
+  return <>
+    <section className="welcome" aria-label="University of Manila">
+      <div className="intro">
+        <div className="eyebrow"><i/> Established 1913</div>
+        <h1 className="hero-title">{university.trilogy.map(t=>
+          <button key={t.word} className="trilogy-word" aria-label={t.word+' — '+t.meaning}
+            aria-pressed={revealed===t.word} onClick={()=>setRevealed(revealed===t.word?'':t.word)}>
+            <span className="tw-latin">{t.word}<b>.</b></span>
+            <span className="tw-meaning">{t.meaning}</span>
+          </button>)}</h1>
+        <p>Over a century of education in the heart of Manila.</p>
+        <div className="actions">
+          <a className="btn btn-solid" href="#programs">Explore programs <Icon size={18}/></a>
+          <a className="btn btn-ghost" href="#admissions">How to apply</a>
+        </div>
       </div>
-      <p className="hero-hint" aria-hidden="true">Hover or tap each word ↑</p>
+      <CampusPreview/>
     </section>
-
-    <figure className="plate">
-      <img
-        src={`${import.meta.env.BASE_URL}photos/facade.webp`}
-        alt="The University of Manila's facade, with its name in raised letters above red tiles and a wrought-iron gate"
-        width="1562" height="1007"
-        decoding="async"
-      />
-      <figcaption>
-        <span>546 Mariano V. delos Santos Street</span>
-        <span>Sampaloc, Manila</span>
-      </figcaption>
-    </figure>
-    </>
-  )
+    <nav className="quick" aria-label="Quick access">
+      {shortcuts.slice(1,5).map(([id,label,icon])=><a key={id} href={'#'+id}>
+        <Icon name={icon} size={29}/><span>{label}</span><Icon name="out" size={18}/></a>)}
+    </nav>
+    <section className="explore">
+      <div className="split"><h2 className="display">Life at UM</h2><a className="text-btn" href="#campus">Explore campus <Icon/></a></div>
+      <div className="scenes">{[[7,'Student life','services'],[0,'Our campus','campus'],[8,'Academic calendar','events']].map(([i,title,id])=>
+        <a key={id} href={'#'+id}><img src={campus[i]?.src||campus[0].src} alt="" loading="lazy"/><span>{title}<Icon name="out"/></span></a>)}</div>
+    </section>
+    <Heritage/>
+  </>
 }
