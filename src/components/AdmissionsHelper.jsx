@@ -14,7 +14,7 @@ function Aid({matches,toggle,summary}){
   return <div className="aid">
     <div>
       <h2>{summary?'Possible scholarships':'Find possible scholarships'}</h2>
-      {!summary && <p>Choose what applies to you. UM decides eligibility and award amounts.</p>}
+      {!summary && <p>Select all that apply. Final eligibility and award amounts are determined by the Scholarship Committee.</p>}
       {!matches.length && summary && <p>No options selected.</p>}
       <div className="benefits">
         {(summary?matches:scholarships).map(s=><Fragment key={s.id}>
@@ -37,8 +37,8 @@ function Aid({matches,toggle,summary}){
     </div>
     <aside className="cost">
       <div className="eyebrow">Tuition per semester</div><strong>{range(0)}</strong>
-      <p>UM’s approximate range for many programs. Actual tuition and other fees vary.</p>
-      <a href={official.aid}>Official scholarship terms ↗</a>
+      <p>Approximate range for most undergraduate programs. Actual tuition and miscellaneous fees vary by program.</p>
+      <a href={official.aid}>Scholarship guidelines ↗</a>
       <a href="#directory/1">Ask Accounting →</a>
     </aside>
   </div>
@@ -78,10 +78,10 @@ export default function AdmissionsHelper({initial,tuitionOnly}){
     {type.requirements.map((r,i)=><label className="requirement" key={r}>
       <input type="checkbox" checked={done.includes(i)} onChange={()=>patch({checked:{...checked,[type.id]:toggle(done,i)}})}/>{r}</label>)}
     {type.notes.map(n=><p key={n} className="note">{n}</p>)}
-    {done.length===type.requirements.length && <p className="celebrate">Checklist complete. Confirm the next steps with UM before submitting your documents.</p>}
+    {done.length===type.requirements.length && <p className="celebrate">Checklist complete. Bring your documents to the Admissions Office to proceed with enrollment.</p>}
   </div>
   return <section className="page planner">
-    <div ref={heading} tabIndex={-1}><PageTitle title="Admission planner">Prepare for enrollment here. Applications are submitted through UM.</PageTitle></div>
+    <div ref={heading} tabIndex={-1}><PageTitle title="Admission planner">Prepare your requirements and explore tuition discounts before visiting the Admissions Office.</PageTitle></div>
     <div className="split save-status"><span role="status">{persisted?'Progress saved on this device':'Storage unavailable. Print your checklist before leaving.'}</span>
       <button className="text-btn" onClick={()=>setReset(true)}>Reset plan</button></div>
     <nav className="planner-nav" aria-label="Planning steps">
@@ -97,16 +97,16 @@ export default function AdmissionsHelper({initial,tuitionOnly}){
           {catalog.filter(p=>type.id==='graduate'?p.graduate:p.college).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>
         </label><a href="#programs">Explore programs</a> · <a href="#directory/7">Basic education inquiries</a>
         <h2>UM admission process</h2><ol>{admissionSteps.map(s=><li key={s}>{s}</li>)}</ol>
-        <a href={official.admissions}>Read UM’s admission rules ↗</a>
+        <a href={official.admissions}>Admissions policies ↗</a>
       </div>
     </div>}
     {step===1 && checklist}
     {step===2 && aid}
     {step===3 && <div className="review">
       <h2>Your plan · {program?.name||'Program undecided'}</h2>{checklist}{aid}
-      <p>Confirm deadlines, program requirements and fees with UM. This plan does not submit an application.</p>
+      <p>Bring a copy of this plan to the Admissions Office. Deadlines, program requirements, and final fee assessments are set by the Registrar and Accounting Office.</p>
       <div className="actions"><button className="btn btn-solid" onClick={()=>window.print()}>Print / Save PDF</button>
-        <a className="btn btn-ghost" href={official.admissions}>Official admissions <Icon name="out"/></a>
+        <a className="btn btn-ghost" href={official.admissions}>Admissions portal <Icon name="out"/></a>
         <a href="#directory/0">Contact the Registrar</a></div>
     </div>}
     <div className="planner-controls split">

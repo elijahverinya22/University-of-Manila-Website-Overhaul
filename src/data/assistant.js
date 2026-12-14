@@ -35,7 +35,7 @@ export const intents = [
       return `Undergraduate colleges: ${progs('Undergraduate')}.`
     }, link: '#programs' },
   { keys: ['kailan', 'event', 'calendar', 'schedule', 'when is', 'anniversary', 'graduation', 'commencement'],
-    answer: () => 'The calendar shows sample events for this class project. Please confirm dates with UM.', link: '#events' },
+    answer: () => 'View upcoming academic dates, examinations, and campus events in our Academic Calendar.', link: '#events' },
   { keys: ['saan', 'address ng', 'where', 'address', 'location', 'located', 'map', 'directions'],
     answer: () => `We’re at ${contact.address}.`, link: '#contact' },
   { keys: ['phone', 'call', 'number', 'contact', 'mobile'],
