@@ -7,10 +7,10 @@ import {
 import { contact } from '../data/content.js'
 import { Field, Icon, Lightbox, PageTitle } from './UI.jsx'
 
-function PhoneLinks({ phone }) {
-  return <div className="numbers">{phone.split(' / ').map(n => n.length === 9
+function PhoneLinks({ phone, iconSize = 18 }) {
+  return <div className="numbers"><Icon name="phone" size={iconSize} /><div className="number-list">{phone.split(' / ').map(n => n.length === 9
     ? <a key={n} href={'tel:+632' + n.replaceAll('-', '')}>(02) {n}</a>
-    : <span key={n}>{n}</span>)}</div>
+    : <span key={n}>{n}</span>)}</div></div>
 }
 
 export function Office({ office }) {
@@ -61,7 +61,7 @@ export function Services() {
         <dl className="service-meta">
           <div><dt>Location</dt><dd><Icon name="pin" size={16} />{s.office.location}</dd></div>
           <div><dt>Hours</dt><dd>{s.hours}</dd></div>
-          <div><dt>Contact</dt><dd><PhoneLinks phone={s.office.phone} /></dd></div>
+          <div><dt>Contact</dt><dd><PhoneLinks phone={s.office.phone} iconSize={16} /></dd></div>
         </dl>
       </article>)}
     </div>

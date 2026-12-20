@@ -188,8 +188,8 @@ function CollegeDetail({ college }) {
                 <div className="cp-fact-body">
                   <span className="cp-fact-label">College Office</span>
                   <strong>{office.title}</strong>
-                  <div className="cp-office-loc"><Icon name="pin" size={17} /><span>{office.location}</span></div>
-                  <PhoneLinks phone={office.phone} />
+                  <div className="cp-office-row"><Icon name="pin" size={17} /><span>{office.location}</span></div>
+                  <div className="cp-office-row"><Icon name="phone" size={17} /><PhoneLinks phone={office.phone} /></div>
                   <a className="cp-inline-link" href={`#directory/${college.officeIndex}`}>
                     Office Directory <Icon size={15} />
                   </a>
