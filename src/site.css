@@ -488,7 +488,20 @@ progress {width:100%;height:14px;accent-color:var(--green);margin-top:19px}
 }
 .college-card-cta {display:inline-flex;align-items:center;gap:5px;color:var(--green);font-weight:700;white-space:nowrap}
 
-/* Modern College Detail: above-the-fold split hero with Dean/Principal + tabbed workspace */
+/* Modern College Detail: full-bleed top banner + split hero with Dean/Principal + tabbed workspace */
+.cp-page-wrap {width:100%}
+.cp-top-banner {width:100%;background:var(--soft);border-bottom:1px solid var(--line);overflow:hidden}
+.cp-top-banner-btn {
+  position:relative;display:block;width:100%;max-height:clamp(190px,26vw,340px);
+  padding:0;border:0;background:none;cursor:pointer;overflow:hidden;
+}
+.cp-top-banner-btn img {
+  width:100%;height:100%;max-height:clamp(190px,26vw,340px);
+  object-fit:cover;object-position:center;display:block;transition:transform .45s var(--ease);
+}
+.cp-top-banner-btn:hover img {transform:scale(1.015)}
+.cp-top-banner-btn:hover .photo-cue {opacity:1;transform:scale(1.06)}
+
 .cp-hero {
   display:grid;grid-template-columns:minmax(0,1.45fr) minmax(270px,360px);
   gap:clamp(28px,4.5vw,60px);align-items:start;
@@ -498,36 +511,31 @@ progress {width:100%;height:14px;accent-color:var(--green);margin-top:19px}
   grid-template-columns:minmax(0,1.15fr) minmax(360px,500px);
 }
 .cp-hero-main {display:flex;flex-direction:column;gap:0;min-width:0}
-.cp-kicker {display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.cp-kicker {display:flex;align-items:center;gap:16px;margin-bottom:16px}
 .cp-logo {
-  width:56px;height:56px;border-radius:50%;object-fit:contain;padding:4px;
-  background:white;border:1px solid var(--line);flex:none;
+  width:72px;height:72px;object-fit:contain;background:none;border:0;padding:0;flex:none;
 }
+.cp-logo.is-opaque {mix-blend-mode:multiply}
 .cp-kicker-text {
   display:flex;align-items:center;gap:8px;flex-wrap:wrap;
-  font:650 .8rem/1.3 var(--f-sans);letter-spacing:.11em;text-transform:uppercase;color:var(--green-bright);
+  font:650 .82rem/1.3 var(--f-sans);letter-spacing:.11em;text-transform:uppercase;color:var(--green-bright);
 }
 .cp-hero h1 {
-  font:700 clamp(2.2rem,4.2vw,3.65rem)/1.04 var(--f-display);color:var(--green);
-  margin:0 0 12px;letter-spacing:-.018em;text-wrap:balance;
-}
-.page .cp-lead {
-  font:italic 400 clamp(1.1rem,1.45vw,1.32rem)/1.52 var(--f-serif);color:var(--muted);
-  margin:0 0 26px;max-width:56ch;
+  font:700 clamp(2.3rem,4.4vw,3.85rem)/1.04 var(--f-display);color:var(--green);
+  margin:0 0 24px;letter-spacing:-.018em;text-wrap:balance;
 }
 
-/* Compact inline Recognition + Office facts strip (no giant empty boxes) */
+/* Compact inline Recognition + Office facts strip (bare unboxed seal, zero card clutter) */
 .cp-facts {
   display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));
-  gap:20px 28px;padding:20px 0;border-block:1px solid var(--line);
+  gap:20px 28px;padding:22px 0;border-block:1px solid var(--line);
 }
 .cp-fact {display:flex;align-items:flex-start;gap:16px;min-width:0}
 .cp-badge-btn {
-  width:84px;height:84px;flex:none;padding:6px;border-radius:10px;
-  background:white;border:1px solid var(--line);cursor:pointer;display:grid;place-items:center;
-  transition:border-color .18s,transform .2s var(--ease),box-shadow .2s;
+  width:88px;height:88px;flex:none;padding:0;border:0;background:none;
+  cursor:pointer;display:block;transition:transform .2s var(--ease);
 }
-.cp-badge-btn:hover {border-color:var(--green);transform:translateY(-2px);box-shadow:0 8px 18px rgba(13,59,42,.12)}
+.cp-badge-btn:hover {transform:scale(1.05)}
 .cp-badge-btn img {width:100%;height:100%;object-fit:contain;display:block}
 .cp-fact-body {display:flex;flex-direction:column;gap:4px;min-width:0}
 .cp-fact-label {
@@ -696,27 +704,39 @@ progress {width:100%;height:14px;accent-color:var(--green);margin-top:19px}
 .cp-peo-item h3 {font:700 1.2rem/1.28 var(--f-serif);color:var(--green);margin:0 0 6px}
 .cp-peo-item p {margin:0;font-size:1.04rem;line-height:1.65;color:var(--ink)}
 
-/* Graduate Attributes tab */
-.cp-attr-stack {display:grid;gap:36px}
-.cp-attr-head p {font-size:1.08rem;line-height:1.66;color:var(--ink);margin:0 0 18px;max-width:76ch}
-.cp-attr-matrix {
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));
-  gap:0 36px;border-top:1px solid var(--line);
+/* Graduate Attributes tab — true vertical acrostic spine (reads straight top-to-bottom) */
+.cp-attr-stack {display:grid;gap:48px}
+.cp-acrostic-layout {
+  display:grid;grid-template-columns:minmax(260px,.85fr) minmax(0,1.25fr);
+  gap:clamp(28px,5vw,72px);align-items:start;
 }
-.cp-attr-entry {
-  display:flex;align-items:flex-start;gap:16px;padding:18px 0;border-bottom:1px solid var(--line);
+.cp-acrostic-summary {position:sticky;top:108px;display:flex;flex-direction:column;gap:14px}
+.cp-acrostic-summary .eyebrow {color:var(--green-bright);font-size:.76rem}
+.cp-acrostic-word {
+  font:700 clamp(2.6rem,4.4vw,4rem)/.98 var(--f-display);color:var(--green);
+  letter-spacing:.06em;text-transform:uppercase;
 }
-.cp-attr-letter {
-  font:700 2.35rem/.95 var(--f-display);color:var(--green);min-width:34px;flex:none;
+.cp-acrostic-intro {font-size:1.05rem;line-height:1.68;color:var(--ink);margin:0}
+.page .cp-acrostic-statement {
+  font:italic 400 1.12rem/1.6 var(--f-serif);color:var(--green);
+  margin:6px 0 0;padding-top:18px;border-top:2px solid var(--green);
 }
-.cp-attr-entry strong {display:block;font:700 1.14rem/1.28 var(--f-serif);color:var(--green)}
-.cp-attr-entry p {margin:5px 0 0;font-size:1rem;line-height:1.55;color:var(--dim)}
-.cp-attr-statement {
-  margin:24px 0 0;padding:20px 24px;border-radius:10px;background:var(--soft);border:1px solid var(--line);
+.cp-acrostic-spine {
+  list-style:none;margin:0;padding:0;border-top:1px solid var(--line);
 }
-.cp-attr-statement .eyebrow {color:var(--green-bright);font-size:.74rem}
-.page .cp-attr-statement p {
-  margin:8px 0 0;font:italic 400 1.12rem/1.6 var(--f-serif);color:var(--green);max-width:74ch;
+.cp-acrostic-spine li {
+  display:grid;grid-template-columns:58px minmax(0,1fr);gap:16px;align-items:baseline;
+  padding:16px 0;border-bottom:1px solid var(--line);
+}
+.cp-acrostic-letter {
+  font:700 clamp(2.1rem,3vw,2.75rem)/.95 var(--f-display);color:var(--green);
+  text-align:center;
+}
+.cp-acrostic-copy strong {
+  display:block;font:700 1.24rem/1.28 var(--f-serif);color:var(--green);
+}
+.cp-acrostic-copy p {
+  margin:5px 0 0;font-size:1rem;line-height:1.58;color:var(--dim);
 }
 
 /* Outcomes tab */
@@ -778,7 +798,8 @@ progress {width:100%;height:14px;accent-color:var(--green);margin-top:19px}
   .quick {margin-top:28px;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 0}
   .quick a:nth-child(odd) {padding-left:0;border:0}
   .quick a span {white-space:normal}
-  .profile,.aid,.visit,.details-grid,.office-grid,.service-grid,.service-cards,.pillar-grid,.alumni-metrics,.event-card,.college-grid,.cp-hero,.cp-hero.is-multi,.cp-overview-grid,.cp-rule-grid {grid-template-columns:1fr}
+  .profile,.aid,.visit,.details-grid,.office-grid,.service-grid,.service-cards,.pillar-grid,.alumni-metrics,.event-card,.college-grid,.cp-hero,.cp-hero.is-multi,.cp-overview-grid,.cp-rule-grid,.cp-acrostic-layout {grid-template-columns:1fr}
+  .cp-acrostic-summary {position:static}
   .cp-hero-leaders {max-width:420px}
   .cp-hero-leaders.count-2,.cp-hero-leaders.count-3 {max-width:520px}
   .cp-career-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
