@@ -76,16 +76,20 @@ export function Research() {
           <h2>Research Publications</h2>
         </div>
         <Reveal className="inst-pub-grid reveal-stagger">
-          {researchData.publications.map((pub) => (
-            <article className="inst-pub-card inst-journal-card" key={pub.title}>
-              <span className="cp-duration-pill">{pub.type}</span>
-              <h3>{pub.title}</h3>
-              <p>{pub.summary}</p>
-              {pub.href && (
-                <a className="cp-inline-link" href={pub.href} target="_blank" rel="noreferrer">
-                  Open PDF Issue <Icon name="out" size={15} />
-                </a>
-              )}
+          {researchData.publications.map((pub, i) => (
+            <article className={`inst-journal-card tone-${i % 3}`} key={pub.title}>
+              <div className="inst-journal-cover">
+                <span className="inst-journal-pill">{pub.type}</span>
+                <h3>{pub.title}</h3>
+              </div>
+              <div className="inst-journal-body">
+                <p>{pub.summary}</p>
+                {pub.href && (
+                  <a className="cp-inline-link" href={pub.href} target="_blank" rel="noreferrer">
+                    Open PDF Issue <Icon name="out" size={15} />
+                  </a>
+                )}
+              </div>
             </article>
           ))}
         </Reveal>
@@ -132,12 +136,12 @@ export function CommunityDevelopment() {
       <div className="inst-hero-split">
         <div className="inst-hero-copy">
           <PageTitle title="Community Development" />
-          <div className="inst-vm-grid" style={{ marginTop: 18 }}>
-            <article className="inst-vm-card is-accent">
+          <div className="inst-diptych" style={{ marginTop: 18 }}>
+            <article className="inst-diptych-panel is-green">
               <span className="eyebrow">CESDEV Vision</span>
               <p>{communityData.vision}</p>
             </article>
-            <article className="inst-vm-card is-parchment">
+            <article className="inst-diptych-panel is-sage">
               <span className="eyebrow">CESDEV Mission</span>
               <p>{communityData.mission}</p>
             </article>
@@ -260,20 +264,28 @@ export function CommunityDevelopment() {
           <h2>Preparing Students for Service-Learning Projects</h2>
           <p>{communityData.serviceLearningIntro}</p>
         </div>
-        <Reveal as="ol" className="cp-rule-grid reveal-stagger">
+        <Reveal as="ol" className="inst-phase-grid reveal-stagger">
           {communityData.preparationStrategies.map((s, i) => (
-            <li className="cp-rule-item" key={i}>
-              <span className="cp-rule-num">{String(i + 1).padStart(2, '0')}</span>
+            <li className={`inst-phase-card tone-${i % 3}`} key={i}>
+              <span className="inst-phase-badge">Phase {String(i + 1).padStart(2, '0')}</span>
               <p>{s}</p>
             </li>
           ))}
         </Reveal>
 
-        <div className="inst-reflect-strip">
-          <h3 className="sch-subhead" style={{ marginTop: 0 }}>Reflection Exercises Help Students To</h3>
-          <ul className="inst-bullet-list">
-            {communityData.reflectionBenefits.map((rb) => <li key={rb}>{rb}</li>)}
-          </ul>
+        <div className="inst-reflect-panel">
+          <div className="inst-reflect-head">
+            <span className="eyebrow">Student Reflection</span>
+            <h3>Reflection Exercises Help Students To</h3>
+          </div>
+          <ol className="inst-reflect-list">
+            {communityData.reflectionBenefits.map((rb, i) => (
+              <li key={rb}>
+                <span className="inst-reflect-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <span>{rb}</span>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
 
@@ -353,21 +365,22 @@ export function Linkages() {
         {tab === 'international' && (
           <div>
             <h2>Sisterhood Agreements &amp; Academic Exchanges</h2>
-            <div className="inst-sisters-grid">
-              {linkagesData.sisterSchools.map((s) => (
-                <article className="inst-sister-card inst-charter-card" key={s.name}>
-                  <strong>{s.name}</strong>
-                  <span>{s.location}</span>
-                </article>
-              ))}
-            </div>
-            <h3 className="sch-subhead">International Partner Institutions</h3>
-            <div className="inst-logo-grid">
-              {linkagesData.internationalLogos.map((l) => (
-                <figure className="inst-logo-tile" key={l.src}>
-                  <img src={l.src} alt={l.name} loading="lazy" />
-                </figure>
-              ))}
+            <div className="inst-atlas-grid">
+              {linkagesData.sisterSchools.map((s) => {
+                const loc = s.location.toLowerCase()
+                const country = loc.includes('japan') ? 'japan'
+                  : loc.includes('korea') ? 'korea'
+                  : loc.includes('taiwan') ? 'taiwan'
+                  : 'thailand'
+                const label = country === 'korea' ? 'South Korea' : country.charAt(0).toUpperCase() + country.slice(1)
+                return (
+                  <article className={`inst-atlas-card is-${country}`} key={s.name}>
+                    <span className="inst-country-pill">{label}</span>
+                    <strong>{s.name}</strong>
+                    <span className="inst-atlas-loc"><Icon name="pin" size={14} />{s.location}</span>
+                  </article>
+                )
+              })}
             </div>
           </div>
         )}
