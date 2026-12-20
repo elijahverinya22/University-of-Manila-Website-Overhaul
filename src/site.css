@@ -523,7 +523,7 @@ progress {width:100%;height:14px;accent-color:var(--green);margin-top:19px}
 .college-banner-btn {
   position:relative;display:block;width:100%;margin:28px 0 0;padding:0;border:1px solid var(--line);
   border-radius:10px;overflow:hidden;background:var(--soft);cursor:pointer;
-  aspect-ratio:16/5.2;
+  aspect-ratio:16/5.3;
 }
 .college-banner-btn img {width:100%;height:100%;object-fit:cover;object-position:center;display:block;transition:transform .45s var(--ease)}
 .college-banner-btn:hover img {transform:scale(1.018)}
@@ -842,7 +842,7 @@ progress {width:100%;height:14px;accent-color:var(--green);margin-top:19px}
   .unit-tabs {gap:4px 20px}
   .unit-tab {font-size:1.05rem;min-height:44px}
   .career-directory {grid-template-columns:1fr}
-  .college-banner-btn {aspect-ratio:16/6.5}
+  .college-banner-btn {aspect-ratio:16/5.3}
   .college-pager {flex-direction:column;align-items:stretch}
   .college-pager-link.is-next {align-items:flex-start;text-align:left}
   .lightbox-stage {padding:8px 12px 20px}
