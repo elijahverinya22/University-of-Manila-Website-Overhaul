@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { colleges } from '../data/colleges.js'
 import { offices } from '../data/explore.js'
 import { useIndicator } from '../hooks/useMotion.js'
-import { Icon, Lightbox, PageTitle } from './UI.jsx'
+import { Icon, Lightbox, PageTitle, Reveal, SlidingTabs } from './UI.jsx'
 
 function initials(name) {
   return name
@@ -72,13 +72,19 @@ function CollegeDetail({ college }) {
   const [tab, setTab] = useState('overview')
   const [lightboxIdx, setLightboxIdx] = useState(null)
   const [openMajors, setOpenMajors] = useState({})
+  const [activeAttr, setActiveAttr] = useState(0)
 
   useEffect(() => {
     setUnitIdx(0)
     setTab('overview')
     setLightboxIdx(null)
     setOpenMajors({})
+    setActiveAttr(0)
   }, [college.slug])
+
+  useEffect(() => {
+    setActiveAttr(0)
+  }, [unitIdx])
 
   const toggleMajors = (key) => {
     setOpenMajors((prev) => ({ ...prev, [key]: !prev[key] }))
@@ -372,20 +378,12 @@ function CollegeDetail({ college }) {
         )}
 
         {contentTabs.length > 1 && (
-          <div className="cp-tabs" role="tablist" aria-label="College sections">
-            {contentTabs.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                aria-selected={activeTab === t.id}
-                className={`cp-tab${activeTab === t.id ? ' is-active' : ''}`}
-                onClick={() => setTab(t.id)}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
+          <SlidingTabs
+            tabs={contentTabs}
+            active={activeTab}
+            onChange={setTab}
+            label="College sections"
+          />
         )}
 
         {showInlineProgramSwitch && (
@@ -441,24 +439,42 @@ function CollegeDetail({ college }) {
 
           {activeTab === 'attributes' && (
             <div className="cp-section-body cp-attr-stack">
-              {unit.attributes.map((attr) => (
+              {unit.attributes.map((attr, aIdx) => (
                 <div className="cp-acrostic-layout" key={attr.heading}>
                   <div className="cp-acrostic-summary">
                     <span className="eyebrow">{attr.heading.includes('—') ? attr.heading.split('—')[0].trim() : 'Graduate Attributes'}</span>
-                    <div className="cp-acrostic-word">{attr.acronym}</div>
+                    <div className="cp-acrostic-word" aria-label={attr.acronym}>
+                      {(() => {
+                        let letterIdx = -1
+                        return attr.acronym.split('').map((ch, ci) => {
+                          const isLetter = /[A-Za-z]/.test(ch)
+                          if (isLetter) letterIdx++
+                          const match = aIdx === 0 && isLetter && letterIdx === activeAttr
+                          return <span key={ci} className={match ? 'is-lit' : undefined}>{ch}</span>
+                        })
+                      })()}
+                    </div>
                     {attr.intro && <p className="cp-acrostic-intro">{attr.intro}</p>}
                     {attr.statement && <p className="cp-acrostic-statement">{attr.statement}</p>}
                   </div>
                   <ol className="cp-acrostic-spine" aria-label={`${attr.acronym} attributes`}>
-                    {attr.letters.map((item, i) => (
-                      <li key={`${attr.acronym}-${i}`}>
-                        <span className="cp-acrostic-letter" aria-hidden="true">{item.letter}</span>
-                        <div className="cp-acrostic-copy">
-                          <strong>{item.title}</strong>
-                          {item.detail && <p>{item.detail}</p>}
-                        </div>
-                      </li>
-                    ))}
+                    {attr.letters.map((item, i) => {
+                      const isLit = aIdx === 0 && activeAttr === i
+                      return (
+                        <li
+                          key={`${attr.acronym}-${i}`}
+                          className={isLit ? 'is-active' : undefined}
+                          onMouseEnter={() => { if (aIdx === 0) setActiveAttr(i) }}
+                          onClick={() => { if (aIdx === 0) setActiveAttr(i) }}
+                        >
+                          <span className="cp-acrostic-letter" aria-hidden="true">{item.letter}</span>
+                          <div className="cp-acrostic-copy">
+                            <strong>{item.title}</strong>
+                            {item.detail && <p>{item.detail}</p>}
+                          </div>
+                        </li>
+                      )
+                    })}
                   </ol>
                 </div>
               ))}
@@ -550,9 +566,15 @@ export default function Colleges({ college }) {
 
   return (
     <section className="page">
-      <PageTitle title="Colleges & Schools">
-        Explore all 10 academic units of the University of Manila — their heritage, leadership, graduate attributes, outcomes, and degree offerings.
-      </PageTitle>
+      <div className="colleges-page-head">
+        <PageTitle title="Colleges & Schools">
+          Explore all 10 academic units of the University of Manila — their heritage, leadership, graduate attributes, outcomes, and degree offerings.
+        </PageTitle>
+        <div className="colleges-count-badge" aria-label={`${colleges.length} academic units`}>
+          <strong>{colleges.length}</strong>
+          <span>Academic Units</span>
+        </div>
+      </div>
       <div className="split finder">
         <div ref={filters} className="chips" role="group" aria-label="Filter colleges by level">
           {levels.map((lv) => (
@@ -567,16 +589,21 @@ export default function Colleges({ college }) {
             </button>
           ))}
         </div>
+        <span className="hint" style={{ margin: 0 }}>{list.length} {list.length === 1 ? 'unit' : 'units'} shown</span>
       </div>
-      <div className="college-grid">
+      <Reveal key={level} className="college-grid reveal-stagger">
         {list.map((c) => {
           const degreeCount = c.units.reduce((sum, u) => sum + u.degrees.length, 0)
+          const isOpaque = /\.(jpe?g)$/i.test(c.logo)
           return (
             <a className="college-card" key={c.slug} href={`#colleges/${c.slug}`}>
               <div className="college-card-media">
                 <img src={c.banner} alt="" loading="lazy" />
-                <img className="college-card-logo" src={c.logo} alt="" width="48" height="48" />
+                <span className="college-card-scrim" aria-hidden="true" />
                 <span className="college-card-level">{c.level}</span>
+              </div>
+              <div className="college-card-crest" aria-hidden="true">
+                <img className={isOpaque ? 'is-opaque' : undefined} src={c.logo} alt="" width="44" height="44" />
               </div>
               <div className="college-card-body">
                 <div className="college-card-meta">
@@ -593,7 +620,7 @@ export default function Colleges({ college }) {
             </a>
           )
         })}
-      </div>
+      </Reveal>
     </section>
   )
 }

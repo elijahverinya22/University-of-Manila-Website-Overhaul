@@ -893,35 +893,71 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
 .event-copy p:last-child {margin-bottom:0}
 
 /* Colleges & Schools overview + rich profile pages */
-.college-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:16px}
-.college-card {
-  display:flex;flex-direction:column;text-decoration:none;border:1px solid var(--line);
-  border-radius:12px;overflow:hidden;background:#ffffff;color:var(--ink);box-shadow:var(--shadow-card);
-  transition:transform .25s var(--ease),border-color .2s,box-shadow .25s;
+.colleges-page-head {
+  display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:28px;
 }
-.college-card:hover {transform:translateY(-3px);border-color:var(--green);box-shadow:0 14px 32px rgba(13,59,42,.1)}
-.college-card-media {position:relative;aspect-ratio:16/5.4;background:var(--soft);overflow:hidden;border-bottom:1px solid var(--line)}
-.college-card-media>img:first-child {width:100%;height:100%;object-fit:cover;object-position:center;display:block;transition:transform .5s var(--ease)}
-.college-card:hover .college-card-media>img:first-child {transform:scale(1.03)}
-.college-card-logo {display:none}
+.colleges-page-head .page-title {margin-bottom:0;flex:1 1 460px}
+.colleges-count-badge {
+  display:flex;align-items:baseline;gap:10px;padding:12px 20px;border-radius:14px;
+  background:var(--green);color:var(--paper);border-top:3px solid var(--accent);
+  box-shadow:0 12px 28px -16px rgba(7,34,24,.35);
+}
+.colleges-count-badge strong {
+  font:700 2.25rem/.95 var(--f-display);color:var(--accent);font-variant-numeric:lining-nums tabular-nums;
+}
+.colleges-count-badge span {
+  font:650 .76rem/1 var(--f-sans);letter-spacing:.1em;text-transform:uppercase;color:var(--paper);
+}
+.college-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:16px}
+.college-card {
+  position:relative;display:flex;flex-direction:column;text-decoration:none;border:1px solid var(--line);
+  border-radius:14px;overflow:hidden;background:#ffffff;color:var(--ink);
+  box-shadow:0 10px 30px -22px rgba(13,59,42,.24);
+  transition:transform .24s var(--ease-out),border-color .22s var(--ease-out),box-shadow .26s var(--ease-out);
+}
+.college-card::after {
+  content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--accent);
+  transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease-out);
+}
+.college-card:active {transform:scale(.988)}
+@media(hover:hover) and (pointer:fine) {
+  .college-card:hover {transform:translateY(-4px);border-color:color-mix(in srgb,var(--green) 45%,var(--line));box-shadow:0 20px 44px -20px rgba(13,59,42,.28)}
+  .college-card:hover::after {transform:scaleX(1)}
+  .college-card:hover .college-card-media>img:first-child {transform:scale(1.035)}
+  .college-card:hover .college-card-cta svg {transform:translateX(3px)}
+}
+.college-card-media {position:relative;aspect-ratio:16/6.2;background:var(--green-deep);overflow:hidden}
+.college-card-media>img:first-child {width:100%;height:100%;object-fit:cover;object-position:center;display:block;transition:transform .52s var(--ease-out)}
+.college-card-scrim {
+  position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(7,34,24,.18) 0%,transparent 48%,rgba(7,34,24,.56) 100%);
+}
+.college-card-crest {
+  position:relative;z-index:2;width:62px;height:62px;border-radius:14px;
+  margin:-31px 0 0 22px;padding:6px;background:#ffffff;border:1px solid var(--line);
+  box-shadow:0 10px 22px -10px rgba(7,34,24,.28);display:grid;place-items:center;
+}
+.college-card-crest img {width:100%;height:100%;object-fit:contain;display:block}
+.college-card-crest img.is-opaque {border-radius:8px;mix-blend-mode:multiply}
 .college-card-level {
-  position:absolute;left:12px;top:12px;padding:5px 10px;border-radius:999px;
+  position:absolute;left:14px;top:14px;padding:5px 11px;border-radius:999px;z-index:2;
   font:650 .68rem/1 var(--f-sans);letter-spacing:.08em;text-transform:uppercase;
   background:rgba(6,26,19,.86);color:var(--paper);border:1px solid rgba(248,245,235,.32);
 }
-.college-card-body {padding:20px 22px 22px;display:flex;flex-direction:column;flex:1;gap:10px}
-.college-card-meta {display:flex;gap:10px;flex-wrap:wrap;font:650 .75rem/1 var(--f-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--green-bright)}
-.college-card-body h2 {font:700 1.45rem/1.2 var(--f-serif);color:var(--green)}
-.college-card-body p {margin:0;font-size:.95rem;line-height:1.55;color:var(--dim)}
+.college-card-body {padding:14px 22px 22px;display:flex;flex-direction:column;flex:1;gap:10px}
+.college-card-meta {display:flex;gap:10px;flex-wrap:wrap;font:650 .74rem/1 var(--f-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--green-bright)}
+.college-card-body h2 {font:700 1.46rem/1.2 var(--f-serif);color:var(--green)}
+.college-card-body p {margin:0;font-size:.95rem;line-height:1.58;color:var(--dim)}
 .college-card-foot {
   margin-top:auto;padding-top:14px;border-top:1px solid var(--line);
   display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.86rem;color:var(--dim);
 }
 .college-card-cta {display:inline-flex;align-items:center;gap:5px;color:var(--green);font-weight:700;white-space:nowrap}
+.college-card-cta svg {transition:transform .2s var(--ease-out)}
 
 /* Modern College Detail: full-bleed uncropped top banner + split hero + editorial portraits */
 .cp-page-wrap {width:100%}
-.cp-top-banner {width:100%;background:#ffffff;overflow:hidden;position:relative}
+.cp-top-banner {width:100%;background:#ffffff;overflow:hidden;position:relative;border-bottom:3px solid var(--accent)}
 .cp-top-banner-btn {
   position:relative;display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;overflow:hidden;
 }
@@ -984,7 +1020,7 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
 }
 .cp-fact {display:flex;align-items:flex-start;gap:16px;min-width:0}
 .cp-fact-card {
-  background:#ffffff;border:1px solid var(--line);border-radius:14px;
+  background:var(--parchment);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:14px;
   padding:20px 22px;box-shadow:var(--shadow-card);height:100%;
 }
 .cp-badge-btn {
@@ -1090,17 +1126,24 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
 .cp-program-grid.count-2 {grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 .cp-program-grid.count-multi {grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));align-items:stretch}
 .cp-program-card {
-  position:relative;display:flex;flex-direction:column;gap:12px;
-  padding:clamp(22px,2.4vw,28px);
+  position:relative;display:flex;flex-direction:column;gap:12px;overflow:hidden;
+  padding:clamp(22px,2.4vw,28px) clamp(22px,2.4vw,28px) clamp(22px,2.4vw,28px) clamp(26px,2.8vw,32px);
   background:linear-gradient(180deg,#ffffff 0%,#f9f8f3 100%);
   border:1px solid var(--line);border-top:3px solid var(--green);border-radius:14px;
   box-shadow:var(--shadow-card);
-  transition:border-color .2s,box-shadow .2s;
+  transition:border-color .2s var(--ease-out),box-shadow .24s var(--ease-out),transform .22s var(--ease-out);
 }
-.cp-program-card:hover {
-  border-color:color-mix(in srgb,var(--green) 42%,var(--line));
-  border-top-color:var(--green-bright);
-  box-shadow:0 2px 6px rgba(13,59,42,.06),0 14px 32px -12px rgba(13,59,42,.1);
+.cp-program-card::before {
+  content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent);
+  transform:scaleY(0);transform-origin:top;transition:transform .28s var(--ease-out);
+}
+@media(hover:hover) and (pointer:fine) {
+  .cp-program-card:hover {
+    border-color:color-mix(in srgb,var(--green) 42%,var(--line));
+    border-top-color:var(--green-bright);
+    box-shadow:0 18px 38px -18px rgba(13,59,42,.18);
+  }
+  .cp-program-card:hover::before {transform:scaleY(1)}
 }
 .cp-program-top {
   display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
@@ -1187,17 +1230,21 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
 .cp-tab:hover {color:var(--green)}
 .cp-tab.is-active {color:var(--green);border-bottom-color:var(--green)}
 
-.cp-tabpanel {animation:rise .24s var(--ease)}
+.cp-tabpanel {animation:panel-swap 240ms var(--ease-out)}
 .cp-prose-col {max-width:100%}
 .cp-prose-col h2,.cp-section-body h2,.cp-outcomes-block h2 {
   font:700 clamp(1.95rem,3vw,2.55rem)/1.12 var(--f-display);color:var(--green);margin:0 0 18px;
 }
 .cp-prose-card {
-  background:#ffffff;border:1px solid var(--line);border-radius:14px;
+  background:#ffffff;border:1px solid var(--line);border-top:3px solid var(--green);border-radius:14px;
   padding:clamp(24px,3vw,40px);box-shadow:var(--shadow-card);
 }
 .cp-prose-card.is-two-col {
   column-count:2;column-gap:clamp(28px,4vw,56px);column-fill:balance;
+}
+.cp-prose-card > p:first-child::first-letter {
+  float:left;font:700 3.4em/.82 var(--f-display);color:var(--green);
+  padding:4px 10px 0 0;
 }
 .cp-prose p {
   font-size:1.1rem;line-height:1.78;color:var(--ink);text-align:justify;hyphens:auto;
@@ -1205,14 +1252,15 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
 }
 .cp-prose p:last-child {margin-bottom:0}
 
-/* Objectives tab (tonal elevation tiles, zero repetitive hairlines) */
+/* Objectives tab (editorial ruled ledger rows) */
 .cp-general-obj {
-  margin:0 0 36px;padding:clamp(24px,3vw,36px);border-radius:14px;
-  background:var(--soft);border:0;
+  margin:0 0 36px;padding:clamp(26px,3.2vw,40px);border-radius:16px;
+  background:radial-gradient(circle at 90% 18%,rgba(226,185,74,.16),transparent 46%),var(--green);
+  border:0;color:var(--paper);
 }
-.cp-general-obj .eyebrow {color:var(--green-bright);font-size:.76rem;margin-bottom:10px}
+.cp-general-obj .eyebrow {color:#f0df9e;font-size:.76rem;margin-bottom:10px}
 .page .cp-general-obj p {
-  margin:0;color:var(--green);font:italic 400 clamp(1.14rem,1.5vw,1.3rem)/1.65 var(--f-serif);
+  margin:0;color:var(--paper);font:italic 400 clamp(1.16rem,1.55vw,1.34rem)/1.65 var(--f-serif);
   max-width:74ch;
 }
 .cp-spec-group {margin-top:30px}
@@ -1220,21 +1268,32 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
 
 .cp-rule-grid {
   list-style:none;margin:0;padding:0;display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;
+  border-top:2px solid var(--green);
 }
 .cp-rule-item,.cp-peo-item {
-  display:flex;gap:16px;padding:22px 24px;border-radius:12px;align-items:baseline;
-  background:#ffffff;box-shadow:var(--shadow-card);
+  position:relative;display:flex;gap:18px;padding:22px 10px 22px 14px;border-radius:0;align-items:baseline;
+  background:transparent;box-shadow:none;border-bottom:1px solid var(--line);
+  transition:background-color .18s var(--ease-out);
+}
+.cp-rule-item::before,.cp-peo-item::before {
+  content:'';position:absolute;left:0;top:18px;bottom:18px;width:3px;border-radius:2px;background:var(--accent);
+  transform:scaleY(0);transform-origin:top;transition:transform 220ms var(--ease-out);
+}
+@media(hover:hover) and (pointer:fine) {
+  .cp-rule-item:hover,.cp-peo-item:hover {background:rgba(243,240,230,.52)}
+  .cp-rule-item:hover::before,.cp-peo-item:hover::before {transform:scaleY(1)}
+  .cp-rule-item:hover .cp-rule-num,.cp-peo-item:hover .cp-rule-num {color:var(--gold-deep)}
 }
 .cp-rule-num {
-  font:700 1.35rem/1 var(--f-display);color:var(--green-bright);flex:none;min-width:28px;
-  font-variant-numeric:lining-nums tabular-nums;
+  font:700 1.75rem/.95 var(--f-display);color:var(--green-bright);flex:none;min-width:34px;
+  font-variant-numeric:lining-nums tabular-nums;transition:color .18s var(--ease-out);
 }
 .cp-rule-item p {margin:0;font-size:1.05rem;line-height:1.68;color:var(--ink)}
 .cp-peo-item h3 {font:700 1.18rem/1.28 var(--f-serif);color:var(--green);margin:0 0 6px}
 .cp-peo-item p {margin:0;font-size:1.02rem;line-height:1.64;color:var(--ink)}
 
-/* Graduate Attributes tab — clean airy vertical acrostic rows (no hairline clutter) */
+/* Graduate Attributes tab — Interactive ACE-inspired acrostic */
 .cp-attr-stack {display:grid;gap:48px}
 .cp-acrostic-layout {
   display:grid;grid-template-columns:minmax(260px,.85fr) minmax(0,1.25fr);
@@ -1246,21 +1305,37 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
   font:700 clamp(2.6rem,4.4vw,4rem)/.98 var(--f-display);color:var(--green);
   letter-spacing:.06em;text-transform:uppercase;
 }
+.cp-acrostic-word span {transition:color .22s var(--ease-out)}
+.cp-acrostic-word span.is-lit {color:var(--gold-deep)}
 .cp-acrostic-intro {font-size:1.05rem;line-height:1.68;color:var(--ink);margin:0}
 .page .cp-acrostic-statement {
   font:italic 400 1.12rem/1.62 var(--f-serif);color:var(--green);
-  margin:8px 0 0;padding:18px 20px;border-radius:12px;background:var(--soft);border:0;
+  margin:8px 0 0;padding:18px 20px;border-radius:12px;background:var(--parchment);border-left:3px solid var(--accent);
 }
 .cp-acrostic-spine {
   list-style:none;margin:0;padding:0;display:grid;gap:12px;
 }
 .cp-acrostic-spine li {
-  display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;align-items:center;
-  padding:16px 20px;border-radius:12px;background:#ffffff;box-shadow:var(--shadow-card);
+  display:grid;grid-template-columns:60px minmax(0,1fr);gap:18px;align-items:center;
+  padding:14px 20px 14px 14px;border-radius:14px;background:#ffffff;border:1px solid var(--line);
+  box-shadow:var(--shadow-card);cursor:pointer;
+  transition:border-color .22s var(--ease-out),background-color .22s var(--ease-out),transform .22s var(--ease-out),box-shadow .22s var(--ease-out);
+}
+.cp-acrostic-spine li.is-active {
+  border-color:var(--green);background:var(--parchment);
+  box-shadow:0 14px 32px -18px rgba(13,59,42,.26);
+}
+@media(hover:hover) and (pointer:fine) {
+  .cp-acrostic-spine li:hover {transform:translateX(4px);border-color:color-mix(in srgb,var(--green) 55%,var(--line))}
 }
 .cp-acrostic-letter {
-  font:700 clamp(2rem,2.8vw,2.6rem)/.95 var(--f-display);color:var(--green);
-  text-align:center;
+  width:56px;height:56px;border-radius:12px;display:grid;place-items:center;
+  background:var(--soft);color:var(--green);
+  font:700 clamp(1.85rem,2.5vw,2.35rem)/.95 var(--f-display);text-align:center;
+  transition:background-color .24s var(--ease-out),color .24s var(--ease-out);
+}
+.cp-acrostic-spine li.is-active .cp-acrostic-letter {
+  background:var(--green);color:var(--accent);
 }
 .cp-acrostic-copy strong {
   display:block;font:700 1.2rem/1.28 var(--f-serif);color:var(--green);
@@ -1275,18 +1350,28 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
 }
 .cp-outcomes-intro {font-size:1.06rem;line-height:1.6;color:var(--dim);margin:-6px 0 20px;max-width:72ch}
 
-/* Careers tab (clean elevated tiles, zero lined partitions) */
+/* Careers tab (interactive emerald-dot tiles) */
 .cp-career-grid {
   list-style:none;margin:0;padding:0;display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;
 }
 .cp-career-grid li {
-  padding:15px 20px;border-radius:10px;background:#ffffff;box-shadow:var(--shadow-card);
-  font:600 1.02rem/1.38 var(--f-sans);color:var(--green);
+  display:flex;align-items:center;gap:12px;
+  padding:16px 20px;border-radius:12px;background:#ffffff;border:1px solid var(--line);
+  box-shadow:var(--shadow-card);font:600 1.02rem/1.38 var(--f-sans);color:var(--green);
+  transition:border-color .2s var(--ease-out),transform .2s var(--ease-out),background-color .2s var(--ease-out);
+}
+.cp-career-grid li::before {
+  content:'';width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none;
+  transition:background-color .2s var(--ease-out);
+}
+@media(hover:hover) and (pointer:fine) {
+  .cp-career-grid li:hover {border-color:var(--green);background:var(--parchment);transform:translateY(-2px)}
+  .cp-career-grid li:hover::before {background:var(--green)}
 }
 
 .college-pager {
-  margin-top:48px;padding-top:26px;border-top:1px solid var(--line);
+  margin-top:52px;padding:24px 28px;border-radius:16px;background:var(--parchment);border:1px solid var(--line);
   display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:20px;
 }
 .college-pager-link {
