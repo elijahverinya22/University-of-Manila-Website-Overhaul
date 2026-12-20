@@ -167,8 +167,8 @@ export default function Timeline() {
               <MilestoneText text={m.text} marks={m.mark ? [m.mark] : []} />
               {m.cta && (
                 <div className="milestone-actions">
-                  <a href="#admissions" className="btn btn-solid">Start admissions</a>
-                  <a href="#programs" className="btn btn-ghost light">Browse programs</a>
+                  <a href="#admissions" className="btn btn-solid">Start Admissions</a>
+                  <a href="#programs" className="btn btn-ghost light">Browse Programs</a>
                 </div>
               )}
             </li>

@@ -42,7 +42,7 @@ export default function Ideals() {
         })}
       </div>
 
-      <button className="text-btn pause" onClick={()=>setPaused(!paused)}>{paused?'Play':'Pause'} core values</button>
+      <button className="text-btn pause" onClick={()=>setPaused(!paused)}>{paused?'Play':'Pause'} Core Values</button>
       <div ref={marquee} className="values-marquee" aria-label={`Core values: ${university.coreValues.join(', ')}`}>
         <div style={{animationPlayState:paused||!visible?"paused":"running"}} className="marquee-track" aria-hidden="true">
           {[...university.coreValues, ...university.coreValues, ...university.coreValues].map((v, i) => (

@@ -103,7 +103,7 @@ export default function EventsCalendar() {
             <h3>{fmt(cursor, { month: 'long', year: 'numeric' })}</h3>
             <button className="icon-btn" onClick={() => shiftMonth(1)} aria-label="Next month">→</button>
           </div>
-          <button className="text-btn today" onClick={()=>{setSelected(null);setCursor(new Date(now.getFullYear(),now.getMonth(),1))}}>This month</button>
+          <button className="text-btn today" onClick={()=>{setSelected(null);setCursor(new Date(now.getFullYear(),now.getMonth(),1))}}>This Month</button>
           <div className="cal-grid" role="group" aria-label="Calendar dates">
             {WEEKDAYS.map((w) => <span key={w} className="cal-wd" aria-hidden="true">{w}</span>)}
             {days.map((d) => {
@@ -133,7 +133,7 @@ export default function EventsCalendar() {
         </div>
 
         <div className="agenda" aria-live="polite">
-          <h3>{selected ? fmt(selected, { weekday: 'long', month: 'long', day: 'numeric' }) : 'This month'}</h3>
+          <h3>{selected ? fmt(selected, { weekday: 'long', month: 'long', day: 'numeric' }) : 'This Month'}</h3>
           {listed.length === 0 && <p className="small">Nothing scheduled. Try the arrows to browse other months.</p>}
           <ul>
             {listed.map((e) => (

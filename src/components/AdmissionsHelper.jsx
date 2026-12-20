@@ -1,19 +1,20 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { applicantTypes, admissionSteps, scholarships, tuitionRange } from '../data/content.js'
-import { catalog, official } from '../data/explore.js'
+import { catalog, additionalGrants, admissionPolicies } from '../data/explore.js'
 import { useSaved } from '../hooks/useSaved.js'
 import { Icon, PageTitle, Modal } from './UI.jsx'
 
-const steps=['Applicant','Checklist','Tuition & aid','Review']
+const steps=['Applicant','Checklist','Tuition & Aid','Review']
 const peso=n=>'₱'+n.toLocaleString('en-PH')
 const range=percent=>[tuitionRange.min,tuitionRange.max].map(n=>peso(Math.round(n*(100-percent)/100))).join(' – ')
 const blank={typeId:'freshman',checked:{},perks:[],choice:'',step:0}
 
 function Aid({matches,toggle,summary}){
   const [example,setExample]=useState('')
+  const [showGrants,setShowGrants]=useState(false)
   return <div className="aid">
     <div>
-      <h2>{summary?'Possible scholarships':'Find possible scholarships'}</h2>
+      <h2>{summary?'Possible Scholarships':'Find Possible Scholarships'}</h2>
       {!summary && <p>Select all that apply. Final eligibility and award amounts are determined by the Scholarship Committee.</p>}
       {!matches.length && summary && <p>No options selected.</p>}
       <div className="benefits">
@@ -38,9 +39,20 @@ function Aid({matches,toggle,summary}){
     <aside className="cost">
       <div className="eyebrow">Tuition per semester</div><strong>{range(0)}</strong>
       <p>Approximate range for most undergraduate programs. Actual tuition and miscellaneous fees vary by program.</p>
-      <a href={official.aid}>Scholarship guidelines ↗</a>
+      <button type="button" className="link-inline" onClick={()=>setShowGrants(true)}>View All Scholarships & Grants</button>
       <a href="#directory/1">Ask Accounting →</a>
     </aside>
+    {showGrants && <Modal title="Scholarships & Special Grants" close={()=>setShowGrants(false)}>
+      <p>Additional grants administered by the University of Manila Scholarship Committee:</p>
+      <div className="policy-list">
+        {additionalGrants.map(g=><article className="policy-group" key={g.name}>
+          <h3>{g.name}</h3><p>{g.benefit}</p>
+        </article>)}
+      </div>
+      <div className="actions">
+        <a className="btn btn-solid" href="#directory/0">Contact Registrar & Scholarships <Icon/></a>
+      </div>
+    </Modal>}
   </div>
 }
 
@@ -48,6 +60,7 @@ export default function AdmissionsHelper({initial,tuitionOnly}){
   const [saved,setSaved,persisted]=useSaved('um-admissions-v1',blank)
   const [direction,setDirection]=useState(0)
   const [reset,setReset]=useState(false)
+  const [showPolicy,setShowPolicy]=useState(false)
   const data={...blank,...saved}
   const {step,choice,perks,checked}=data
   const type=applicantTypes.find(a=>a.id===data.typeId)??applicantTypes[0]
@@ -68,12 +81,12 @@ export default function AdmissionsHelper({initial,tuitionOnly}){
   },[initial,setSaved])
   const aid=<Aid matches={matches} toggle={id=>patch({perks:toggle(perks,id)})} summary={!tuitionOnly&&step===3}/>
   if(tuitionOnly)return <section className="page">
-    <PageTitle title="Tuition & aid">Explore possible tuition discounts before planning your enrollment.</PageTitle>
-    {aid}<div className="actions"><a className="btn btn-solid" href="#admissions">Open admission planner <Icon/></a></div>
+    <PageTitle title="Tuition & Aid">Explore possible tuition discounts before planning your enrollment.</PageTitle>
+    {aid}<div className="actions"><a className="btn btn-solid" href="#admissions">Open Admission Planner <Icon/></a></div>
   </section>
 
   const checklist=<div className="documents">
-    <div className="split"><h2>{type.label} requirements</h2>
+    <div className="split"><h2>{type.label} Requirements</h2>
       <strong role="status">{done.length} of {type.requirements.length} ready</strong></div>
     <progress className="sr-only" value={done.length} max={type.requirements.length} aria-label="Checklist completion"/>
     <div className="check-track" aria-hidden="true"><i style={{transform:'scaleX('+done.length/type.requirements.length+')'}}/></div>
@@ -83,9 +96,9 @@ export default function AdmissionsHelper({initial,tuitionOnly}){
     {done.length===type.requirements.length && <p className="celebrate" role="status"><Icon name="check"/> Checklist complete. Bring your documents to the Admissions Office to proceed with enrollment.</p>}
   </div>
   return <section className="page planner">
-    <div ref={heading} tabIndex={-1}><PageTitle title="Admission planner">Prepare your requirements and explore tuition discounts before visiting the Admissions Office.</PageTitle></div>
+    <div ref={heading} tabIndex={-1}><PageTitle title="Admission Planner">Prepare your requirements and explore tuition discounts before visiting the Admissions Office.</PageTitle></div>
     <div className="split save-status"><span role="status">{persisted?'Progress saved on this device':'Storage unavailable. Print your checklist before leaving.'}</span>
-      <button className="text-btn" onClick={()=>setReset(true)}>Reset plan</button></div>
+      <button className="text-btn" onClick={()=>setReset(true)}>Reset Plan</button></div>
     <nav className="planner-nav" aria-label="Planning steps" style={{'--step':(step+1)/steps.length}}>
       {steps.map((s,i)=><button key={s} aria-current={step===i?'step':undefined} onClick={()=>change(i)}><b>{(i===1 ? done.length===type.requirements.length : i<step) && i!==step
         ? <Icon name="check" size={18}/> : i+1}</b>{s}</button>)}
@@ -99,9 +112,9 @@ export default function AdmissionsHelper({initial,tuitionOnly}){
       <div><label className="select-label">Preferred college or program
         <select value={choice} onChange={e=>patch({choice:e.target.value})}><option value="">Still deciding</option>
           {catalog.filter(p=>type.id==='graduate'?p.graduate:p.college).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>
-        </label><a href="#programs">Explore programs</a> · <a href="#directory/7">Basic education inquiries</a>
-        <h2>UM admission process</h2><ol>{admissionSteps.map(s=><li key={s}>{s}</li>)}</ol>
-        <a href={official.admissions}>Admissions policies ↗</a>
+        </label><a href="#programs">Explore Programs</a> · <a href="#directory/7">Basic Education Inquiries</a>
+        <h2>UM Admission Process</h2><ol>{admissionSteps.map(s=><li key={s}>{s}</li>)}</ol>
+        <button type="button" className="text-btn" onClick={()=>setShowPolicy(true)}>Read Admissions & Enrollment Policies <Icon/></button>
       </div>
     </div>}
     {step===1 && checklist}
@@ -110,14 +123,25 @@ export default function AdmissionsHelper({initial,tuitionOnly}){
       <h2>Your plan · {program?.name||'Program undecided'}</h2>{checklist}{aid}
       <p>Bring a copy of this plan to the Admissions Office. Deadlines, program requirements, and final fee assessments are set by the Registrar and Accounting Office.</p>
       <div className="actions"><button className="btn btn-solid" onClick={()=>window.print()}>Print / Save PDF</button>
-        <a className="btn btn-ghost" href={official.admissions}>Admissions portal <Icon name="out"/></a>
+        <button type="button" className="btn btn-ghost" onClick={()=>setShowPolicy(true)}>Admissions Policies</button>
         <a href="#directory/0">Contact the Registrar</a></div>
     </div>}
     </div>
     <div className="planner-controls split">
       {step>0?<button className="text-btn" onClick={()=>change(step-1)}><Icon name="left"/> Back</button>:<span/>}
-      {step<3 && <button className="btn btn-solid" onClick={()=>change(step+1)}>{['View checklist','Explore tuition','Review plan'][step]} <Icon/></button>}
+      {step<3 && <button className="btn btn-solid" onClick={()=>change(step+1)}>{['View Checklist','Explore Tuition','Review Plan'][step]} <Icon/></button>}
     </div>
+    {showPolicy && <Modal title="Admissions & Enrollment Policies" close={()=>setShowPolicy(false)}>
+      <div className="policy-list">
+        {admissionPolicies.map(sec=><article className="policy-group" key={sec.code}>
+          <h3><span>{sec.code}</span> {sec.title}</h3>
+          <ul>{sec.points.map(pt=><li key={pt}>{pt}</li>)}</ul>
+        </article>)}
+      </div>
+      <div className="actions">
+        <a className="btn btn-solid" href="#contact">Visit Admissions Office <Icon/></a>
+      </div>
+    </Modal>}
     {reset && <Modal title="Reset your plan?" close={()=>setReset(false)}>
       <p>This clears all saved checklists, program choice and scholarship selections on this device.</p>
       <div className="actions"><button className="btn btn-ghost" onClick={()=>setReset(false)}>Cancel</button>
