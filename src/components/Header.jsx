@@ -6,7 +6,7 @@ import { colleges } from '../data/colleges.js'
 import { Field, Icon, Modal } from './UI.jsx'
 
 const groups = [
-  ['Academics',['programs','colleges','compare','research']],
+  ['Academics',['colleges','research']],
   ['Admissions',['admissions','tuition']],
   ['Campus Life',['students','services','community','campus','events']],
   ['About UM',['ideals','story','linkages','alumni','directory','contact']],
@@ -99,8 +99,6 @@ export default function Header({page,settings,setSettings}) {
           {drop===name && (name==='Academics' ? (
             <div className="submenu submenu-academics">
               <div className="submenu-top">
-                <a href="#programs" aria-current={page==='programs'?'page':undefined}>Program Finder <Icon size={16}/></a>
-                <a href="#compare" aria-current={page==='compare'?'page':undefined}>Compare Programs <Icon size={16}/></a>
                 <a href="#colleges" aria-current={page==='colleges'?'page':undefined}>All Colleges <Icon size={16}/></a>
                 <a href="#research" aria-current={page==='research'?'page':undefined}>Research <Icon size={16}/></a>
               </div>

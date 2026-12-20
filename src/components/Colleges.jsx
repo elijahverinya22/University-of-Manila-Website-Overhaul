@@ -567,7 +567,6 @@ export default function Colleges({ college }) {
             </button>
           ))}
         </div>
-        <a className="text-btn" href="#programs">Program Finder <Icon /></a>
       </div>
       <div className="college-grid">
         {list.map((c) => {

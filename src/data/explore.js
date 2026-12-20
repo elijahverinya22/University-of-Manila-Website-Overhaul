@@ -55,23 +55,20 @@ export function matches(query, ...values) {
   return (!query.trim() || tokens.length > 0) && tokens.every(t =>
     haystack.some(w => t.length <= 2 ? w === t : w.startsWith(t)))
 }
-export const findPrograms = q => catalog.filter(p=>matches(q,p.name,p.level,p.aliases,p.focus))
 export const officeLink = o => '#directory/' + offices.indexOf(o)
-export const programLink = p => '#programs/'+p.id
 
 export const pages = {
-  top:'Home', programs:'Program Finder', colleges:'Colleges & Schools', admissions:'Admission Planner', tuition:'Tuition & Scholarships',
+  top:'Home', colleges:'Colleges & Schools', admissions:'Admission Planner', tuition:'Tuition & Scholarships',
   events:'Academic Calendar', campus:'Campus Gallery', directory:'Office Directory', contact:'Visit & Contact',
   story:'Our History', ideals:'About Us', research:'Research', community:'Community Development', linkages:'Linkages',
-  services:'Student Services', students:'Students', alumni:'Alumni', compare:'Compare Programs',
+  services:'Student Services', students:'Students', alumni:'Alumni',
 }
 export const shortcuts = [
-  ['programs','Explore Programs','cap','courses degrees colleges'],
+  ['colleges','Colleges & Schools','hall','courses degrees colleges education engineering hospitality foreign service business accountancy criminology computer science liberal arts law graduate elementary high school'],
   ['admissions','Admission Requirements','list','apply enrollment freshman transferee application documents'],
   ['tuition','Tuition & Scholarships','wallet','how much fees financial aid cost magkano'],
   ['events','Academic Calendar','calendar','dates schedule events test entrance examination'],
   ['services','Student Services','book','library guidance clinic health athletics alumni registrar accounting'],
-  ['colleges','Colleges & Schools','hall','education engineering hospitality foreign service business accountancy criminology computer science liberal arts law graduate elementary high school'],
   ['students','Students','cap','student life campus events organizations intramurals orientation blood donation educ day foundation year-end research seminar graduation baccalaureate commencement mass'],
   ['alumni','Alumni & UMAA','hall','graduates association tracer membership'],
   ['contact','Visit Campus','pin','where is um visit contact directions map address phone email'],
@@ -321,6 +318,6 @@ export function searchSite(query) {
   if (!q.trim()) return results.slice(0,6)
   const collegeHits = colleges.filter(c=>matches(q,c.name,c.shortName,c.level,c.summary,
     ...c.units.flatMap(u=>[u.title,...u.degrees.flatMap(d=>[d.name,...(d.majors||[])])]))).map(c=>[c.name,'College Profile','#colleges/'+c.slug])
-  return [...results,...collegeHits,...findPrograms(q).map(p=>[p.name,p.level,programLink(p)]),
+  return [...results,...collegeHits,
     ...offices.filter(o=>matches(q,o.title,o.location,o.topic)).map(o=>[o.title,'Office',officeLink(o)])]
 }

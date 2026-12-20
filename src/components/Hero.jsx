@@ -143,7 +143,7 @@ export default function Hero(){
           </button>)}</h1>
         <p>Over a century of education in the heart of Manila.</p>
         <div className="actions">
-          <a className="btn btn-solid hero-cta-primary" href="#programs">Explore Programs <Icon size={18}/></a>
+          <a className="btn btn-solid hero-cta-primary" href="#colleges">Explore Programs <Icon size={18}/></a>
           <a className="btn btn-ghost hero-cta-secondary" href="#admissions">How to Apply</a>
         </div>
       </div>

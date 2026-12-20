@@ -168,7 +168,7 @@ export default function Timeline() {
               {m.cta && (
                 <div className="milestone-actions">
                   <a href="#admissions" className="btn btn-solid">Start Admissions</a>
-                  <a href="#programs" className="btn btn-ghost light">Browse Programs</a>
+                  <a href="#colleges" className="btn btn-ghost light">Browse Colleges</a>
                 </div>
               )}
             </li>

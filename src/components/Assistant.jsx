@@ -11,7 +11,7 @@ const GREETING = {
 export default function Assistant({page}) {
   const mode = useMotion()
   const launcher=useRef(null)
-  const prompts = {admissions:['Requirements','Transferee','How do I apply?'],tuition:['Scholarships','Magkano ang tuition?','Contact'],programs:['Graduate programs','Requirements','Tuition'],campus:['Where are you?','Contact'],events:['Next event','Contact']}
+  const prompts = {admissions:['Requirements','Transferee','How do I apply?'],tuition:['Scholarships','Magkano ang tuition?','Contact'],colleges:['Graduate programs','Requirements','Tuition'],campus:['Where are you?','Contact'],events:['Next event','Contact']}
   useEffect(()=>{setOpen(false)},[page])
   const [open, setOpen] = useState(false)
   const [mounted, setMounted] = useState(false)

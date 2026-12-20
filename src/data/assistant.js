@@ -26,9 +26,9 @@ export const intents = [
   { keys: ['scholar', 'discount', 'grant', 'free tuition', 'valedictorian', 'salutatorian'],
     answer: () => `UM offers ${scholarships.length}+ scholarships and discounts, including:\n${scholarships.slice(0, 6).map((s) => `• ${s.name}: ${s.benefit}`).join('\n')}\n…and more in the Admissions helper.`, link: '#tuition' },
   { keys: ['graduate', 'master', 'doctor', 'mba', 'phd', 'postgrad'],
-    answer: () => `Graduate programs: ${progs('Graduate')}.`, link: '#programs' },
+    answer: () => `Graduate programs: ${progs('Graduate')}.`, link: '#colleges/school-of-graduate-studies' },
   { keys: ['elementary', 'high school', 'basic ed', 'grade school'],
-    answer: () => `Basic Education: ${programs[0].note}`, link: '#programs' },
+    answer: () => `Basic Education: ${programs[0].note}`, link: '#colleges/elementary-and-high-school' },
   { keys: ['program', 'course', 'college', 'degree', 'major', 'engineering', 'law', 'criminology', 'computer', 'nursing', 'business', 'education', 'hospitality', 'foreign service', 'liberal arts'],
     answer: (q) => {
       if (q.includes('nursing')) return `I don’t see Nursing among UM’s current colleges. Undergraduate colleges: ${progs('Undergraduate')}.`

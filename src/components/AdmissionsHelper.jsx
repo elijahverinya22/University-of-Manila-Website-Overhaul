@@ -251,7 +251,7 @@ export default function AdmissionsHelper({initial,tuitionOnly}){
       <div><label className="select-label">Preferred college or program
         <select value={choice} onChange={e=>patch({choice:e.target.value})}><option value="">Still deciding</option>
           {catalog.filter(p=>type.id==='graduate'?p.graduate:p.college).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>
-        </label><a href="#programs">Explore Programs</a> · <a href="#directory/7">Basic Education Inquiries</a>
+        </label><a href="#colleges">Explore Colleges & Schools</a> · <a href="#directory/7">Basic Education Inquiries</a>
         <h2>UM Admission Process</h2><ol>{admissionSteps.map(s=><li key={s}>{s}</li>)}</ol>
         <button type="button" className="text-btn" onClick={()=>setShowPolicy(true)}>Read Admissions & Enrollment Policies <Icon/></button>
       </div>
