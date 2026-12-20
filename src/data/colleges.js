@@ -153,7 +153,7 @@ export const colleges = [
     founded: 'December 1945',
     officeIndex: 5,
     banner: img('banner-engineering.jpg'),
-    logo: img('logo-engineering.jpg'),
+    logo: img('logo-engineering.png'),
     recognition: ACSCU,
     leaders: [
       {
@@ -851,7 +851,7 @@ export const colleges = [
     founded: null,
     officeIndex: 3,
     banner: img('banner-cs.jpg'),
-    logo: img('logo-cs.png'),
+    logo: img('logo-cs.jpg'),
     recognition: ACSCU,
     leaders: [
       {
