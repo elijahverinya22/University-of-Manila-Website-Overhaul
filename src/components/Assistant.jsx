@@ -59,10 +59,11 @@ export default function Assistant({page}) {
 
   return (
     <div className={`assistant${open ? ' is-open' : ''}`}>
-      <button ref={launcher} className="plain-icon fab" title={open?'Close campus assistant':'Ask UM'}
+      <button ref={launcher} className="fab" title={open?'Close campus assistant':'Ask UM'}
         onClick={()=>setOpen(o=>!o)} aria-expanded={open}
         aria-label={open?'Close campus assistant':'Ask UM campus assistant'}>
-        <Icon name={open?'close':'chat'} size={22}/>
+        <Icon name={open?'close':'chat'} size={20}/>
+        <span>{open?'Close':'Ask UM'}</span>
       </button>
       {mounted && (
         <div className={`chat${open ? '' : ' is-closing'}`} role="dialog" aria-label="UM campus assistant" inert={!open}>

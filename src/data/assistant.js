@@ -29,11 +29,17 @@ export const intents = [
     answer: () => `Graduate programs: ${progs('Graduate')}.`, link: '#programs' },
   { keys: ['elementary', 'high school', 'basic ed', 'grade school'],
     answer: () => `Basic Education: ${programs[0].note}`, link: '#programs' },
-  { keys: ['program', 'course', 'college', 'degree', 'major', 'engineering', 'law', 'criminology', 'computer', 'nursing', 'business'],
+  { keys: ['program', 'course', 'college', 'degree', 'major', 'engineering', 'law', 'criminology', 'computer', 'nursing', 'business', 'education', 'hospitality', 'foreign service', 'liberal arts'],
     answer: (q) => {
       if (q.includes('nursing')) return `I don’t see Nursing among UM’s current colleges. Undergraduate colleges: ${progs('Undergraduate')}.`
-      return `Undergraduate colleges: ${progs('Undergraduate')}.`
-    }, link: '#programs' },
+      return `Explore all 10 Colleges & Schools (including leadership, attributes, outcomes, and careers): ${progs('Undergraduate')}.`
+    }, link: '#colleges' },
+  { keys: ['alumni', 'umaa', 'graduate association', 'tracer'],
+    answer: () => 'The University of Manila Alumni Association (UMAA) connects graduates worldwide. Visit the Alumni page for objectives, achievements, and membership registration.', link: '#alumni' },
+  { keys: ['library', 'opac', 'clinic', 'medical', 'dental', 'guidance', 'counseling', 'services', 'athletics', 'varsity'],
+    answer: () => 'All 8 student services — Registrar, Accounting, Student Affairs, Library & OPAC, Guidance, Medical & Dental Clinic, Athletics, and Alumni Affairs — are listed in full on the Student Services page.', link: '#services' },
+  { keys: ['student life', 'organizations', 'clubs', 'intramurals', 'chapel', 'mass', 'educ day', 'blood donation', 'current students', 'students'],
+    answer: () => 'Explore Student Development Programs, Campus Events, weekly Thursday masses, and support services on the Students page.', link: '#students' },
   { keys: ['kailan', 'event', 'calendar', 'schedule', 'when is', 'anniversary', 'graduation', 'commencement'],
     answer: () => 'View upcoming academic dates, examinations, and campus events in our Academic Calendar.', link: '#events' },
   { keys: ['saan', 'address ng', 'where', 'address', 'location', 'located', 'map', 'directions'],
