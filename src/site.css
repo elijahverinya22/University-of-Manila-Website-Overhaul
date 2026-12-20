@@ -513,14 +513,18 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
 .about-obj-lead {position:sticky;top:104px}
 .about-ledger {list-style:none;margin:0;padding:0;border-top:2px solid var(--green)}
 .about-ledger-row {
-  display:grid;grid-template-columns:clamp(54px,6vw,78px) 1fr;gap:clamp(14px,2.4vw,28px);
-  align-items:baseline;padding:clamp(22px,2.8vw,34px) 12px;
+  display:grid;grid-template-columns:56px 1fr;gap:clamp(14px,2.4vw,24px);
+  align-items:start;padding:clamp(22px,2.8vw,32px) 12px;
   border-bottom:1px solid var(--line);
 }
 .about-ledger-num {
-  font:700 clamp(2.1rem,3.4vw,3.1rem)/.95 var(--f-display);color:var(--green-bright);
-  font-variant-numeric:lining-nums tabular-nums;
+  width:52px;height:52px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:var(--green);color:var(--accent);
+  font:700 1.25rem/1 var(--f-editorial);font-variant-numeric:lining-nums tabular-nums;
 }
+.about-ledger-row:nth-child(2) .about-ledger-num {background:var(--navy);color:#ffffff}
+.about-ledger-row:nth-child(3) .about-ledger-num {background:var(--terra);color:#ffffff}
+.about-ledger-row:nth-child(4) .about-ledger-num {background:var(--plum);color:#ffffff}
 .about-ledger-row p {margin:0;font-size:1.08rem;line-height:1.72;color:var(--ink)}
 
 /* Core Values — ACE-Inspired Interactive 4-Pillar Deck */
@@ -802,19 +806,68 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
 }
 .inst-bullet-list {display:grid;gap:10px;margin:14px 0 0;padding-left:20px;font-size:1.02rem;line-height:1.65;color:var(--ink)}
 
-/* Inline student services, current students, alumni, and policy modals */
-.service-cards {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:8px}
-.service-card {
-  position:relative;overflow:hidden;display:flex;flex-direction:column;gap:14px;padding:26px;
-  border:1px solid var(--line);border-top:3px solid var(--green);border-radius:14px;
-  background:#ffffff;box-shadow:var(--shadow-card);
+/* Swiss Editorial Ruled Index Table for Office Directory */
+.dir-table-wrap {margin-top:8px;border-top:2px solid var(--green);border-bottom:2px solid var(--green)}
+.dir-table-head {
+  display:grid;grid-template-columns:46px minmax(190px,1.2fr) minmax(170px,1.1fr) minmax(190px,1.15fr) minmax(150px,.9fr);
+  gap:16px;padding:12px 16px;
+  font:650 .72rem/1 var(--f-sans);letter-spacing:.12em;text-transform:uppercase;
+  color:var(--green-bright);border-bottom:1px solid var(--line);background:var(--parchment);
 }
-.service-card-head h2 {font:700 1.28rem/1.25 var(--f-serif);color:var(--green);margin-top:6px}
-.service-tag {
-  display:inline-block;font:600 .72rem/1 var(--f-sans);letter-spacing:.1em;text-transform:uppercase;
-  color:var(--green);background:var(--soft);padding:5px 10px;border-radius:999px;
+.dir-table {display:grid}
+.dir-row {
+  display:grid;grid-template-columns:46px minmax(190px,1.2fr) minmax(170px,1.1fr) minmax(190px,1.15fr) minmax(150px,.9fr);
+  gap:16px;align-items:start;padding:18px 16px;
+  border-bottom:1px solid var(--line);background:#ffffff;
 }
-.service-summary {margin:0;color:var(--ink);font-size:.97rem;line-height:1.55}
+.dir-row:nth-child(even) {background:var(--paper)}
+.dir-row:last-child {border-bottom:0}
+.dir-num {
+  font:700 1.25rem/1.1 var(--f-editorial);color:var(--green-bright);
+  font-variant-numeric:lining-nums tabular-nums;
+}
+.dir-office h2 {font:700 1.06rem/1.28 var(--f-serif);color:var(--green);margin:0}
+.dir-topic {font-size:.95rem;line-height:1.45;color:var(--dim)}
+.dir-loc {display:flex;align-items:flex-start;gap:7px;font-size:.93rem;line-height:1.42;color:var(--ink)}
+.dir-loc svg {color:var(--green);margin-top:2px}
+.dir-phone .numbers {display:flex;align-items:flex-start;gap:7px;font-size:.94rem;font-weight:600;color:var(--green);font-variant-numeric:lining-nums tabular-nums}
+.dir-phone .number-list {display:flex;flex-direction:column;gap:2px}
+.dir-phone a {text-decoration:none}
+.dir-phone a:hover {text-decoration:underline}
+.dir-label {display:none;font:650 .68rem/1 var(--f-sans);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:4px}
+
+/* Color-Coded Student Services Hub Mosaic (completely distinct from Directory) */
+.service-cards.hub-mosaic {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:10px}
+.service-card.hub-card {
+  --tone-bg: var(--sage);
+  --tone-fg: var(--green);
+  --tone-pill: var(--green);
+  padding:0;overflow:hidden;gap:0;border-radius:18px;
+  border:1px solid var(--line);background:#ffffff;
+  box-shadow:0 12px 30px -24px rgba(13,59,42,.22);
+}
+.hub-card.tone-gold {--tone-bg: var(--gold-tint); --tone-fg: #6b4e07; --tone-pill: #8a6510;}
+.hub-card.tone-navy {--tone-bg: var(--navy-tint); --tone-fg: var(--navy); --tone-pill: var(--navy);}
+.hub-card.tone-terra {--tone-bg: var(--terra-tint); --tone-fg: var(--terra); --tone-pill: var(--terra);}
+.hub-card.tone-plum {--tone-bg: var(--plum-tint); --tone-fg: var(--plum); --tone-pill: var(--plum);}
+.hub-card.tone-crimson {--tone-bg: #f8eceb; --tone-fg: #8c2d27; --tone-pill: #8c2d27;}
+.hub-card.tone-forest {--tone-bg: #e7f1ee; --tone-fg: #14503c; --tone-pill: #14503c;}
+.hub-card-top {
+  display:flex;align-items:center;gap:16px;padding:22px 24px;
+  background:var(--tone-bg);border-bottom:1px solid color-mix(in srgb,var(--tone-pill) 12%,var(--line));
+}
+.hub-icon {
+  width:48px;height:48px;border-radius:14px;flex:none;display:grid;place-items:center;
+  background:var(--tone-pill);color:#ffffff;
+}
+.hub-title-group {min-width:0}
+.hub-tag {
+  display:inline-block;font:700 .69rem/1 var(--f-sans);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--tone-fg);margin-bottom:5px;
+}
+.hub-card-top h2 {font:700 1.24rem/1.22 var(--f-serif);color:var(--ink);margin:0}
+.hub-card-body {padding:20px 24px 24px;display:flex;flex-direction:column;gap:16px;flex:1}
+.service-summary {margin:0;color:var(--ink);font-size:.98rem;line-height:1.58}
 .service-meta {margin:auto 0 0;padding-top:14px;border-top:1px solid var(--line);display:grid;gap:8px}
 .service-meta>div {display:grid;grid-template-columns:82px 1fr;gap:10px;align-items:start;font-size:.92rem}
 .service-meta dt {font:600 .76rem/1.5 var(--f-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);display:block}
@@ -1443,19 +1496,24 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
 .cp-spec-group {margin-top:30px}
 .cp-spec-group h3 {font:700 1.32rem/1.3 var(--f-serif);color:var(--green);margin:0 0 16px}
 
+/* Objectives & Outcomes — Swiss hairline grid matrix */
 .cp-rule-grid {
   list-style:none;margin:0;padding:0;display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;
-  border-top:2px solid var(--green);
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;
+  background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden;
 }
 .cp-rule-item,.cp-peo-item {
-  display:flex;gap:18px;padding:22px 10px;border-radius:0;align-items:baseline;
-  background:transparent;box-shadow:none;border-bottom:1px solid var(--line);
+  display:flex;gap:16px;padding:24px 26px;border-radius:0;align-items:flex-start;
+  background:#ffffff;box-shadow:none;border:0;
 }
 .cp-rule-num {
-  font:700 1.75rem/.95 var(--f-display);color:var(--green-bright);flex:none;min-width:34px;
+  min-width:38px;height:38px;padding-inline:8px;border-radius:10px;display:grid;place-items:center;
+  background:var(--sage);color:var(--green);
+  font:700 1.05rem/1 var(--f-editorial);flex:none;
   font-variant-numeric:lining-nums tabular-nums;
 }
+.cp-rule-item:nth-child(3n+2) .cp-rule-num {background:var(--gold-tint);color:#785708}
+.cp-rule-item:nth-child(3n+3) .cp-rule-num {background:var(--navy-tint);color:var(--navy)}
 .cp-rule-item p {margin:0;font-size:1.05rem;line-height:1.68;color:var(--ink)}
 .cp-peo-item h3 {font:700 1.18rem/1.28 var(--f-serif);color:var(--green);margin:0 0 6px}
 .cp-peo-item p {margin:0;font-size:1.02rem;line-height:1.64;color:var(--ink)}
@@ -1535,11 +1593,15 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
 .cp-career-grid li {
   display:flex;align-items:center;gap:12px;
   padding:16px 20px;border-radius:12px;background:#ffffff;border:1px solid var(--line);
-  box-shadow:var(--shadow-card);font:600 1.02rem/1.38 var(--f-sans);color:var(--green);
+  font:600 1.02rem/1.38 var(--f-sans);color:var(--green);
 }
+.cp-career-grid li:nth-child(3n+2) {background:var(--sage);border-color:color-mix(in srgb,var(--green) 14%,var(--line))}
+.cp-career-grid li:nth-child(3n+3) {background:var(--gold-tint);border-color:color-mix(in srgb,var(--gold-deep) 20%,var(--line))}
 .cp-career-grid li::before {
-  content:'';width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none;
+  content:'';width:9px;height:9px;border-radius:50%;background:var(--green);flex:none;
 }
+.cp-career-grid li:nth-child(3n+2)::before {background:var(--navy)}
+.cp-career-grid li:nth-child(3n+3)::before {background:var(--terra)}
 
 .college-pager {
   margin-top:52px;padding:24px 28px;border-radius:16px;background:var(--parchment);border:1px solid var(--line);
@@ -1594,6 +1656,14 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
   .quick {margin-top:28px;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 0}
   .quick a:nth-child(odd) {padding-left:0;border:0}
   .quick a span {white-space:normal}
+  .dir-table-head {display:none}
+  .dir-row {grid-template-columns:1fr;gap:10px;padding:18px 16px}
+  .dir-num {font-size:1rem}
+  .dir-label {display:block}
+  .dir-loc {display:grid;grid-template-columns:auto 1fr;gap:4px 8px}
+  .dir-loc .dir-label {grid-column:1/-1}
+  .dir-phone .number-list {flex-direction:row;flex-wrap:wrap;gap:4px 14px}
+  .service-cards.hub-mosaic {grid-template-columns:1fr}
   .profile,.aid,.visit,.details-grid,.office-grid,.service-grid,.service-cards,.pillar-grid,.alumni-metrics,.event-card,.college-grid,.cp-hero,.cp-hero.is-multi,.cp-facts,.cp-program-grid.count-2,.cp-rule-grid,.cp-acrostic-layout,.sch-hero,.sch-metrics-band,.sch-recognition-grid,.sch-card-grid.cols-2,.sch-card-grid.cols-3,.about-masthead-grid,.about-seal-grid,.about-obj-layout,.about-media-grid,.about-roster-grid,.inst-hero-split,.inst-vm-grid,.inst-vm-split,.inst-triad-grid,.inst-pub-grid,.inst-ojt-grid,.inst-alumni-grid,.inst-benefit-grid {grid-template-columns:1fr}
   .alumni-metrics.is-dark .alumni-metric + .alumni-metric {padding-left:0;border-left:0;padding-top:20px;border-top:1px solid rgba(226,185,74,.32)}
   .inst-vm-col + .inst-vm-col {padding-left:0;border-left:0;padding-top:28px;border-top:1px solid rgba(226,185,74,.38)}

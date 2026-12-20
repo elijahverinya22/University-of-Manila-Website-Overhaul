@@ -21,6 +21,17 @@ export function Office({ office }) {
   </article>
 }
 
+const SERVICE_META = [
+  { icon: 'list', tone: 'emerald' },
+  { icon: 'wallet', tone: 'gold' },
+  { icon: 'cap', tone: 'navy' },
+  { icon: 'book', tone: 'terra' },
+  { icon: 'chat', tone: 'plum' },
+  { icon: 'pin', tone: 'crimson' },
+  { icon: 'calendar', tone: 'forest' },
+  { icon: 'hall', tone: 'gold' },
+]
+
 export function Directory({ detail }) {
   const [q, setQ] = useState('')
   const list = useReorder(q + '|' + detail)
@@ -32,7 +43,23 @@ export function Directory({ detail }) {
       <Field label="Search offices" value={q} setValue={setQ} placeholder="Registrar, tuition, library…" />}
     <p className="hint" role="status">{rows.length} {rows.length === 1 ? 'office' : 'offices'} · <a href="#services">View all student services</a></p>
     {!rows.length && <button className="text-btn" onClick={() => setQ('')}>Clear Search</button>}
-    <div ref={list} className="office-grid">{rows.map(o => <Office key={o.title} office={o} />)}</div>
+    <div className="dir-table-wrap">
+      <div className="dir-table-head" aria-hidden="true">
+        <span>#</span><span>Office</span><span>Handles</span><span>Location</span><span>Direct Line</span>
+      </div>
+      <div ref={list} className="dir-table">
+        {rows.map(o => {
+          const idx = offices.indexOf(o)
+          return <article className="dir-row" key={o.title}>
+            <span className="dir-num" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
+            <div className="dir-office"><h2>{o.title}</h2></div>
+            <div className="dir-topic"><span className="dir-label">Handles</span>{o.topic}</div>
+            <div className="dir-loc"><span className="dir-label">Location</span><Icon name="pin" size={16} /><span>{o.location}</span></div>
+            <div className="dir-phone"><span className="dir-label">Direct Line</span><PhoneLinks phone={o.phone} iconSize={16} /></div>
+          </article>
+        })}
+      </div>
+    </div>
     <p className="hint">For seven-digit local numbers, call <a href="tel:+63287355085">(02) 8735-5085</a> and ask to be connected to the office.</p>
     <a href="#contact" className="btn btn-solid">Campus Directions <Icon /></a>
   </section>
@@ -42,28 +69,33 @@ export function Services() {
   const [q, setQ] = useState('')
   const grid = useReorder(q)
   const items = studentServices
-    .map(s => ({ ...s, office: offices[s.officeIndex] }))
+    .map((s, i) => ({ ...s, office: offices[s.officeIndex], visual: SERVICE_META[i % SERVICE_META.length] }))
     .filter(s => matches(q, s.office.title, s.tag, s.summary, s.office.location, s.office.topic))
   return <section className="page">
     <PageTitle title="Student Services" />
     <div className="split finder">
       <Field label="Filter student services" value={q} setValue={setQ} placeholder="Filter: library, tuition, clinic, guidance…" />
-      <a href="#students" className="text-btn">Student Life & Programs <Icon /></a>
+      <a href="#students" className="text-btn">Student Life &amp; Programs <Icon /></a>
     </div>
     <p className="hint" role="status">{items.length} {items.length === 1 ? 'service' : 'services'} shown</p>
     {!items.length && <button className="text-btn" onClick={() => setQ('')}>Clear Filter</button>}
-    <div ref={grid} className="service-cards">
-      {items.map(s => <article className="service-card" key={s.office.title}>
-        <div className="service-card-head">
-          <span className="service-tag">{s.tag}</span>
-          <h2>{s.office.title}</h2>
+    <div ref={grid} className="service-cards hub-mosaic">
+      {items.map(s => <article className={`service-card hub-card tone-${s.visual.tone}`} key={s.office.title}>
+        <div className="hub-card-top">
+          <span className="hub-icon" aria-hidden="true"><Icon name={s.visual.icon} size={22} /></span>
+          <div className="hub-title-group">
+            <span className="hub-tag">{s.tag}</span>
+            <h2>{s.office.title}</h2>
+          </div>
         </div>
-        <p className="service-summary">{s.summary}</p>
-        <dl className="service-meta">
-          <div><dt>Location</dt><dd><Icon name="pin" size={16} />{s.office.location}</dd></div>
-          <div><dt>Hours</dt><dd>{s.hours}</dd></div>
-          <div><dt>Contact</dt><dd><PhoneLinks phone={s.office.phone} iconSize={16} /></dd></div>
-        </dl>
+        <div className="hub-card-body">
+          <p className="service-summary">{s.summary}</p>
+          <dl className="service-meta">
+            <div><dt>Location</dt><dd><Icon name="pin" size={16} />{s.office.location}</dd></div>
+            <div><dt>Hours</dt><dd>{s.hours}</dd></div>
+            <div><dt>Contact</dt><dd><PhoneLinks phone={s.office.phone} iconSize={16} /></dd></div>
+          </dl>
+        </div>
       </article>)}
     </div>
     <div className="actions">
