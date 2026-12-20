@@ -60,6 +60,13 @@ function PortraitCard({ leader, photoIndex, onOpen, compact }) {
   )
 }
 
+function formatDuration(deg) {
+  if (deg.years?.length > 0) return { label: `${deg.years.length} Years`, description: deg.note || '' }
+  if (deg.note && /^2-year program$/i.test(deg.note.trim())) return { label: '2 Years', description: '' }
+  if (deg.note && /^other programs$/i.test(deg.note.trim())) return { label: 'Special Program', description: '' }
+  return { label: '', description: deg.note || '' }
+}
+
 function CollegeDetail({ college }) {
   const [unitIdx, setUnitIdx] = useState(0)
   const [tab, setTab] = useState('overview')
@@ -71,14 +78,35 @@ function CollegeDetail({ college }) {
     setLightboxIdx(null)
   }, [college.slug])
 
+  const hasSharedCore =
+    college.units.length > 1 &&
+    college.units.every(
+      (u) =>
+        u.about.join('\n') === college.units[0].about.join('\n') &&
+        (u.generalObjectives || '') === (college.units[0].generalObjectives || ''),
+    )
+
   const unit = college.units[unitIdx] || college.units[0]
   const office = offices[college.officeIndex]
   const pos = colleges.findIndex((c) => c.slug === college.slug)
   const prev = colleges[(pos - 1 + colleges.length) % colleges.length]
   const next = colleges[(pos + 1) % colleges.length]
 
+  const allPrograms = useMemo(() => {
+    const items = []
+    college.units.forEach((u) => {
+      u.degrees.forEach((deg) => {
+        items.push({
+          ...deg,
+          unitTitle: college.units.length > 1 && !hasSharedCore ? u.title : null,
+        })
+      })
+    })
+    return items
+  }, [college, hasSharedCore])
+
   const contentTabs = useMemo(() => {
-    const t = [{ id: 'overview', label: 'Overview & Programs' }]
+    const t = [{ id: 'overview', label: 'Overview & Heritage' }]
     if (unit.generalObjectives || unit.specificObjectivesGroups?.length > 0) {
       t.push({ id: 'objectives', label: 'Objectives' })
     }
@@ -95,6 +123,9 @@ function CollegeDetail({ college }) {
   }, [unit])
 
   const activeTab = contentTabs.some((t) => t.id === tab) ? tab : 'overview'
+  const isProgramSpecificTab = ['attributes', 'outcomes', 'careers'].includes(activeTab)
+  const showTopUnitSwitch = college.units.length > 1 && !hasSharedCore
+  const showInlineProgramSwitch = college.units.length > 1 && hasSharedCore && isProgramSpecificTab
 
   const { mediaPhotos, bannerIndex, leaderPhotoIndex, recognitionIndex } = useMemo(() => {
     const list = []
@@ -262,9 +293,43 @@ function CollegeDetail({ college }) {
         </div>
       </header>
 
-      {/* Part 2: Modern Tabbed Content Workspace */}
+      {/* Priority Section: Programs Offered — standalone course blocks BEFORE Overview & Heritage */}
+      {allPrograms.length > 0 && (
+        <div className="cp-programs-section" aria-label="Programs offered">
+          <div className="cp-programs-head">
+            <span className="eyebrow">Academic Programs</span>
+            <h2>Programs Offered</h2>
+          </div>
+          <div className={`cp-program-grid ${allPrograms.length === 1 ? 'count-1' : allPrograms.length === 2 ? 'count-2' : 'count-multi'}`}>
+            {allPrograms.map((deg) => {
+              const { label, description } = formatDuration(deg)
+              const hasManyMajors = (deg.majors?.length || 0) >= 5
+              return (
+                <article className={`cp-program-card${deg.majors?.length ? ' has-majors' : ''}`} key={`${deg.unitTitle || ''}-${deg.name}`}>
+                  <div className="cp-program-top">
+                    {deg.unitTitle && <span className="cp-program-unit">{deg.unitTitle}</span>}
+                    {label && <span className="cp-duration-pill">{label}</span>}
+                  </div>
+                  <h3>{deg.name}</h3>
+                  {description && <p className="cp-program-note">{description}</p>}
+                  {deg.majors?.length > 0 && (
+                    <div className="cp-majors">
+                      <span className="cp-majors-label">Majors ({deg.majors.length})</span>
+                      <ul className={hasManyMajors ? 'is-two-col' : undefined}>
+                        {deg.majors.map((m) => <li key={m}>{m}</li>)}
+                      </ul>
+                    </div>
+                  )}
+                </article>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Part 2: Clean Tabbed Content Workspace */}
       <div className="cp-workspace">
-        {college.units.length > 1 && (
+        {showTopUnitSwitch && (
           <div className="cp-unit-switch" role="tablist" aria-label="Academic units">
             {college.units.map((u, idx) => (
               <button
@@ -298,42 +363,31 @@ function CollegeDetail({ college }) {
           </div>
         )}
 
-        <div className="cp-tabpanel" role="tabpanel" key={`${unit.id}-${activeTab}`}>
-          {activeTab === 'overview' && (
-            <div className="cp-overview-grid">
-              <article className="cp-prose-col">
-                <h2>Overview & Heritage</h2>
-                <div className="cp-prose">
-                  {unit.about.map((para, i) => <p key={i}>{para}</p>)}
-                </div>
-              </article>
+        {showInlineProgramSwitch && (
+          <div className="cp-unit-switch cp-program-switch" role="tablist" aria-label="Select program">
+            {college.units.map((u, idx) => (
+              <button
+                key={u.id}
+                type="button"
+                role="tab"
+                aria-selected={unitIdx === idx}
+                className={`cp-unit-btn${unitIdx === idx ? ' is-active' : ''}`}
+                onClick={() => setUnitIdx(idx)}
+              >
+                {u.title}
+              </button>
+            ))}
+          </div>
+        )}
 
-              <aside className="cp-degrees-panel" aria-label="Degrees offered">
-                <span className="eyebrow">Academic Programs</span>
-                <h3>Degrees & Programs Offered</h3>
-                <div className="cp-degree-list">
-                  {unit.degrees.map((deg) => (
-                    <div className="cp-degree-item" key={deg.name}>
-                      <strong>{deg.name}</strong>
-                      {deg.note && <small className="cp-degree-note">{deg.note}</small>}
-                      {deg.majors?.length > 0 && (
-                        <div className="cp-majors">
-                          <span className="cp-majors-label">Majors</span>
-                          <ul>
-                            {deg.majors.map((m) => <li key={m}>{m}</li>)}
-                          </ul>
-                        </div>
-                      )}
-                      {deg.years?.length > 0 && (
-                        <div className="cp-years" aria-label="Program duration">
-                          {deg.years.map((y, i) => <span key={y}>Year {i + 1}</span>)}
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </aside>
-            </div>
+        <div className="cp-tabpanel" role="tabpanel" key={`${hasSharedCore && !isProgramSpecificTab ? 'shared' : unit.id}-${activeTab}`}>
+          {activeTab === 'overview' && (
+            <article className="cp-prose-col">
+              <h2>Overview & Heritage</h2>
+              <div className="cp-prose">
+                {unit.about.map((para, i) => <p key={i}>{para}</p>)}
+              </div>
+            </article>
           )}
 
           {activeTab === 'objectives' && (

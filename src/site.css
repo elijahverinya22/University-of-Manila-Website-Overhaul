@@ -643,11 +643,62 @@ progress {width:100%;height:14px;accent-color:var(--green);margin-top:19px}
 .cp-portrait-frame.is-compact .cp-portrait-caption small,
 .cp-leaders-pair .cp-portrait-caption small {font-size:.8rem}
 
-/* Modern Tabbed Workspace directly below the hero */
-.cp-workspace {margin-top:clamp(28px,3.2vw,40px)}
+/* Priority Programs Offered Section (before Overview & Heritage) */
+.cp-programs-section {
+  margin-top:clamp(30px,4vw,48px);
+}
+.cp-programs-head {margin-bottom:20px}
+.cp-programs-head .eyebrow {color:var(--green-bright);font-size:.76rem;margin-bottom:6px}
+.cp-programs-head h2 {
+  font:700 clamp(1.85rem,2.9vw,2.45rem)/1.12 var(--f-display);color:var(--green);margin:0;
+}
+.cp-program-grid {display:grid;gap:18px;align-items:stretch}
+.cp-program-grid.count-1 {grid-template-columns:minmax(0,680px)}
+.cp-program-grid.count-2 {grid-template-columns:repeat(2,minmax(0,1fr))}
+.cp-program-grid.count-multi {grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))}
+.cp-program-card {
+  display:flex;flex-direction:column;gap:10px;padding:clamp(22px,2.4vw,28px);
+  background:#ffffff;border-radius:14px;
+  box-shadow:0 1px 2px rgba(13,59,42,.04),0 10px 28px -8px rgba(13,59,42,.06);
+  transition:transform .22s var(--ease),box-shadow .22s var(--ease);
+}
+.cp-program-card:hover {
+  transform:translateY(-2px);
+  box-shadow:0 2px 4px rgba(13,59,42,.05),0 16px 36px -10px rgba(13,59,42,.1);
+}
+.cp-program-card.has-majors {grid-column:span 1}
+.cp-program-top {
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  min-height:24px;
+}
+.cp-program-unit {
+  font:650 .72rem/1.2 var(--f-sans);letter-spacing:.09em;text-transform:uppercase;color:var(--dim);
+}
+.cp-duration-pill {
+  display:inline-flex;align-items:center;padding:4px 12px;border-radius:999px;
+  background:var(--soft);color:var(--green);font:650 .8rem/1.1 var(--f-sans);
+  font-variant-numeric:lining-nums tabular-nums;
+}
+.cp-program-card h3 {
+  font:700 clamp(1.22rem,1.65vw,1.42rem)/1.28 var(--f-serif);color:var(--green);margin:0;
+}
+.cp-program-note {
+  margin:0;font-size:.96rem;line-height:1.55;color:var(--dim);
+}
+.cp-majors {margin-top:8px}
+.cp-majors-label {
+  display:block;font:650 .72rem/1 var(--f-sans);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--green-bright);margin-bottom:8px;
+}
+.cp-majors ul {margin:0;padding-left:18px;display:grid;gap:5px 20px;font-size:.98rem;line-height:1.45;color:var(--ink)}
+.cp-majors ul.is-two-col {grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* Modern Tabbed Workspace below Programs Offered */
+.cp-workspace {margin-top:clamp(36px,4.5vw,56px)}
 .cp-unit-switch {
   display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;
 }
+.cp-program-switch {margin-bottom:26px}
 .cp-unit-btn {
   min-height:44px;padding:0 20px;border-radius:999px;border:1.5px solid var(--line);
   background:#ffffff;color:var(--green);font:650 .95rem var(--f-sans);cursor:pointer;
@@ -671,71 +722,46 @@ progress {width:100%;height:14px;accent-color:var(--green);margin-top:19px}
 .cp-tab.is-active {color:var(--green);border-bottom-color:var(--green)}
 
 .cp-tabpanel {animation:rise .24s var(--ease)}
-.cp-overview-grid {
-  display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,.95fr);
-  gap:clamp(28px,4vw,56px);align-items:start;
-}
+.cp-prose-col {max-width:74ch}
 .cp-prose-col h2,.cp-section-body h2,.cp-outcomes-block h2 {
   font:700 clamp(1.85rem,2.9vw,2.45rem)/1.12 var(--f-display);color:var(--green);margin:0 0 18px;
 }
 .cp-prose p {
-  font-size:1.125rem;line-height:1.78;color:var(--ink);text-align:left;
+  font-size:1.125rem;line-height:1.8;color:var(--ink);text-align:left;
   margin:0 0 18px;max-width:none;
 }
 .cp-prose p:last-child {margin-bottom:0}
 
-.cp-degrees-panel {
-  background:var(--soft);border:1px solid var(--line);border-radius:12px;
-  padding:clamp(22px,2.5vw,30px);display:grid;gap:14px;
-}
-.cp-degrees-panel .eyebrow {color:var(--green-bright);font-size:.74rem}
-.cp-degrees-panel h3 {font:700 1.48rem/1.2 var(--f-serif);color:var(--green);margin:0}
-.cp-degree-list {display:grid;gap:0}
-.cp-degree-item {padding:16px 0;border-top:1px solid var(--line)}
-.cp-degree-item:first-child {padding-top:4px;border-top:0}
-.cp-degree-item strong {display:block;font:700 1.16rem/1.3 var(--f-serif);color:var(--green)}
-.cp-degree-note {display:block;font-size:.94rem;line-height:1.48;color:var(--dim);margin-top:5px}
-.cp-majors {margin-top:10px}
-.cp-majors-label {
-  display:block;font:650 .72rem/1 var(--f-sans);letter-spacing:.1em;text-transform:uppercase;
-  color:var(--green-bright);margin-bottom:6px;
-}
-.cp-majors ul {margin:0;padding-left:20px;display:grid;gap:4px;font-size:1.02rem;line-height:1.45;color:var(--ink)}
-.cp-years {display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.cp-years span {
-  padding:4px 10px;border-radius:999px;background:var(--paper);border:1px solid var(--line);
-  font:600 .8rem var(--f-sans);color:var(--green);
-}
-
-/* Objectives tab */
+/* Objectives tab (tonal elevation tiles, zero repetitive hairlines) */
 .cp-general-obj {
-  margin:0 0 32px;padding:clamp(24px,3vw,34px);border-radius:12px;
-  background:var(--soft);border:1px solid var(--line);
+  margin:0 0 36px;padding:clamp(24px,3vw,36px);border-radius:14px;
+  background:var(--soft);border:0;
 }
 .cp-general-obj .eyebrow {color:var(--green-bright);font-size:.76rem;margin-bottom:10px}
 .page .cp-general-obj p {
-  margin:0;color:var(--green);font:italic 400 clamp(1.16rem,1.55vw,1.34rem)/1.62 var(--f-serif);
+  margin:0;color:var(--green);font:italic 400 clamp(1.14rem,1.5vw,1.3rem)/1.65 var(--f-serif);
   max-width:74ch;
 }
-.cp-spec-group {margin-top:26px}
-.cp-spec-group h3 {font:700 1.32rem/1.3 var(--f-serif);color:var(--green);margin:0 0 12px}
+.cp-spec-group {margin-top:30px}
+.cp-spec-group h3 {font:700 1.32rem/1.3 var(--f-serif);color:var(--green);margin:0 0 16px}
 
 .cp-rule-grid {
   list-style:none;margin:0;padding:0;display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));gap:0 44px;
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;
 }
 .cp-rule-item,.cp-peo-item {
-  display:flex;gap:16px;padding:18px 0;border-top:1px solid var(--line);align-items:baseline;
+  display:flex;gap:16px;padding:22px 24px;border-radius:12px;align-items:baseline;
+  background:#ffffff;box-shadow:var(--shadow-card);
 }
 .cp-rule-num {
-  font:700 1.35rem/1 var(--f-display);color:var(--green-bright);flex:none;min-width:30px;
+  font:700 1.35rem/1 var(--f-display);color:var(--green-bright);flex:none;min-width:28px;
   font-variant-numeric:lining-nums tabular-nums;
 }
-.cp-rule-item p {margin:0;font-size:1.0625rem;line-height:1.68;color:var(--ink)}
-.cp-peo-item h3 {font:700 1.2rem/1.28 var(--f-serif);color:var(--green);margin:0 0 6px}
-.cp-peo-item p {margin:0;font-size:1.04rem;line-height:1.65;color:var(--ink)}
+.cp-rule-item p {margin:0;font-size:1.05rem;line-height:1.68;color:var(--ink)}
+.cp-peo-item h3 {font:700 1.18rem/1.28 var(--f-serif);color:var(--green);margin:0 0 6px}
+.cp-peo-item p {margin:0;font-size:1.02rem;line-height:1.64;color:var(--ink)}
 
-/* Graduate Attributes tab — true vertical acrostic spine (reads straight top-to-bottom) */
+/* Graduate Attributes tab — clean airy vertical acrostic rows (no hairline clutter) */
 .cp-attr-stack {display:grid;gap:48px}
 .cp-acrostic-layout {
   display:grid;grid-template-columns:minmax(260px,.85fr) minmax(0,1.25fr);
@@ -749,41 +775,41 @@ progress {width:100%;height:14px;accent-color:var(--green);margin-top:19px}
 }
 .cp-acrostic-intro {font-size:1.05rem;line-height:1.68;color:var(--ink);margin:0}
 .page .cp-acrostic-statement {
-  font:italic 400 1.12rem/1.6 var(--f-serif);color:var(--green);
-  margin:6px 0 0;padding-top:18px;border-top:2px solid var(--green);
+  font:italic 400 1.12rem/1.62 var(--f-serif);color:var(--green);
+  margin:8px 0 0;padding:18px 20px;border-radius:12px;background:var(--soft);border:0;
 }
 .cp-acrostic-spine {
-  list-style:none;margin:0;padding:0;border-top:1px solid var(--line);
+  list-style:none;margin:0;padding:0;display:grid;gap:12px;
 }
 .cp-acrostic-spine li {
-  display:grid;grid-template-columns:58px minmax(0,1fr);gap:16px;align-items:baseline;
-  padding:16px 0;border-bottom:1px solid var(--line);
+  display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;align-items:center;
+  padding:16px 20px;border-radius:12px;background:#ffffff;box-shadow:var(--shadow-card);
 }
 .cp-acrostic-letter {
-  font:700 clamp(2.1rem,3vw,2.75rem)/.95 var(--f-display);color:var(--green);
+  font:700 clamp(2rem,2.8vw,2.6rem)/.95 var(--f-display);color:var(--green);
   text-align:center;
 }
 .cp-acrostic-copy strong {
-  display:block;font:700 1.24rem/1.28 var(--f-serif);color:var(--green);
+  display:block;font:700 1.2rem/1.28 var(--f-serif);color:var(--green);
 }
 .cp-acrostic-copy p {
-  margin:5px 0 0;font-size:1rem;line-height:1.58;color:var(--dim);
+  margin:4px 0 0;font-size:.99rem;line-height:1.58;color:var(--dim);
 }
 
 /* Outcomes tab */
 .cp-outcomes-block + .cp-outcomes-block {
-  margin-top:40px;padding-top:36px;border-top:1px solid var(--line);
+  margin-top:48px;
 }
-.cp-outcomes-intro {font-size:1.06rem;line-height:1.6;color:var(--dim);margin:-6px 0 18px;max-width:72ch}
+.cp-outcomes-intro {font-size:1.06rem;line-height:1.6;color:var(--dim);margin:-6px 0 20px;max-width:72ch}
 
-/* Careers tab */
+/* Careers tab (clean elevated tiles, zero lined partitions) */
 .cp-career-grid {
   list-style:none;margin:0;padding:0;display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));gap:0 36px;border-top:1px solid var(--line);
+  grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;
 }
 .cp-career-grid li {
-  padding:15px 0;border-bottom:1px solid var(--line);
-  font:600 1.04rem/1.38 var(--f-sans);color:var(--green);
+  padding:15px 20px;border-radius:10px;background:#ffffff;box-shadow:var(--shadow-card);
+  font:600 1.02rem/1.38 var(--f-sans);color:var(--green);
 }
 
 .college-pager {
@@ -829,7 +855,7 @@ progress {width:100%;height:14px;accent-color:var(--green);margin-top:19px}
   .quick {margin-top:28px;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 0}
   .quick a:nth-child(odd) {padding-left:0;border:0}
   .quick a span {white-space:normal}
-  .profile,.aid,.visit,.details-grid,.office-grid,.service-grid,.service-cards,.pillar-grid,.alumni-metrics,.event-card,.college-grid,.cp-hero,.cp-hero.is-multi,.cp-overview-grid,.cp-rule-grid,.cp-acrostic-layout {grid-template-columns:1fr}
+  .profile,.aid,.visit,.details-grid,.office-grid,.service-grid,.service-cards,.pillar-grid,.alumni-metrics,.event-card,.college-grid,.cp-hero,.cp-hero.is-multi,.cp-program-grid.count-2,.cp-rule-grid,.cp-acrostic-layout {grid-template-columns:1fr}
   .cp-acrostic-summary {position:static}
   .cp-hero-leaders {max-width:420px}
   .cp-hero-leaders.count-2,.cp-hero-leaders.count-3 {max-width:520px}
@@ -885,6 +911,9 @@ progress {width:100%;height:14px;accent-color:var(--green);margin-top:19px}
   .event-card {padding:16px}
   .event-slide-arrow {width:36px;height:36px}
   .cp-leaders-pair,.cp-leaders-sub {gap:12px}
+  .cp-majors ul.is-two-col {grid-template-columns:1fr}
+  .cp-title-row {gap:14px}
+  .cp-logo {width:58px;height:58px}
   .cp-career-grid {grid-template-columns:1fr}
   .cp-tabs {gap:4px 20px}
   .cp-tab {font-size:.96rem;min-height:44px}

@@ -1149,7 +1149,7 @@ export const colleges = [
         attributes: [],
         careers: [],
         degrees: [
-          { name: 'Bachelor of Laws (4 Years)', years: FOUR_YEARS },
+          { name: 'Bachelor of Laws', years: FOUR_YEARS },
           { name: 'Bar Refresher Course' },
           { name: 'Bar Review Program' },
         ],
