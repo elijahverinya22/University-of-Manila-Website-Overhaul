@@ -6,6 +6,7 @@ import './index.css'
 import './site.css'
 import './motion.css'
 import './interactions.css'
+import './scrollbar.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

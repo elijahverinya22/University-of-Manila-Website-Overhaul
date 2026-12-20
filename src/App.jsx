@@ -11,6 +11,7 @@ import EventsCalendar from './components/EventsCalendar.jsx'
 import DevDataToggle from './components/DevDataToggle.jsx'
 import Footer from './components/Footer.jsx'
 import Assistant from './components/Assistant.jsx'
+import ScrollThumb from './components/ScrollThumb.jsx'
 import { Directory, Services, CurrentStudents, Alumni, Visit } from './components/Resources.jsx'
 import { Research, CommunityDevelopment, Linkages } from './components/Institutional.jsx'
 import { pages } from './data/explore.js'
@@ -52,6 +53,7 @@ export default function App() {
     </main>
     <Footer/>
     <Assistant page={page}/>
+    <ScrollThumb routeKey={hash}/>
     {new URLSearchParams(location.search).has('data') && <DevDataToggle/>}
   </Motion.Provider>
 }
