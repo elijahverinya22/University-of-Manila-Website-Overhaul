@@ -153,7 +153,7 @@ export function CommunityDevelopment() {
           <h2>{outreach.title}</h2>
         </div>
         <article
-          className="event-card"
+          className="event-card is-square"
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => setHovered(false)}
           onFocus={() => setHovered(true)}

@@ -141,7 +141,7 @@ export const researchData = {
   director: {
     name: 'Dr. Lourdes D. Sabile',
     role: 'Director for Research and Development Center',
-    photo: collegeImg('dean-lourdes-sabile.jpg'),
+    photo: collegeImg('principal-lourdes-sabile.jpg'),
   },
   about: [
     'The University of Manila Research and Development Center started its scholarly activities before World War II by publishing the Student Leader, which later became Campus Leader, and the Law Gazette (College of Law Journal). After World War II, in 1951, the Journal of East Asiatic Studies (Graduate School Journal) was published with Dr. Charles O. Houston, Jr. as editor and Alfonso B. Millena as associate editor. The UM Business Logbook (Business Administration and Accountancy) was also published at this time.',
