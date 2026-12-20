@@ -95,23 +95,21 @@ export const timeline = [
 ]
 
 export const whyUM = [
-  { title: 'Affordable quality education', text: 'Tuition of roughly ₱10,000–₱15,000 per semester for many programs, plus a long list of scholarships and discounts.' },
-  { title: 'Industry-relevant programs', text: 'From Engineering and Computer Science to Hospitality, Criminology and Foreign Service.' },
-  { title: 'Prime location', text: 'In the heart of Sampaloc, Manila — the University Belt, minutes from everything.' },
+  { title: 'Affordable Quality Education', text: 'Tuition of roughly ₱10,000–₱15,000 per semester for many programs, plus a long list of scholarships and discounts.' },
+  { title: 'Industry-Relevant Programs', text: 'From Engineering and Computer Science to Hospitality, Criminology and Foreign Service.' },
+  { title: 'Prime Location', text: 'In the heart of Sampaloc, Manila — the University Belt, minutes from everything.' },
 ]
 
 // Campus gallery. Building names come from signs in the photos or the
 // file names on um.edu.ph; student-life captions describe what is shown.
 export const campus = [
-  { src: photo('c-main'), group: 'Buildings', title: 'Main building', alt: 'Four-storey white building with blue trim around an open courtyard' },
+  { src: photo('c-main'), group: 'Buildings', title: 'Main Building', alt: 'Four-storey white building with blue trim around an open courtyard' },
   { src: photo('c-memorial-hall'), group: 'Buildings', title: 'Dr. M.V. de los Santos Memorial Hall', alt: 'Concrete building with the UM seal and a Memorial Hall sign', tall: true },
   { src: photo('c-quadrangle'), group: 'Buildings', title: 'The Quadrangle', alt: 'Open quadrangle framed by classroom wings' },
-  { src: photo('c-library'), group: 'Student life', title: 'Library reading corner', alt: 'Students reading on red sofas beside sunflowers' },
-  { src: photo('c-basic-ed'), group: 'Buildings', title: 'Elementary, High School and Gym building', alt: 'Long cream building with large UM letters on its facade' },
-  { src: photo('c-christmas'), group: 'Student life', title: 'Christmas on campus', alt: 'A large group of students posing in front of a Christmas tree and the UM seal' },
+  { src: photo('c-library'), group: 'Student Life', title: 'Library Reading Corner', alt: 'Students reading on red sofas beside sunflowers' },
+  { src: photo('c-basic-ed'), group: 'Buildings', title: 'Elementary, High School & Gym Building', alt: 'Long cream building with large UM letters on its facade' },
   { src: photo('c-dvs'), group: 'Buildings', title: 'Dr. Virgilio de los Santos Building', alt: 'Building with an orange and white facade and a garden in front', tall: true },
-  { src: photo('c-festival'), group: 'Student life', title: 'Campus festivities', alt: 'Students cheering with green smoke and a flag in front of a crowded building' },
-  { src: photo('c-award'), group: 'Student life', title: 'Leadership award, commencement', alt: 'A graduate receiving a medal on stage' },
+  { src: photo('c-festival'), group: 'Student Life', title: 'Campus Events', alt: 'Students cheering with green smoke and a flag in front of a crowded building' },
 ]
 
 export const programs = [
@@ -132,11 +130,11 @@ export const programs = [
 ]
 
 export const admissionSteps = [
-  'Online application',
-  'Admission test',
-  'Online assessment',
-  'Personal interview',
-  'Final committee decision',
+  'Online Application',
+  'Admission Test',
+  'Online Assessment',
+  'Personal Interview',
+  'Final Committee Decision',
 ]
 
 export const applicantTypes = [
@@ -196,17 +194,17 @@ export const tuitionRange = { min: 10000, max: 15000 } // per semester, "for man
 // pct = tuition discount used by the estimator (null = amount not published;
 // 'talent' uses the low end of its 20–50% range).
 export const scholarships = [
-  { id: 'val', pct: 100, q: 'I graduated valedictorian', name: 'Valedictorian scholarship', benefit: 'Free tuition for one academic year (2 semesters)' },
-  { id: 'sal', pct: 100, q: 'I graduated salutatorian', name: 'Salutatorian scholarship', benefit: 'Free tuition for one semester' },
+  { id: 'val', pct: 100, q: 'I graduated valedictorian', name: 'Valedictorian Scholarship', benefit: 'Free tuition for one academic year (2 semesters)' },
+  { id: 'sal', pct: 100, q: 'I graduated salutatorian', name: 'Salutatorian Scholarship', benefit: 'Free tuition for one semester' },
   { id: 'deleon', pct: null, q: 'I just graduated from a Manila public school with 85%+', name: 'Dr. Emily D. De Leon Scholarship Grant', benefit: 'Scholarship for financially challenged, deserving students' },
-  { id: 'caritas', pct: 100, q: 'I am recommended by CARITAS', name: 'Caritas scholarship', benefit: '100% tuition discount' },
-  { id: 'athlete', pct: 100, q: 'I play basketball', name: 'Athletic scholarship', benefit: 'Free tuition, allowance, board and lodging' },
+  { id: 'caritas', pct: 100, q: 'I am recommended by CARITAS', name: 'Caritas Scholarship', benefit: '100% tuition discount' },
+  { id: 'athlete', pct: 100, q: 'I play basketball', name: 'Athletic Scholarship', benefit: 'Free tuition, allowance, board and lodging' },
   { id: 'band', pct: 100, q: 'I want to join the University Band', name: 'University Band', benefit: 'Free tuition with allowance; exempt from P.E. and ROTC' },
   { id: 'choir', pct: 30, q: 'I want to join the University Choir', name: 'University Choir', benefit: '30% tuition discount' },
-  { id: 'siblings', pct: 50, q: 'I have 2+ siblings also enrolled at UM', name: 'Sibling discount', benefit: '50% for one sibling, discount for the next' },
-  { id: 'afp', pct: 30, q: 'I am AFP or PNP personnel', name: 'AFP / PNP discount', benefit: '30% tuition discount' },
-  { id: 'staff', pct: 100, q: 'My parent works at UM', name: 'Faculty/employee dependent', benefit: '100% tuition discount' },
-  { id: 'talent', pct: 20, q: 'I have a special talent', name: 'Special talent discount', benefit: 'About 20%–50%, set by the Scholarship Committee' },
+  { id: 'siblings', pct: 50, q: 'I have 2+ siblings also enrolled at UM', name: 'Sibling Discount', benefit: '50% for one sibling, discount for the next' },
+  { id: 'afp', pct: 30, q: 'I am AFP or PNP personnel', name: 'AFP / PNP Discount', benefit: '30% tuition discount' },
+  { id: 'staff', pct: 100, q: 'My parent works at UM', name: 'Faculty / Employee Dependent', benefit: '100% tuition discount' },
+  { id: 'talent', pct: 20, q: 'I have a special talent', name: 'Special Talent Discount', benefit: 'About 20%–50%, set by the Scholarship Committee' },
 ]
 
 // Prototype calendar. Only the founding anniversary is a real fixed date.
@@ -214,11 +212,11 @@ export const events = [
   { date: '2026-12-18', title: 'Christmas Program', cat: 'Campus', sample: true },
   { date: '2026-12-21', end: '2027-01-03', title: 'Christmas Break', cat: 'Holiday', sample: true },
   { date: '2027-01-16', title: 'Entrance Examination (Batch 2)', cat: 'Admissions', sample: true },
-  { date: '2027-01-30', title: 'Scholarship application deadline', cat: 'Admissions', sample: true },
+  { date: '2027-01-30', title: 'Scholarship Application Deadline', cat: 'Admissions', sample: true },
   { date: '2027-02-15', end: '2027-02-19', title: 'UM ACES Engineering Week', cat: 'Campus', sample: true },
   { date: '2027-03-06', title: 'Entrance Examination (Batch 3)', cat: 'Admissions', sample: true },
-  { date: '2027-04-24', title: 'Final examinations begin', cat: 'Academics', sample: true },
-  { date: '2027-05-03', title: 'Summer class enrollment', cat: 'Admissions', sample: true },
+  { date: '2027-04-24', title: 'Final Examinations Begin', cat: 'Academics', sample: true },
+  { date: '2027-05-03', title: 'Summer Class Enrollment', cat: 'Admissions', sample: true },
   { date: '2027-06-12', title: '112th Commencement Exercises', cat: 'Academics', sample: true },
   { date: '2027-10-05', title: '114th Founding Anniversary', cat: 'Campus', sample: false },
 ]

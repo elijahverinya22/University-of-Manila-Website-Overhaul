@@ -24,9 +24,7 @@ html[data-motion=full] {
   .intro p,.intro .actions {animation:rise .42s var(--ease) .3s backwards}
   .intro .actions {animation-delay:.36s}
   .intro:focus-within :is(.tw-latin,.actions) {animation:none}
-  .feature-photo {animation:cover .82s var(--ease) .08s backwards}
-  .feature-photo:focus-within {animation:none}
-  .feature-photo figcaption a,.big-year-num {animation:rise .34s var(--ease)}
+  .hero-caption a,.big-year-num {animation:rise .34s var(--ease)}
   .mast .brand::after {
     content:"";position:absolute;top:50%;left:0;translate:0 -50%;width:52px;aspect-ratio:1;pointer-events:none;
     background:linear-gradient(115deg,transparent 30%,#fff9 48%,transparent 65%) 0 0 / 320% 100%;
@@ -78,10 +76,6 @@ html[data-motion=full] {
 .footer-base::before {background:#ffffff50}
 @supports (animation-timeline:view()) {
   html[data-motion=full] {
-    .feature-photo img {
-      height:106%;top:-3%;animation:appear .55s ease-out,drift linear both;
-      animation-timeline:auto,view();animation-range:normal,exit 0% exit 100%
-    }
     .hero-statue {animation:bronze linear both;animation-timeline:view();animation-range:entry 0% cover 55%}
     .mast::after {
       position:absolute;content:"";inset:auto 0 -1px;height:2px;background:var(--accent);
@@ -151,7 +145,4 @@ html[data-transition=gallery]::view-transition-new(root) {animation-duration:.22
 html:not([data-transition=gallery]) .enlarged img {animation:fade-in .2s ease-out}
 @media(hover:hover) and (pointer:fine) {
   [data-motion=full] .scenes :is(button,a):hover img {transform:scale(1.04)}
-  [data-motion=full] .gallery .photo-frame {
-    cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='32'%3E%3Crect x='1' y='1' width='88' height='30' rx='15' fill='%230d3b2a' stroke='%23e2b94a'/%3E%3Ctext x='45' y='20' text-anchor='middle' fill='white' font-family='Arial' font-size='13'%3EView photo%3C/text%3E%3C/svg%3E") 45 16,zoom-in
-  }
 }

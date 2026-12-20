@@ -51,7 +51,7 @@ function Heritage() {
   const years = useCountTo(rewound || (!visible && mode !== 'still') ? 0 : yearsSinceFounding(), mode)
 
   return <section className="heritage" data-era={rewound ? "founding" : "today"}>
-    <div className="split"><a href="#story">Read our history <Icon/></a><a href="#ideals">Mission & values <Icon/></a></div>
+    <div className="split"><a href="#story">Read Our History <Icon/></a><a href="#ideals">Mission & Values <Icon/></a></div>
       <div className="hero-bottom">
         <div className="hero-quote-wrap">
           <img
@@ -83,30 +83,56 @@ function Heritage() {
 }
 
 const slides = [
-  {src:import.meta.env.BASE_URL+'photos/facade.webp',title:'Main entrance',alt:'The university name above a wrought-iron gate on Mariano V. delos Santos Street'},
-  campus[2], campus[3], campus[7],
+  {src:import.meta.env.BASE_URL+'photos/facade.webp',title:'Main Entrance',alt:'The university name above a wrought-iron gate on Mariano V. delos Santos Street'},
+  campus[2], campus[0], campus[3], campus[6],
 ]
 
-function CampusPreview() {
+function HeroStage({children}) {
+  const mode = useMotion()
   const [slide,setSlide] = useState(0)
-  const current=slides[slide]
-  return <figure className="feature-photo" aria-label="Campus highlights">
-    <img key={current.src} src={current.src} alt={current.alt} fetchPriority="high"/>
-    <figcaption>
-      <div aria-live="polite"><div className="numbering">0{slide+1}<i style={{'--portion':(slide+1)/slides.length}}/>0{slides.length}</div>
-        <a key={current.src} href="#campus">{current.title} <Icon name="out" size={18}/></a></div>
-      <div className="photo-arrows">{[-1,1].map(d=><button key={d} className="icon-btn"
-        aria-label={d===1?'Next photo':'Previous photo'} onClick={()=>setSlide((slide+d+slides.length)%slides.length)}>
-        <Icon name={d===1?'right':'left'}/></button>)}</div>
-    </figcaption>
-  </figure>
+  const [paused,setPaused] = useState(false)
+  const current = slides[slide]
+  const go = next => setSlide((next + slides.length) % slides.length)
+
+  useEffect(() => {
+    if (paused || mode === 'still') return
+    const timer = setInterval(() => setSlide(s => (s + 1) % slides.length), 6000)
+    return () => clearInterval(timer)
+  }, [paused, mode, slide])
+
+  return <section className="welcome" aria-label="University of Manila">
+    <div className="hero-slides" aria-hidden="true">
+      {slides.map((s,i)=><img key={s.src} src={s.src} alt="" data-active={i===slide} fetchPriority={i===0?'high':'auto'}/>)}
+    </div>
+    <div className="hero-scrim" aria-hidden="true"/>
+    <div className="hero-inner">
+      {children}
+      <div className="hero-controls" role="region" aria-label="Campus photo slideshow">
+        <div className="hero-caption" aria-live="polite">
+          <div className="numbering">0{slide+1}<i style={{'--portion':(slide+1)/slides.length}}/>0{slides.length}</div>
+          <a key={current.src} href="#campus">{current.title} <Icon name="out" size={16}/></a>
+        </div>
+        <div className="hero-nav">
+          <div className="hero-dots" role="group" aria-label="Select campus photo">
+            {slides.map((s,i)=><button key={s.src} type="button" className="hero-dot" aria-label={`Show ${s.title}`}
+              aria-current={i===slide?'true':undefined} onClick={()=>go(i)}/>)}
+          </div>
+          <button type="button" className="hero-pause" aria-pressed={paused}
+            onClick={()=>setPaused(p=>!p)}>{paused?'Play':'Pause'}</button>
+          <div className="photo-arrows">{[-1,1].map(d=><button key={d} type="button" className="icon-btn"
+            aria-label={d===1?'Next photo':'Previous photo'} onClick={()=>go(slide+d)}>
+            <Icon name={d===1?'right':'left'} size={18}/></button>)}</div>
+        </div>
+      </div>
+    </div>
+  </section>
 }
 
 export default function Hero(){
   const [quick,visible] = useInView({threshold:0.05})
   const [revealed,setRevealed]=useState('')
   return <>
-    <section className="welcome" aria-label="University of Manila">
+    <HeroStage>
       <div className="intro">
         <div className="eyebrow"><i/> Established 1913</div>
         <h1 className="hero-title">{university.trilogy.map(t=>
@@ -117,19 +143,18 @@ export default function Hero(){
           </button>)}</h1>
         <p>Over a century of education in the heart of Manila.</p>
         <div className="actions">
-          <a className="btn btn-solid" href="#programs">Explore programs <Icon size={18}/></a>
-          <a className="btn btn-ghost" href="#admissions">How to apply</a>
+          <a className="btn btn-solid hero-cta-primary" href="#programs">Explore Programs <Icon size={18}/></a>
+          <a className="btn btn-ghost hero-cta-secondary" href="#admissions">How to Apply</a>
         </div>
       </div>
-      <CampusPreview/>
-    </section>
+    </HeroStage>
     <nav ref={quick} data-visible={visible} className="quick" aria-label="Quick access">
       {shortcuts.slice(1,5).map(([id,label,icon])=><a key={id} href={'#'+id}>
-        <Icon name={icon} size={29}/><span>{label}</span><Icon name="out" size={18}/></a>)}
+        <Icon name={icon} size={22}/><span>{label}</span><Icon name="out" size={16}/></a>)}
     </nav>
     <section className="explore">
-      <div className="split"><h2 className="display">Life at UM</h2><a className="text-btn" href="#campus">Explore campus <Icon/></a></div>
-      <div className="scenes">{[[7,'Student life','services'],[0,'Our campus','campus'],[8,'Academic calendar','events']].map(([i,title,id])=>
+      <div className="split"><h2 className="display">Life at UM</h2><a className="text-btn" href="#campus">Explore Campus <Icon/></a></div>
+      <div className="scenes">{[[6,'Campus Events','students'],[0,'Our Campus','campus'],[3,'Academic Calendar','events']].map(([i,title,id])=>
         <a key={id} href={'#'+id}><div className="photo-frame"><img src={campus[i]?.src||campus[0].src} alt="" loading="lazy"/></div><span>{title}<Icon name="out"/></span></a>)}</div>
     </section>
     <Heritage/>
