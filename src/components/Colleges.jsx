@@ -200,7 +200,7 @@ function CollegeDetail({ college }) {
               <h1>{college.name}</h1>
               <p className="cp-meta-line">
                 <span>{college.level}</span>
-                {college.founded && <><span aria-hidden="true">·</span><span>Established {college.founded}</span></>}
+                {college.founded && <><span className="cp-meta-dot" aria-hidden="true">·</span><span>Established {college.founded}</span></>}
               </p>
             </div>
           </div>

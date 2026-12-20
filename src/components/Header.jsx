@@ -75,10 +75,12 @@ export default function Header({page,settings,setSettings}) {
       }
     }
     const away = e=>{if(!bar.current?.contains(e.target))closeMenus()}
+    const onHash = ()=>closeMenus()
     window.addEventListener('keydown',keyboard)
+    window.addEventListener('hashchange',onHash)
     document.addEventListener('pointerdown',away)
     document.addEventListener('focusin',away)
-    return ()=>{window.removeEventListener('keydown',keyboard); document.removeEventListener('pointerdown',away);document.removeEventListener('focusin',away)}
+    return ()=>{window.removeEventListener('keydown',keyboard);window.removeEventListener('hashchange',onHash);document.removeEventListener('pointerdown',away);document.removeEventListener('focusin',away)}
   },[drop,menu])
   const utilities = <>
     <a href="#students">Students</a>
