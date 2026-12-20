@@ -5,7 +5,7 @@ import {
   offices, matches, studentServices, studentPrograms, campusEvents, alumniData,
 } from '../data/explore.js'
 import { contact } from '../data/content.js'
-import { Field, Icon, Lightbox, PageTitle } from './UI.jsx'
+import { Field, Icon, Lightbox, PageTitle, Reveal } from './UI.jsx'
 
 function PhoneLinks({ phone, iconSize = 18 }) {
   return <div className="numbers"><Icon name="phone" size={iconSize} /><div className="number-list">{phone.split(' / ').map(n => n.length === 9
@@ -40,6 +40,7 @@ export function Directory({ detail }) {
 
 export function Services() {
   const [q, setQ] = useState('')
+  const grid = useReorder(q)
   const items = studentServices
     .map(s => ({ ...s, office: offices[s.officeIndex] }))
     .filter(s => matches(q, s.office.title, s.tag, s.summary, s.office.location, s.office.topic))
@@ -51,7 +52,7 @@ export function Services() {
     </div>
     <p className="hint" role="status">{items.length} {items.length === 1 ? 'service' : 'services'} shown</p>
     {!items.length && <button className="text-btn" onClick={() => setQ('')}>Clear Filter</button>}
-    <div className="service-cards">
+    <div ref={grid} className="service-cards">
       {items.map(s => <article className="service-card" key={s.office.title}>
         <div className="service-card-head">
           <span className="service-tag">{s.tag}</span>
@@ -133,28 +134,33 @@ function EventCard({ event, onOpen, lightboxOpen }) {
           )}
         </div>
         {total > 1 && (
-          <div className="event-dots-row">
-            <div className="event-dots" role="group" aria-label={`${event.title} slides`}>
-              {event.photos.map((ph, idx) => (
-                <button
-                  key={ph.src}
-                  type="button"
-                  className="event-dot"
-                  aria-label={`Show photo ${idx + 1} of ${total}`}
-                  aria-current={idx === index ? 'true' : undefined}
-                  onClick={() => go(idx)}
-                />
-              ))}
+          <>
+            <div className="event-progress-rail" aria-hidden="true">
+              <i style={{ transform: `scaleX(${(index + 1) / total})` }} />
             </div>
-            <button
-              type="button"
-              className="event-pause"
-              aria-pressed={paused}
-              onClick={() => setPaused((p) => !p)}
-            >
-              {paused ? 'Auto-Play' : 'Pause'}
-            </button>
-          </div>
+            <div className="event-dots-row">
+              <div className="event-dots" role="group" aria-label={`${event.title} slides`}>
+                {event.photos.map((ph, idx) => (
+                  <button
+                    key={ph.src}
+                    type="button"
+                    className="event-dot"
+                    aria-label={`Show photo ${idx + 1} of ${total}`}
+                    aria-current={idx === index ? 'true' : undefined}
+                    onClick={() => go(idx)}
+                  />
+                ))}
+              </div>
+              <button
+                type="button"
+                className="event-pause"
+                aria-pressed={paused}
+                onClick={() => setPaused((p) => !p)}
+              >
+                {paused ? 'Auto-Play' : 'Pause'}
+              </button>
+            </div>
+          </>
         )}
       </div>
 
@@ -169,13 +175,13 @@ function EventCard({ event, onOpen, lightboxOpen }) {
 
 export function CurrentStudents() {
   const [lightbox, setLightbox] = useState(null)
-  return <section className="page">
+  return <section className="page inst-page">
     <PageTitle title="Students">Student development, Campus Events, and academic support supervised by the Office of Student Affairs.</PageTitle>
     <div className="actions" style={{ marginTop: 0, marginBottom: 40 }}>
       <a className="btn btn-solid" href="#services">All Student Services <Icon /></a>
       <button type="button" className="btn btn-ghost" onClick={() => document.getElementById('campus-events')?.scrollIntoView({ behavior: 'smooth' })}>Campus Events</button>
       <a className="btn btn-ghost" href="#events">Academic Calendar</a>
-      <a className="btn btn-ghost" href="#tuition">Tuition & Aid</a>
+      <a className="btn btn-ghost" href="#tuition">Tuition &amp; Aid</a>
     </div>
 
     <div className="section-block" id="campus-events">
@@ -186,29 +192,33 @@ export function CurrentStudents() {
       </div>
       <div className="event-stack">
         {campusEvents.map(ev => (
-          <EventCard
-            key={ev.id}
-            event={ev}
-            lightboxOpen={!!lightbox}
-            onOpen={(index) => setLightbox({ photos: ev.photos, index })}
-          />
+          <Reveal key={ev.id}>
+            <EventCard
+              event={ev}
+              lightboxOpen={!!lightbox}
+              onOpen={(index) => setLightbox({ photos: ev.photos, index })}
+            />
+          </Reveal>
         ))}
       </div>
     </div>
 
-    <div className="section-block">
-      <h2>Student Development Programs</h2>
-      <p className="hint">Recognizing the full potential of every UManian through holistic campus life.</p>
-      <div className="pillar-grid">
-        {studentPrograms.map((p, i) => <article className="pillar-card" key={p.title}>
+    <div className="inst-band inst-band-green students-dev-band" style={{ marginTop: 56 }}>
+      <div className="about-section-head about-head-light">
+        <span className="eyebrow">Holistic Formation</span>
+        <h2>Student Development Programs</h2>
+        <p>Recognizing the full potential of every UManian through holistic campus life.</p>
+      </div>
+      <Reveal className="pillar-grid is-dark reveal-stagger">
+        {studentPrograms.map((p, i) => <article className="pillar-card is-dark" key={p.title}>
           <span className="pillar-index">0{i + 1}</span>
           <h3>{p.title}</h3>
           <p>{p.body}</p>
         </article>)}
-      </div>
+      </Reveal>
     </div>
 
-    <div className="section-block callout-bar">
+    <div className="section-block callout-bar" style={{ marginTop: 48 }}>
       <div>
         <h2>Need Help with Records, Health, or Guidance?</h2>
         <p>Every student service office, floor location, and phone line is listed in full — no digging required.</p>
@@ -246,24 +256,29 @@ export function Alumni() {
     setForm(emptyAlumni)
   }
 
-  return <section className="page">
+  return <section className="page inst-page">
     <PageTitle title="Alumni & UMAA">{alumniData.intro}</PageTitle>
 
-    <div className="alumni-metrics">
-      {alumniData.highlights.map(h => <div className="alumni-metric" key={h.label}>
-        <span className="eyebrow">{h.label}</span>
-        <strong>{h.value}</strong>
-        <p>{h.detail}</p>
-      </div>)}
+    <div className="inst-band inst-band-green alumni-metrics-band">
+      <Reveal className="alumni-metrics is-dark reveal-stagger">
+        {alumniData.highlights.map(h => <div className="alumni-metric" key={h.label}>
+          <span className="eyebrow">{h.label}</span>
+          <strong>{h.value}</strong>
+          <p>{h.detail}</p>
+        </div>)}
+      </Reveal>
     </div>
 
-    <div className="details-grid alumni-layout">
+    <div className="details-grid alumni-layout" style={{ marginTop: 48 }}>
       <div>
         <h2>UMAA Objectives</h2>
-        <ul className="objective-list">
-          {alumniData.objectives.map(o => <li key={o}>{o}</li>)}
-        </ul>
-        <div className="office" style={{ marginTop: 28 }}>
+        <ol className="cp-rule-grid is-single">
+          {alumniData.objectives.map((o, i) => <li className="cp-rule-item" key={o}>
+            <span className="cp-rule-num">0{i + 1}</span>
+            <p>{o}</p>
+          </li>)}
+        </ol>
+        <div className="office office-plaque" style={{ marginTop: 28 }}>
           <h2>Alumni Affairs Office</h2>
           <p>Membership records, alumni activities, and graduate tracer coordination.</p>
           <div><Icon name="pin" size={18} />{alumniOffice.location}</div>
@@ -297,7 +312,7 @@ export function Visit() {
   const url = 'https://www.google.com/maps?q=' + encodeURIComponent(contact.mapQuery)
   const [map, setMap] = useState(false)
   return <section className="page visit">
-    <div><PageTitle title="Visit Campus">{contact.address}</PageTitle>
+    <div className="visit-card"><PageTitle title="Visit Campus">{contact.address}</PageTitle>
       <h2>General Office Hours</h2><p>Monday–Saturday, 8:00 AM–7:00 PM<br />Office hours may vary by department.</p>
       <address><a href="tel:+63287355085">(02) 8735-5085</a>
         {contact.mobiles.map(n => <a key={n} href={'tel:' + n.replaceAll(' ', '')}>{n}</a>)}

@@ -205,20 +205,37 @@ dd {margin:5px 0 0}
 .details-grid .emblem {width:86px}
 .details-grid h1 {font:700 clamp(36px,4vw,70px)/1.05 var(--f-serif);letter-spacing:-.035em;margin-top:20px}
 .details-grid .pick {margin-top:20px}
+.office {
+  position:relative;overflow:hidden;border-left:3px solid var(--green);
+  transition:border-color .22s var(--ease-out),transform .22s var(--ease-out),box-shadow .22s var(--ease-out);
+}
+@media(hover:hover) and (pointer:fine) {
+  .office-grid .office:hover {border-left-color:var(--accent);transform:translateY(-2px);box-shadow:0 16px 32px -22px rgba(13,59,42,.3)}
+}
+.office-plaque {background:var(--parchment);border-left:4px solid var(--accent)}
 .office-grid {gap:16px}
 .office p {font-size:1rem;margin:10px 0 20px}
 .office div {display:flex;align-items:flex-start;gap:9px;font-size:.95rem;line-height:1.45}
 .office div svg {color:var(--green);margin-top:2px}
-.office .numbers {gap:9px;align-items:flex-start;margin-top:10px;font-weight:500}
+.office .numbers {gap:9px;align-items:flex-start;margin-top:10px;font-weight:500;font-variant-numeric:lining-nums tabular-nums}
 .office .number-list {display:flex;flex-wrap:wrap;gap:4px 14px}
 .office .number-list a {text-decoration:none}
 .office .number-list a:hover {text-decoration:underline;color:var(--green)}
 .visit {align-items:stretch}
+.visit-card {
+  padding:clamp(26px,3.2vw,40px);border-radius:16px;background:var(--parchment);
+  border:1px solid var(--line);border-top:4px solid var(--accent);
+}
+.visit-card .page-title {margin-bottom:24px}
 .visit address a,.cost a {display:block;padding:4px 0;font-style:normal}
 .visit h2 {margin-bottom:8px}
-.visit-map {position:relative;min-height:325px;border-radius:10px;overflow:hidden;display:grid;place-items:center;background:var(--soft)}
-.visit-map iframe {width:100%;height:100%;border:none}
-.visit-map button {z-index:1;background:var(--paper)}
+.visit-map {position:relative;min-height:360px;border-radius:16px;overflow:hidden;display:grid;place-items:center;background:var(--soft);border:1px solid var(--line);box-shadow:0 20px 44px -26px rgba(13,59,42,.26)}
+.visit-map img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease-out)}
+@media(hover:hover) and (pointer:fine) {
+  .visit-map:hover img {transform:scale(1.03)}
+}
+.visit-map iframe {width:100%;height:100%;border:none;animation:fade-in .28s var(--ease-out)}
+.visit-map button {z-index:1;background:var(--paper);box-shadow:0 12px 28px -10px rgba(7,34,24,.35)}
 .enlarged img {width:100%;height:52vh;object-fit:contain}
 .overlay:has(.enlarged){width:min(94vw,940px)}
 /* Admissions */
@@ -813,8 +830,13 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
 /* Inline student services, current students, alumni, and policy modals */
 .service-cards {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:8px}
 .service-card {
-  display:flex;flex-direction:column;gap:14px;padding:24px;
-  border:1px solid var(--line);border-radius:10px;background:#ffffff;box-shadow:var(--shadow-card);
+  position:relative;overflow:hidden;display:flex;flex-direction:column;gap:14px;padding:26px;
+  border:1px solid var(--line);border-top:3px solid var(--green);border-radius:14px;
+  background:#ffffff;box-shadow:var(--shadow-card);
+  transition:transform .22s var(--ease-out),border-top-color .22s var(--ease-out),box-shadow .24s var(--ease-out);
+}
+@media(hover:hover) and (pointer:fine) {
+  .service-card:hover {transform:translateY(-3px);border-top-color:var(--accent);box-shadow:0 18px 36px -20px rgba(13,59,42,.24)}
 }
 .service-card-head h2 {font:700 1.28rem/1.25 var(--f-serif);color:var(--green);margin-top:6px}
 .service-tag {
@@ -834,7 +856,14 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
 
 .section-block {margin-top:clamp(42px,5vw,64px);padding-top:clamp(28px,3.5vw,44px);border-top:1px solid var(--line)}
 .pillar-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:16px}
-.pillar-card {padding:24px;border:1px solid var(--line);border-radius:10px;background:#ffffff;box-shadow:var(--shadow-card)}
+.pillar-card {padding:24px;border:1px solid var(--line);border-radius:14px;background:#ffffff;box-shadow:var(--shadow-card)}
+.pillar-card.is-dark {
+  background:rgba(250,249,246,.05);border:1px solid rgba(250,249,246,.18);box-shadow:none;
+  border-top:3px solid var(--accent);padding:28px;
+}
+.pillar-card.is-dark h3 {color:var(--paper);font-size:1.3rem}
+.pillar-card.is-dark p {color:rgba(250,249,246,.84);font-size:1rem;line-height:1.62}
+.pillar-card.is-dark .pillar-index {color:var(--accent);font-size:2.1rem;margin-bottom:12px}
 .pillar-index {font:700 1.45rem/1 var(--f-display);color:var(--green-bright);display:block;margin-bottom:8px;font-variant-numeric:lining-nums tabular-nums}
 .pillar-card h3 {font:700 1.18rem/1.25 var(--f-serif);color:var(--green);margin-bottom:8px}
 .pillar-card p {margin:0;font-size:.96rem;line-height:1.55}
@@ -842,15 +871,27 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
 .tradition-card {padding:20px 0 0;border-top:2px solid var(--green)}
 .tradition-card h3 {font:700 1.05rem/1.3 var(--f-serif);color:var(--green);margin-bottom:8px}
 .tradition-card p {margin:0;font-size:.92rem;line-height:1.5;color:var(--ink)}
-.callout-bar {display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:28px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.callout-bar {
+  display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  padding:clamp(24px,3vw,36px);border:1px solid var(--line);border-left:4px solid var(--accent);
+  border-radius:16px;background:var(--parchment);
+}
 .callout-bar p {margin:6px 0 0;max-width:56ch}
 
-.alumni-metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:24px 0;border-block:1px solid var(--line);margin-bottom:40px}
-.alumni-metric strong {display:block;font:700 clamp(2.1rem,3.6vw,3.4rem)/1.05 var(--f-display);color:var(--green);margin:8px 0 6px;font-variant-numeric:lining-nums tabular-nums}
-.alumni-metric p {margin:0;font-size:.93rem;color:var(--dim)}
+.alumni-metrics-band {margin-block:12px 24px}
+.alumni-metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding:0;margin:0}
+.alumni-metrics.is-dark .alumni-metric + .alumni-metric {
+  padding-left:28px;border-left:1px solid rgba(226,185,74,.32);
+}
+.alumni-metrics.is-dark .eyebrow {color:#f0df9e}
+.alumni-metric strong {display:block;font:700 clamp(2.4rem,4vw,3.8rem)/1 var(--f-display);color:var(--green);margin:10px 0 8px;font-variant-numeric:lining-nums tabular-nums}
+.alumni-metrics.is-dark strong {color:var(--accent)}
+.alumni-metric p {margin:0;font-size:.96rem;color:var(--dim)}
+.alumni-metrics.is-dark p {color:rgba(250,249,246,.84)}
+.cp-rule-grid.is-single {grid-template-columns:1fr}
 .alumni-layout {align-items:start}
 .objective-list {padding-left:20px;margin:14px 0 0;display:grid;gap:12px;font-size:1rem;line-height:1.6}
-.alumni-panel {padding:28px;border:1px solid var(--line);border-radius:12px;background:#ffffff;box-shadow:var(--shadow-card)}
+.alumni-panel {padding:clamp(24px,3vw,34px);border:1px solid var(--line);border-top:4px solid var(--green);border-radius:16px;background:#ffffff;box-shadow:0 18px 42px -24px rgba(13,59,42,.26)}
 .alumni-panel>p {margin:8px 0 18px;color:var(--dim);font-size:.95rem}
 .alumni-form {display:grid;gap:14px}
 .alumni-form label {display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:.9rem;color:var(--green)}
@@ -948,10 +989,30 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
   position:relative;flex:1;min-height:0;display:grid;place-items:center;
   padding:8px clamp(16px,4vw,68px) 24px;overflow:auto;
 }
+/* Curated asymmetric Campus Gallery on desktop (7 items -> balanced 3x3 grid) */
+@media(min-width:861px) {
+  .scenes.gallery {grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 22px}
+  .scenes.gallery > button {display:flex;flex-direction:column}
+  .scenes.gallery > button .photo-frame {height:clamp(240px,23vw,330px)}
+  .scenes.gallery > button .photo-frame img {height:100%;width:100%;aspect-ratio:auto;object-fit:cover}
+  .scenes.gallery > button:nth-child(1),
+  .scenes.gallery > button:nth-child(7) {grid-column:span 2}
+}
+
+.events .countdown {
+  border:1px solid rgba(250,249,246,.22);
+  box-shadow:0 18px 42px -20px rgba(226,185,74,.35);
+}
+
+.contrast .about-band-pine,.contrast .inst-band-pine,.contrast .inst-band-green {background:#001a10;color:#fff}
+.contrast .about-pillar-card:not(.is-open) {border-color:#fff}
+.contrast .about-pillar-card p,.contrast .sch-recognition p {color:#fff}
+
 .lightbox-stage img {
   max-width:min(92vw,1320px);max-height:calc(100dvh - 110px);width:auto;height:auto;
   object-fit:contain;border-radius:6px;cursor:zoom-in;
-  box-shadow:0 24px 64px rgba(0,0,0,.48);transition:transform .25s var(--ease);
+  box-shadow:0 24px 64px rgba(0,0,0,.48);
+  transition:transform .25s var(--ease-out);animation:panel-swap 220ms var(--ease-out);
 }
 .lightbox-stage.is-zoomed {display:block;text-align:center;padding:16px}
 .lightbox-stage.is-zoomed img {
@@ -963,11 +1024,16 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
 .events-heading {text-align:center;margin-bottom:32px}
 .events-heading h2 {font:700 clamp(2rem,3.4vw,2.75rem)/1.12 var(--f-display);color:var(--green)}
 .heading-rule {display:block;width:64px;height:3px;background:var(--green-bright);margin:12px auto 0;border-radius:2px}
-.event-stack {display:grid;gap:28px}
+.event-stack {display:grid;gap:32px}
 .event-card {
   display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:clamp(24px,4vw,52px);
-  align-items:center;padding:clamp(20px,2.8vw,34px);
-  background:#ffffff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-card);
+  align-items:center;padding:clamp(22px,2.8vw,36px);
+  background:#ffffff;border:1px solid var(--line);border-radius:16px;
+  box-shadow:0 16px 36px -26px rgba(13,59,42,.26);
+}
+@media(min-width:861px) {
+  .event-stack .reveal:nth-child(even) .event-card .event-media {order:2}
+  .event-stack .reveal:nth-child(even) .event-card .event-copy {order:1}
 }
 .event-media {min-width:0}
 .event-card.is-square .event-viewport {aspect-ratio:1/1;max-width:460px;margin-inline:auto}
@@ -1558,6 +1624,7 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
   .quick a:nth-child(odd) {padding-left:0;border:0}
   .quick a span {white-space:normal}
   .profile,.aid,.visit,.details-grid,.office-grid,.service-grid,.service-cards,.pillar-grid,.alumni-metrics,.event-card,.college-grid,.cp-hero,.cp-hero.is-multi,.cp-facts,.cp-program-grid.count-2,.cp-rule-grid,.cp-acrostic-layout,.sch-hero,.sch-metrics-band,.sch-recognition-grid,.sch-card-grid.cols-2,.sch-card-grid.cols-3,.about-masthead-grid,.about-seal-grid,.about-obj-layout,.about-media-grid,.about-nameplates,.inst-hero-split,.inst-vm-grid,.inst-vm-split,.inst-triad-grid,.inst-pub-grid,.inst-ojt-grid,.inst-alumni-grid,.inst-benefit-grid {grid-template-columns:1fr}
+  .alumni-metrics.is-dark .alumni-metric + .alumni-metric {padding-left:0;border-left:0;padding-top:20px;border-top:1px solid rgba(226,185,74,.32)}
   .inst-vm-col + .inst-vm-col {padding-left:0;border-left:0;padding-top:28px;border-top:1px solid rgba(226,185,74,.38)}
   .about-pillars-deck {grid-template-columns:repeat(2,minmax(0,1fr))}
   .about-seal-lead,.about-obj-lead {position:static}
