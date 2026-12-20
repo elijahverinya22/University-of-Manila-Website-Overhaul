@@ -203,7 +203,7 @@ export default function AdmissionsHelper({initial,tuitionOnly}){
       {aid}
     </div>
 
-    <div className="inst-band inst-band-green sch-recognition inst-block-flush">
+    <div className="inst-band inst-band-pine sch-recognition inst-block-flush">
       <div className="sch-recognition-grid">
         <div>
           <span className="eyebrow">Quality Assurance</span>

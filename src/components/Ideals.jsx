@@ -25,7 +25,6 @@ export default function Ideals() {
   const [lightboxIdx, setLightboxIdx] = useState(null)
   const [ref, inView] = useInView()
   const ledeRef = useScrollHighlight()
-  const philoRef = useScrollHighlight()
 
   const lightboxPhotos = [
     ...aboutUsData.featuredLeaders.map((l) => ({
@@ -84,8 +83,10 @@ export default function Ideals() {
           <aside className="about-philo-monolith" aria-label="Philosophy of Education">
             <span className="about-philo-quote-mark" aria-hidden="true">“</span>
             <span className="eyebrow">Philosophy of Education</span>
-            <blockquote ref={philoRef}>
-              {highlighted(aboutUsData.philosophy, ['love of country (Patria)', 'Love of Science (Scientia)', 'Love of Virtue (Virtus)'], true)}
+            <blockquote className="about-philo-quote">
+              {aboutUsData.philosophy
+                .split(/(love of country \(Patria\)|Love of Science \(Scientia\)|Love of Virtue \(Virtus\))/)
+                .map((part, i) => (i % 2 === 1 ? <em key={i} className="about-ideal-em">{part}</em> : part))}
             </blockquote>
             <div className="about-motto-meta">
               <a className="cp-inline-link" href="#story">Explore Our History <Icon size={16} /></a>
