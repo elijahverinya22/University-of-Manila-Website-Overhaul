@@ -875,17 +875,16 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
 
 /* Visual Campus Building & Floor Wayfinder for Office Directory */
 .dir-wayfinder-head {
-  display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,.85fr);gap:24px;
-  align-items:stretch;margin-bottom:32px;
+  display:flex;align-items:center;gap:32px;margin-bottom:32px;
 }
-.dir-wayfinder-controls {display:flex;flex-direction:column;justify-content:center;gap:14px}
-.dir-wayfinder-controls .find-field {max-width:none}
+.dir-wayfinder-controls {flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.dir-wayfinder-controls .find-field {max-width:none;width:100%}
 .dir-map-card {
-  position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);
-  background:var(--green-deep);padding:0;cursor:pointer;display:block;min-height:190px;
-  box-shadow:0 16px 34px -22px rgba(7,34,24,.32);text-align:left;
+  flex:0 0 clamp(320px,36vw,480px);position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);
+  background:var(--green-deep);padding:0;cursor:pointer;display:block;height:220px;
+  box-shadow:0 16px 34px -22px rgba(7,34,24,.32);text-align:left;isolation:isolate;
 }
-.dir-map-card img {width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s var(--ease-out)}
+.dir-map-card img {width:100%;height:220px;object-fit:cover;display:block}
 @media(hover:hover) and (pointer:fine) {
   .dir-map-card:hover img {transform:scale(1.03)}
   .dir-map-card:hover .photo-cue {opacity:1;transform:scale(1.06)}
@@ -953,7 +952,7 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
   position:relative;margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);
   aspect-ratio:16/7;background:var(--green-deep);
 }
-.svc-visual-tile img {width:100%;height:100%;object-fit:cover;display:block}
+.svc-visual-tile img {width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block}
 .svc-visual-tile figcaption {
   position:absolute;inset:auto 0 0;padding:28px 18px 14px;
   background:linear-gradient(180deg,transparent 0%,rgba(7,34,24,.82) 100%);
@@ -1795,7 +1794,9 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
   .quick {margin-top:28px;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 0}
   .quick a:nth-child(odd) {padding-left:0;border:0}
   .quick a span {white-space:normal}
-  .dir-wayfinder-head,.dir-zone-grid,.svc-visual-strip,.alumni-photo-strip {grid-template-columns:1fr}
+  .dir-wayfinder-head {flex-direction:column;align-items:stretch}
+  .dir-map-card {flex:none;width:100%}
+  .dir-zone-grid,.svc-visual-strip,.alumni-photo-strip {grid-template-columns:1fr}
   .service-cards.hub-mosaic {grid-template-columns:1fr}
   .inst-diptych {grid-template-columns:1fr}
   .profile,.aid,.visit,.details-grid,.office-grid,.service-grid,.service-cards,.pillar-grid,.alumni-metrics,.event-card,.college-grid,.cp-hero,.cp-hero.is-multi,.cp-facts,.cp-program-grid.count-2,.cp-rule-grid,.cp-acrostic-layout,.sch-hero,.sch-metrics-band,.sch-recognition-grid,.sch-card-grid.cols-2,.sch-card-grid.cols-3,.about-masthead-grid,.about-seal-grid,.about-obj-layout,.about-media-grid,.about-roster-grid,.inst-hero-split,.inst-vm-grid,.inst-vm-split,.inst-triad-grid,.inst-pub-grid,.inst-ojt-grid,.inst-alumni-grid,.inst-benefit-grid {grid-template-columns:1fr}

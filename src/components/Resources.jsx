@@ -96,7 +96,7 @@ export function Directory({ detail }) {
           <p className="hint" role="status" style={{ margin: '6px 0 0' }}>{rows.length} {rows.length === 1 ? 'office' : 'offices'} · <a href="#services">View all student services</a></p>
         </div>
         <button type="button" className="dir-map-card" onClick={() => setMapOpen(true)} aria-label="Enlarge University of Manila Campus Map">
-          <img src={mapPhoto[0].src} alt={mapPhoto[0].alt} loading="lazy" />
+          <img src={mapPhoto[0].src} alt={mapPhoto[0].alt} />
           <span className="dir-map-scrim" aria-hidden="true" />
           <span className="photo-cue" aria-hidden="true"><Icon name="expand" size={16} /></span>
           <span className="dir-map-caption">
