@@ -488,256 +488,241 @@ progress {width:100%;height:14px;accent-color:var(--green);margin-top:19px}
 }
 .college-card-cta {display:inline-flex;align-items:center;gap:5px;color:var(--green);font-weight:700;white-space:nowrap}
 
-/* Editorial college profile — open publication hierarchy, full-frame portraits & seals, zero card soup */
-.college-masthead {padding:0 0 28px;border-bottom:1px solid var(--line)}
-.college-meta-line {display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
-.college-masthead-logo {
-  width:64px;height:64px;border-radius:50%;object-fit:contain;padding:4px;
+/* Modern College Detail: above-the-fold split hero with Dean/Principal + tabbed workspace */
+.cp-hero {
+  display:grid;grid-template-columns:minmax(0,1.45fr) minmax(270px,360px);
+  gap:clamp(28px,4.5vw,60px);align-items:start;
+  padding-bottom:clamp(28px,3.5vw,42px);border-bottom:1px solid var(--line);
+}
+.cp-hero.is-multi {
+  grid-template-columns:minmax(0,1.15fr) minmax(360px,500px);
+}
+.cp-hero-main {display:flex;flex-direction:column;gap:0;min-width:0}
+.cp-kicker {display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.cp-logo {
+  width:56px;height:56px;border-radius:50%;object-fit:contain;padding:4px;
   background:white;border:1px solid var(--line);flex:none;
 }
-.college-meta-text {
-  display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;
-  font:650 .82rem/1.4 var(--f-sans);letter-spacing:.1em;text-transform:uppercase;color:var(--green-bright);
+.cp-kicker-text {
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  font:650 .8rem/1.3 var(--f-sans);letter-spacing:.11em;text-transform:uppercase;color:var(--green-bright);
 }
-.college-masthead h1 {
-  font:700 clamp(2.4rem,4.9vw,4.15rem)/1.03 var(--f-display);color:var(--green);
-  margin:0 0 14px;letter-spacing:-.018em;text-wrap:balance;
+.cp-hero h1 {
+  font:700 clamp(2.2rem,4.2vw,3.65rem)/1.04 var(--f-display);color:var(--green);
+  margin:0 0 12px;letter-spacing:-.018em;text-wrap:balance;
 }
-.page .college-masthead-summary {
-  font:italic 400 clamp(1.16rem,1.6vw,1.42rem)/1.5 var(--f-serif);color:var(--muted);
-  margin:0;max-width:62ch;
+.page .cp-lead {
+  font:italic 400 clamp(1.1rem,1.45vw,1.32rem)/1.52 var(--f-serif);color:var(--muted);
+  margin:0 0 26px;max-width:56ch;
 }
-.college-masthead-bar {
-  display:flex;align-items:center;justify-content:space-between;gap:18px 28px;
-  flex-wrap:wrap;margin-top:26px;
-}
-.college-masthead-bar .actions {margin-top:0}
-.college-jumps {display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center}
-.college-jump {
-  min-height:38px;padding:0;border:0;border-bottom:2px solid transparent;background:none;
-  color:var(--green);font:600 .98rem/1 var(--f-sans);cursor:pointer;
-  transition:border-color .18s,color .18s;
-}
-.college-jump:hover {color:var(--green-bright);border-bottom-color:var(--accent)}
 
-.college-banner-btn {
-  position:relative;display:block;width:100%;margin:28px 0 0;padding:0;border:1px solid var(--line);
-  border-radius:10px;overflow:hidden;background:var(--soft);cursor:pointer;
-  aspect-ratio:16/5.3;
+/* Compact inline Recognition + Office facts strip (no giant empty boxes) */
+.cp-facts {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));
+  gap:20px 28px;padding:20px 0;border-block:1px solid var(--line);
 }
-.college-banner-btn img {width:100%;height:100%;object-fit:cover;object-position:center;display:block;transition:transform .45s var(--ease)}
-.college-banner-btn:hover img {transform:scale(1.018)}
-:is(.college-banner-btn,.showcase-media-btn):hover .photo-cue {opacity:1;transform:scale(1.06)}
+.cp-fact {display:flex;align-items:flex-start;gap:16px;min-width:0}
+.cp-badge-btn {
+  width:84px;height:84px;flex:none;padding:6px;border-radius:10px;
+  background:white;border:1px solid var(--line);cursor:pointer;display:grid;place-items:center;
+  transition:border-color .18s,transform .2s var(--ease),box-shadow .2s;
+}
+.cp-badge-btn:hover {border-color:var(--green);transform:translateY(-2px);box-shadow:0 8px 18px rgba(13,59,42,.12)}
+.cp-badge-btn img {width:100%;height:100%;object-fit:contain;display:block}
+.cp-fact-body {display:flex;flex-direction:column;gap:4px;min-width:0}
+.cp-fact-label {
+  font:650 .72rem/1.2 var(--f-sans);letter-spacing:.12em;text-transform:uppercase;
+  color:var(--green-bright);
+}
+.cp-fact-body strong {
+  font:700 1.16rem/1.25 var(--f-serif);color:var(--green);
+}
+.cp-fact-body small {font-size:.92rem;line-height:1.42;color:var(--dim)}
+.cp-office-loc {
+  display:flex;align-items:flex-start;gap:7px;font-size:1.02rem;line-height:1.42;color:var(--ink);margin-top:2px;
+}
+.cp-office-loc svg {color:var(--green);margin-top:2px}
+.cp-phones {
+  display:flex;flex-wrap:wrap;gap:4px 14px;font-size:1.08rem;font-weight:700;color:var(--green);
+  font-variant-numeric:lining-nums tabular-nums;
+}
+.cp-phones a {text-decoration:none}
+.cp-phones a:hover {text-decoration:underline}
+.cp-inline-link {
+  display:inline-flex;align-items:center;gap:5px;margin-top:4px;
+  font:600 .93rem var(--f-sans);color:var(--green);text-decoration:none;
+}
+.cp-inline-link:hover {text-decoration:underline}
 
-/* Adaptive full-frame showcase: leaders, accreditation seal, and open office column */
-.college-showcase,.college-showcase-multi {
-  margin-top:clamp(32px,4vw,48px);padding-bottom:clamp(32px,4vw,48px);
-  border-bottom:1px solid var(--line);
+.cp-actions {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:24px}
+
+/* Prominent Top-Right Leadership Portraits */
+.cp-hero-leaders {min-width:0}
+.cp-leaders-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cp-leaders-trio {display:grid;gap:16px}
+.cp-leaders-sub {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.cp-portrait-card {
+  margin:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  background:#fffbf2;display:flex;flex-direction:column;
 }
-.college-showcase.is-two-col {
-  display:grid;grid-template-columns:minmax(250px,340px) minmax(0,1fr);
-  gap:clamp(28px,4vw,60px);align-items:start;
+.cp-portrait-btn {
+  position:relative;display:block;width:100%;aspect-ratio:4/5;padding:0;border:0;
+  background:var(--soft);cursor:pointer;overflow:hidden;
 }
-.college-showcase.is-three-col {
-  display:grid;grid-template-columns:minmax(220px,290px) minmax(220px,290px) minmax(0,1fr);
-  gap:clamp(24px,3.2vw,44px);align-items:start;
-}
-.college-leaders-row {
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),290px));
-  gap:clamp(22px,2.8vw,34px);
-}
-.college-info-row {
-  margin-top:clamp(28px,3.5vw,42px);padding-top:clamp(24px,3vw,36px);
-  border-top:1px solid var(--line);display:grid;grid-template-columns:1fr;gap:clamp(24px,3.5vw,48px);
-  align-items:start;
-}
-.college-info-row.has-badge {
-  grid-template-columns:minmax(220px,290px) minmax(0,1fr);
-}
-.leader-figure,.recognition-figure {margin:0;display:flex;flex-direction:column;gap:14px}
-.showcase-media-btn {
-  position:relative;display:block;width:100%;aspect-ratio:4/5;padding:0;
-  border:1px solid var(--line);border-radius:10px;overflow:hidden;
-  background:var(--soft);cursor:pointer;
-}
-.showcase-media-btn img {
+.cp-portrait-btn img {
   width:100%;height:100%;object-fit:cover;object-position:center 12%;display:block;
   transition:transform .45s var(--ease);
 }
-.showcase-media-btn.is-badge {background:white;padding:18px}
-.showcase-media-btn.is-badge img {object-fit:contain;object-position:center}
-.showcase-media-btn:hover img {transform:scale(1.03)}
-.leader-monogram-plate {
-  width:100%;aspect-ratio:4/5;border-radius:10px;background:var(--green);color:var(--accent);
-  display:grid;place-items:center;font:700 clamp(3rem,4.5vw,4.5rem)/1 var(--f-display);
-  border:1px solid var(--line);
+.cp-portrait-btn:hover img {transform:scale(1.03)}
+.cp-portrait-btn:hover .photo-cue {opacity:1;transform:scale(1.06)}
+.cp-portrait-monogram {
+  width:100%;aspect-ratio:4/5;background:var(--green);color:var(--accent);
+  display:grid;place-items:center;font:700 clamp(2.8rem,4.5vw,4.2rem)/1 var(--f-display);
 }
-.leader-figure figcaption,.recognition-figure figcaption {display:flex;flex-direction:column;gap:4px}
-.leader-figure .eyebrow,.recognition-figure .eyebrow,.office-editorial .eyebrow {
-  font-size:.76rem;color:var(--green-bright);letter-spacing:.12em;margin-bottom:2px;
+.cp-portrait-card figcaption {
+  padding:14px 16px 16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:3px;
 }
-.leader-figure strong,.recognition-figure strong {
-  display:block;font:700 1.32rem/1.22 var(--f-serif);color:var(--green);
+.cp-portrait-card figcaption strong {
+  font:700 1.24rem/1.22 var(--f-serif);color:var(--green);
 }
-.leader-figure small,.recognition-figure small {
-  display:block;font-size:1rem;line-height:1.48;color:var(--dim);
+.cp-portrait-card figcaption small {
+  font-size:.94rem;line-height:1.38;color:var(--dim);
+}
+.cp-portrait-card.is-compact figcaption {padding:10px 12px 12px}
+.cp-portrait-card.is-compact figcaption strong {font-size:1.02rem}
+.cp-portrait-card.is-compact figcaption small {font-size:.82rem}
+.cp-leaders-pair .cp-portrait-card figcaption strong {font-size:1.08rem}
+.cp-leaders-pair .cp-portrait-card figcaption small {font-size:.86rem}
+
+/* Modern Tabbed Workspace directly below the hero */
+.cp-workspace {margin-top:clamp(28px,3.2vw,40px)}
+.cp-unit-switch {
+  display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;
+}
+.cp-unit-btn {
+  min-height:44px;padding:0 20px;border-radius:999px;border:1.5px solid var(--line);
+  background:#fffbf2;color:var(--green);font:650 .95rem var(--f-sans);cursor:pointer;
+  transition:background-color .18s,border-color .18s,color .18s;
+}
+.cp-unit-btn:hover {border-color:var(--green)}
+.cp-unit-btn.is-active {background:var(--green);border-color:var(--green);color:var(--paper)}
+
+.cp-tabs {
+  display:flex;gap:4px 28px;border-bottom:1px solid var(--line);margin-bottom:32px;
+  overflow-x:auto;scrollbar-width:none;
+}
+.cp-tabs::-webkit-scrollbar {display:none}
+.cp-tab {
+  min-height:48px;padding:0 2px 12px;border:0;border-bottom:3px solid transparent;
+  background:none;color:var(--dim);font:650 1.02rem/1.2 var(--f-sans);
+  white-space:nowrap;cursor:pointer;margin-bottom:-1px;flex:none;
+  transition:color .18s,border-color .18s;
+}
+.cp-tab:hover {color:var(--green)}
+.cp-tab.is-active {color:var(--green);border-bottom-color:var(--green)}
+
+.cp-tabpanel {animation:rise .24s var(--ease)}
+.cp-overview-grid {
+  display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,.95fr);
+  gap:clamp(28px,4vw,56px);align-items:start;
+}
+.cp-prose-col h2,.cp-section-body h2,.cp-outcomes-block h2 {
+  font:700 clamp(1.85rem,2.9vw,2.45rem)/1.12 var(--f-display);color:var(--green);margin:0 0 18px;
+}
+.cp-prose p {
+  font-size:1.125rem;line-height:1.78;color:var(--ink);text-align:left;
+  margin:0 0 18px;max-width:none;
+}
+.cp-prose p:last-child {margin-bottom:0}
+
+.cp-degrees-panel {
+  background:var(--soft);border:1px solid var(--line);border-radius:12px;
+  padding:clamp(22px,2.5vw,30px);display:grid;gap:14px;
+}
+.cp-degrees-panel .eyebrow {color:var(--green-bright);font-size:.74rem}
+.cp-degrees-panel h3 {font:700 1.48rem/1.2 var(--f-serif);color:var(--green);margin:0}
+.cp-degree-list {display:grid;gap:0}
+.cp-degree-item {padding:16px 0;border-top:1px solid var(--line)}
+.cp-degree-item:first-child {padding-top:4px;border-top:0}
+.cp-degree-item strong {display:block;font:700 1.16rem/1.3 var(--f-serif);color:var(--green)}
+.cp-degree-note {display:block;font-size:.94rem;line-height:1.48;color:var(--dim);margin-top:5px}
+.cp-majors {margin-top:10px}
+.cp-majors-label {
+  display:block;font:650 .72rem/1 var(--f-sans);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--green-bright);margin-bottom:6px;
+}
+.cp-majors ul {margin:0;padding-left:20px;display:grid;gap:4px;font-size:1.02rem;line-height:1.45;color:var(--ink)}
+.cp-years {display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cp-years span {
+  padding:4px 10px;border-radius:999px;background:var(--paper);border:1px solid var(--line);
+  font:600 .8rem var(--f-sans);color:var(--green);
 }
 
-.office-editorial {
-  display:flex;flex-direction:column;gap:16px;padding:6px 0 0;min-width:0;
-  border-top:3px solid var(--green);padding-top:20px;
+/* Objectives tab */
+.cp-general-obj {
+  margin:0 0 32px;padding:clamp(24px,3vw,34px);border-radius:12px;
+  background:var(--soft);border:1px solid var(--line);
 }
-.office-editorial h2 {
-  font:700 clamp(1.55rem,2.3vw,2.05rem)/1.18 var(--f-serif);color:var(--green);margin:0;
+.cp-general-obj .eyebrow {color:var(--green-bright);font-size:.76rem;margin-bottom:10px}
+.page .cp-general-obj p {
+  margin:0;color:var(--green);font:italic 400 clamp(1.16rem,1.55vw,1.34rem)/1.62 var(--f-serif);
+  max-width:74ch;
 }
-.office-facts {margin:0;display:grid;gap:0}
-.office-facts>div {
-  padding:14px 0;border-top:1px solid var(--line);display:grid;gap:4px;
-}
-.office-facts dt {
-  font:650 .74rem/1.2 var(--f-sans);letter-spacing:.12em;text-transform:uppercase;
-  color:var(--dim);display:block;
-}
-.office-facts dd {
-  margin:0;display:flex;align-items:flex-start;gap:9px;
-  font-size:1.125rem;line-height:1.5;color:var(--ink);
-}
-.office-facts dd svg {margin-top:4px;color:var(--green)}
-.office-facts .numbers {
-  display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:700;font-size:1.22rem;color:var(--green);
-  font-variant-numeric:lining-nums tabular-nums;
-}
-.office-facts .numbers a {text-decoration:none}
-.office-facts .numbers a:hover {text-decoration:underline}
-.office-dir-link {align-self:flex-start;font-size:1.02rem;color:var(--green);margin-top:4px}
+.cp-spec-group {margin-top:26px}
+.cp-spec-group h3 {font:700 1.32rem/1.3 var(--f-serif);color:var(--green);margin:0 0 12px}
 
-/* Architectural underline unit tabs (Engineering, HM & SFS) */
-.unit-tabs {
-  display:flex;flex-wrap:wrap;gap:8px 34px;margin:clamp(28px,3.5vw,40px) 0 0;
-  border-bottom:1px solid var(--line);
-}
-.unit-tab {
-  min-height:52px;padding:0 0 12px;border:0;border-bottom:3px solid transparent;
-  background:none;font:700 clamp(1.12rem,1.6vw,1.35rem)/1.2 var(--f-serif);
-  color:var(--dim);cursor:pointer;margin-bottom:-1px;transition:color .18s,border-color .18s;
-}
-.unit-tab:hover {color:var(--green)}
-.unit-tab.is-active {color:var(--green);border-bottom-color:var(--green)}
-
-/* Fluid Overview & Programs split — zero wasted center gap */
-.college-body-grid {
-  display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);
-  gap:0;margin-top:clamp(32px,4vw,48px);align-items:start;scroll-margin-top:100px;
-}
-.college-about-col {padding-right:clamp(24px,4vw,52px);min-width:0}
-.college-about-col .eyebrow,.college-sec-head .eyebrow {color:var(--green-bright);margin-bottom:8px;font-size:.78rem}
-.college-about-col h2,.college-sec-head h2 {
-  font:700 clamp(2rem,3.2vw,2.8rem)/1.08 var(--f-display);color:var(--green);margin-bottom:18px;
-}
-.college-prose p {
-  font-size:1.125rem;line-height:1.75;color:var(--ink);
-  text-align:justify;hyphens:auto;max-width:none;margin:0 0 18px;
-}
-.college-prose p:last-child {margin-bottom:0}
-
-.college-programs-aside {
-  position:sticky;top:104px;padding:0 0 0 clamp(24px,3.5vw,44px);
-  border-left:1px solid var(--line);display:grid;gap:16px;min-width:0;
-}
-.college-programs-aside .eyebrow {color:var(--green-bright);font-size:.78rem}
-.college-programs-aside h3 {font:700 1.65rem/1.18 var(--f-serif);color:var(--green);margin:0}
-.degree-list {display:grid;gap:0}
-.degree-item {padding:18px 0;border-top:1px solid var(--line)}
-.degree-item:first-child {padding-top:4px;border-top:0}
-.degree-item strong {display:block;font:700 1.22rem/1.3 var(--f-serif);color:var(--green)}
-.degree-note {display:block;font-size:.96rem;line-height:1.5;color:var(--dim);margin-top:6px}
-.degree-majors {margin-top:12px}
-.degree-sub {display:block;font:650 .74rem/1 var(--f-sans);letter-spacing:.1em;text-transform:uppercase;color:var(--green-bright);margin-bottom:8px}
-.degree-majors ul {margin:0;padding-left:20px;display:grid;gap:5px;font-size:1.03rem;line-height:1.45;color:var(--ink)}
-.degree-years {display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.degree-years span {
-  padding:4px 11px;border-radius:999px;background:var(--soft);border:1px solid var(--line);
-  font:600 .82rem var(--f-sans);color:var(--green);
-}
-
-/* Hairline-ruled editorial sections (no nested card soup or left-border AI boxes) */
-.college-section {
-  padding:clamp(42px,5vw,60px) 0 0;margin-top:clamp(40px,5vw,60px);
-  border-top:1px solid var(--line);scroll-margin-top:100px;
-}
-.college-sec-head {margin-bottom:26px}
-.college-sec-intro {font-size:1.08rem;line-height:1.6;color:var(--dim);margin:6px 0 0;max-width:72ch}
-
-.general-obj-pull {
-  margin:0 0 30px;padding:clamp(22px,3vw,30px) 0;
-  border-block:2px solid var(--green);
-}
-.obj-label {font:650 .76rem/1 var(--f-sans);letter-spacing:.14em;text-transform:uppercase;color:var(--green-bright);display:block}
-.page .general-obj-pull p {
-  margin:12px 0 0;color:var(--green);
-  font:italic 400 clamp(1.18rem,1.65vw,1.42rem)/1.6 var(--f-serif);max-width:72ch;
-}
-.specific-obj-block {margin-top:26px}
-.specific-obj-block h3 {font:700 1.32rem/1.3 var(--f-serif);color:var(--green);margin:0 0 12px}
-.obj-rule-grid {
+.cp-rule-grid {
   list-style:none;margin:0;padding:0;display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:0 44px;
 }
-.obj-rule-item {
+.cp-rule-item,.cp-peo-item {
   display:flex;gap:16px;padding:18px 0;border-top:1px solid var(--line);align-items:baseline;
 }
-.obj-num {
-  font:700 1.5rem/1 var(--f-display);color:var(--green-bright);flex:none;min-width:34px;
+.cp-rule-num {
+  font:700 1.35rem/1 var(--f-display);color:var(--green-bright);flex:none;min-width:30px;
   font-variant-numeric:lining-nums tabular-nums;
 }
-.obj-rule-item p {margin:0;font-size:1.0625rem;line-height:1.68;color:var(--ink)}
+.cp-rule-item p {margin:0;font-size:1.0625rem;line-height:1.68;color:var(--ink)}
+.cp-peo-item h3 {font:700 1.2rem/1.28 var(--f-serif);color:var(--green);margin:0 0 6px}
+.cp-peo-item p {margin:0;font-size:1.04rem;line-height:1.65;color:var(--ink)}
 
-.attr-stack {display:grid;gap:36px}
-.attr-block {padding:0}
-.attr-head h3 {font:700 clamp(1.6rem,2.4vw,2rem)/1.18 var(--f-display);color:var(--green);margin:0 0 8px}
-.attr-intro {margin:0 0 18px;font-size:1.08rem;line-height:1.68;color:var(--ink);max-width:74ch}
-.attr-matrix {
+/* Graduate Attributes tab */
+.cp-attr-stack {display:grid;gap:36px}
+.cp-attr-head p {font-size:1.08rem;line-height:1.66;color:var(--ink);margin:0 0 18px;max-width:76ch}
+.cp-attr-matrix {
   display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));
   gap:0 36px;border-top:1px solid var(--line);
 }
-.attr-entry {
+.cp-attr-entry {
   display:flex;align-items:flex-start;gap:16px;padding:18px 0;border-bottom:1px solid var(--line);
 }
-.attr-letter {
-  font:700 2.3rem/.95 var(--f-display);color:var(--green);min-width:34px;flex:none;
+.cp-attr-letter {
+  font:700 2.35rem/.95 var(--f-display);color:var(--green);min-width:34px;flex:none;
 }
-.attr-entry strong {display:block;font:700 1.125rem/1.28 var(--f-serif);color:var(--green)}
-.attr-entry p {margin:5px 0 0;font-size:1rem;line-height:1.55;color:var(--dim)}
-.attr-statement {margin:22px 0 0;padding:18px 0 0;border-top:2px solid var(--green)}
-.attr-statement p {margin:8px 0 0;font:italic 400 1.12rem/1.6 var(--f-serif);color:var(--ink);max-width:74ch}
+.cp-attr-entry strong {display:block;font:700 1.14rem/1.28 var(--f-serif);color:var(--green)}
+.cp-attr-entry p {margin:5px 0 0;font-size:1rem;line-height:1.55;color:var(--dim)}
+.cp-attr-statement {
+  margin:24px 0 0;padding:20px 24px;border-radius:10px;background:var(--soft);border:1px solid var(--line);
+}
+.cp-attr-statement .eyebrow {color:var(--green-bright);font-size:.74rem}
+.page .cp-attr-statement p {
+  margin:8px 0 0;font:italic 400 1.12rem/1.6 var(--f-serif);color:var(--green);max-width:74ch;
+}
 
-.peo-rule-grid {
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));
-  gap:0 40px;
+/* Outcomes tab */
+.cp-outcomes-block + .cp-outcomes-block {
+  margin-top:40px;padding-top:36px;border-top:1px solid var(--line);
 }
-.peo-rule-item {padding:20px 0 24px;border-top:1px solid var(--line)}
-.peo-rule-item .pillar-index {font-size:1.55rem;margin-bottom:8px}
-.peo-rule-item h3 {font:700 1.22rem/1.28 var(--f-serif);color:var(--green);margin:0 0 8px}
-.peo-rule-item p {margin:0;font-size:1.05rem;line-height:1.66;color:var(--ink)}
+.cp-outcomes-intro {font-size:1.06rem;line-height:1.6;color:var(--dim);margin:-6px 0 18px;max-width:72ch}
 
-.pilo-rule-grid {
-  list-style:none;margin:0;padding:0;display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;
-}
-.pilo-rule-item {display:flex;gap:16px;padding:16px 0;border-top:1px solid var(--line);align-items:baseline}
-.pilo-num {
-  font:700 1.25rem/1.2 var(--f-display);color:var(--green-bright);flex:none;min-width:30px;
-  font-variant-numeric:lining-nums tabular-nums;
-}
-.pilo-rule-item p {margin:0;font-size:1.03rem;line-height:1.64;color:var(--ink)}
-
-.career-directory {
+/* Careers tab */
+.cp-career-grid {
   list-style:none;margin:0;padding:0;display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));gap:0 36px;border-top:1px solid var(--line);
 }
-.career-directory li {
-  padding:14px 0;border-bottom:1px solid var(--line);
-  font:600 1.03rem/1.4 var(--f-sans);color:var(--green);
+.cp-career-grid li {
+  padding:15px 0;border-bottom:1px solid var(--line);
+  font:600 1.04rem/1.38 var(--f-sans);color:var(--green);
 }
 
 .college-pager {
@@ -783,12 +768,10 @@ progress {width:100%;height:14px;accent-color:var(--green);margin-top:19px}
   .quick {margin-top:28px;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 0}
   .quick a:nth-child(odd) {padding-left:0;border:0}
   .quick a span {white-space:normal}
-  .profile,.aid,.visit,.details-grid,.office-grid,.service-grid,.service-cards,.pillar-grid,.alumni-metrics,.event-card,.college-grid,.college-body-grid,.obj-rule-grid,.pilo-rule-grid {grid-template-columns:1fr}
-  .college-showcase.is-two-col,.college-showcase.is-three-col,.college-info-row.has-badge {grid-template-columns:1fr}
-  .college-about-col {padding-right:0}
-  .college-programs-aside {position:static;border-left:0;border-top:1px solid var(--line);padding:28px 0 0;margin-top:28px}
-  .career-directory {grid-template-columns:repeat(2,minmax(0,1fr))}
-  .showcase-media-btn,.leader-monogram-plate {max-width:340px}
+  .profile,.aid,.visit,.details-grid,.office-grid,.service-grid,.service-cards,.pillar-grid,.alumni-metrics,.event-card,.college-grid,.cp-hero,.cp-hero.is-multi,.cp-overview-grid,.cp-rule-grid {grid-template-columns:1fr}
+  .cp-hero-leaders {max-width:420px}
+  .cp-hero-leaders.count-2,.cp-hero-leaders.count-3 {max-width:520px}
+  .cp-career-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
   .aid {gap:24px}
   .aid .cost {grid-row:1}
   .scenes {grid-template-columns:1fr 1fr}
@@ -839,10 +822,10 @@ progress {width:100%;height:14px;accent-color:var(--green);margin-top:19px}
   .search-trigger {margin-left:auto}
   .event-card {padding:16px}
   .event-slide-arrow {width:36px;height:36px}
-  .unit-tabs {gap:4px 20px}
-  .unit-tab {font-size:1.05rem;min-height:44px}
-  .career-directory {grid-template-columns:1fr}
-  .college-banner-btn {aspect-ratio:16/5.3}
+  .cp-leaders-pair,.cp-leaders-sub {gap:12px}
+  .cp-career-grid {grid-template-columns:1fr}
+  .cp-tabs {gap:4px 20px}
+  .cp-tab {font-size:.96rem;min-height:44px}
   .college-pager {flex-direction:column;align-items:stretch}
   .college-pager-link.is-next {align-items:flex-start;text-align:left}
   .lightbox-stage {padding:8px 12px 20px}
