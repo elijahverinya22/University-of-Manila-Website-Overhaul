@@ -100,9 +100,11 @@ html[data-motion=full] {
   }
   #navigation[data-indicator]::before {opacity:1}
 }
-@keyframes unfold {from {opacity:0;transform:translateY(-5px) scaleY(.97)}}
-[data-motion=full] :is(.submenu,#navigation.expanded) {transform-origin:top;animation:unfold .19s var(--ease)}
-[data-motion=full] .submenu a {animation:rise .18s var(--ease) backwards}
+@keyframes unfold {from {opacity:0;transform:translateY(-5px) scale(.97)}}
+@keyframes panel-swap {from {opacity:0;transform:translateY(8px);filter:blur(2px)}}
+@keyframes seal-ring {from {transform:rotate(0deg)} to {transform:rotate(360deg)}}
+[data-motion=full] :is(.submenu,#navigation.expanded) {transform-origin:top center;animation:unfold .19s var(--ease-out)}
+[data-motion=full] .submenu a {animation:rise .18s var(--ease-out) backwards}
 .submenu a:nth-child(2) {animation-delay:25ms}
 .submenu a:nth-child(3) {animation-delay:50ms}
 .submenu a:nth-child(4) {animation-delay:75ms}
@@ -145,4 +147,39 @@ html[data-transition=gallery]::view-transition-new(root) {animation-duration:.22
 html:not([data-transition=gallery]) .enlarged img {animation:fade-in .2s ease-out}
 @media(hover:hover) and (pointer:fine) {
   [data-motion=full] .scenes :is(button,a):hover img {transform:scale(1.04)}
+}
+
+/* One-shot scroll reveal & non-uniform stagger choreography (strictly full motion) */
+html[data-motion=full] .reveal {
+  opacity:0;transform:translateY(16px);
+  transition:opacity 520ms var(--ease-out) var(--reveal-delay,0ms),transform 560ms var(--ease-out) var(--reveal-delay,0ms);
+}
+html[data-motion=full] .reveal.is-in {
+  opacity:1;transform:none;
+}
+html[data-motion=full] .reveal.reveal-stagger {
+  opacity:1;transform:none;
+}
+html[data-motion=full] .reveal.reveal-stagger > * {
+  opacity:0;transform:translateY(14px);
+  transition:opacity 460ms var(--ease-out),transform 500ms var(--ease-out);
+}
+html[data-motion=full] .reveal.reveal-stagger.is-in > * {
+  opacity:1;transform:none;
+}
+html[data-motion=full] .reveal.reveal-stagger.is-in > *:nth-child(1) {transition-delay:0ms}
+html[data-motion=full] .reveal.reveal-stagger.is-in > *:nth-child(2) {transition-delay:55ms}
+html[data-motion=full] .reveal.reveal-stagger.is-in > *:nth-child(3) {transition-delay:95ms}
+html[data-motion=full] .reveal.reveal-stagger.is-in > *:nth-child(4) {transition-delay:130ms}
+html[data-motion=full] .reveal.reveal-stagger.is-in > *:nth-child(5) {transition-delay:160ms}
+html[data-motion=full] .reveal.reveal-stagger.is-in > *:nth-child(6) {transition-delay:185ms}
+html[data-motion=full] .reveal.reveal-stagger.is-in > *:nth-child(7) {transition-delay:205ms}
+html[data-motion=full] .reveal.reveal-stagger.is-in > *:nth-child(n+8) {transition-delay:220ms}
+
+html[data-motion=full] .cp-tabpanel {animation:panel-swap 240ms var(--ease-out)}
+html:not([data-motion=full]) :is(.reveal,.reveal-stagger > *) {opacity:1;transform:none;transition:none}
+html:not([data-motion=full]) .cp-tabpanel {animation:fade-in 150ms ease-out}
+@media(prefers-reduced-motion:reduce) {
+  .reveal,.reveal-stagger > * {opacity:1!important;transform:none!important;transition:none!important}
+  .cp-tabpanel {animation:fade-in 120ms ease-out!important}
 }

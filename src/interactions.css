@@ -7,9 +7,10 @@
 .milestone-actions .btn-solid::before {background:#ffdc77}
 .btn-solid:hover {background:var(--green)}
 .btn-solid:is(:hover,:focus-visible)::before {transform:scaleX(1)}
-.btn:active,.icon-btn:active,.pick:active {scale:.98}
+.btn:active,.icon-btn:active,.pick:active {transform:scale(.97)}
+:is(.cp-tab,.cp-unit-btn,.about-quick-nav button,.cp-majors-toggle,.cal-day,.chip,.fab):active {transform:scale(.97)}
 :is(.btn,.icon-btn,.pick,.result,.requirement,.profile fieldset label,.find-field,.select-label select) {
-  transition:background-color .18s,color .18s,box-shadow .18s,border-color .18s,scale .14s,transform .2s var(--ease)
+  transition:background-color .18s var(--ease-out),color .18s var(--ease-out),box-shadow .18s var(--ease-out),border-color .18s var(--ease-out),transform 140ms var(--ease-out)
 }
 .select-label select:focus,.find-field:focus-within {border-color:var(--green-bright)}
 .text-btn,.heritage a,.foot-content div>a:not(.brand) {
@@ -43,6 +44,19 @@
 }
 [data-motion=full] .chips[data-indicator] .chip.is-on {background:transparent;border-color:var(--green)}
 .chip,.profile select {cursor:pointer}
+
+/* Sliding indicator for all .cp-tabs workspaces */
+.cp-tabs[data-indicator] {position:relative}
+.cp-tabs[data-indicator]::after {
+  content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--w,0px);
+  background:var(--accent);border-radius:3px 3px 0 0;pointer-events:none;
+  transform:translateX(var(--x,0px));
+  transition:transform 260ms var(--ease-out),width 260ms var(--ease-out);
+}
+.cp-tabs[data-indicator] .cp-tab.is-active {border-bottom-color:transparent}
+@media(prefers-reduced-motion:reduce) {
+  .cp-tabs[data-indicator]::after {transition:none}
+}
 
 /* Track the step independently from the number of documents actually ready. */
 .planner-nav {position:relative}
@@ -110,7 +124,8 @@ html:not([data-motion=full]) {
   .hero-counter::after,.tw-latin,.tw-meaning,.heritage {transition-duration:.18s}
 }
 html.still .btn:hover,html.still .quick a:hover svg:last-child {transform:none}
-html.still :is(.btn,.icon-btn,.pick):active {scale:1}
+html.still :is(.btn,.icon-btn,.pick,.cp-tab,.cp-unit-btn,.about-quick-nav button,.cp-majors-toggle,.cal-day,.chip,.fab):active {transform:none;scale:1}
+html.still :is(.reveal,.reveal-stagger > *) {opacity:1!important;transform:none!important}
 html.still .overlay::backdrop {animation:none}
 @media print {
   *,*::before,*::after {animation:none!important;transition:none!important}

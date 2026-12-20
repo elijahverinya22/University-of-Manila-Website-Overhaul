@@ -1,4 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
+import { useInView } from '../hooks/useInView.js'
+import { useIndicator } from '../hooks/useMotion.js'
 
 const paths = {
   right:'M4 12h16m-7-7 7 7-7 7', left:'M20 12H4m7-7-7 7 7 7',
@@ -126,4 +128,49 @@ export function Field({ label, value, setValue, placeholder, focus }) {
     <Icon name="search" size={23}/><span className="sr-only">{label}</span>
     <input type="search" autoFocus={focus} value={value} onChange={e=>setValue(e.target.value)} placeholder={placeholder}/>
   </label>
+}
+
+export function Reveal({ as: Tag = 'div', className = '', delay = 0, style, children, ...props }) {
+  const [ref, inView] = useInView({ threshold: 0.08 })
+  const mergedStyle = delay ? { ...style, '--reveal-delay': `${delay}ms` } : style
+  return (
+    <Tag ref={ref} className={`reveal${inView ? ' is-in' : ''}${className ? ` ${className}` : ''}`} style={mergedStyle} {...props}>
+      {children}
+    </Tag>
+  )
+}
+
+export function SlidingTabs({ tabs, active, onChange, label, className = '', style }) {
+  const ref = useIndicator(active, '.is-active')
+  const onKeyDown = (e) => {
+    const idx = tabs.findIndex((t) => t.id === active)
+    if (idx < 0) return
+    let next = -1
+    if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length
+    else if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length
+    else if (e.key === 'Home') next = 0
+    else if (e.key === 'End') next = tabs.length - 1
+    if (next >= 0) {
+      e.preventDefault()
+      onChange(tabs[next].id)
+      ref.current?.children[next]?.focus()
+    }
+  }
+  return (
+    <div ref={ref} className={`cp-tabs${className ? ` ${className}` : ''}`} role="tablist" aria-label={label} style={style} onKeyDown={onKeyDown}>
+      {tabs.map((t) => (
+        <button
+          key={t.id}
+          type="button"
+          role="tab"
+          aria-selected={active === t.id}
+          tabIndex={active === t.id ? 0 : -1}
+          className={`cp-tab${active === t.id ? ' is-active' : ''}`}
+          onClick={() => onChange(t.id)}
+        >
+          {t.label}
+        </button>
+      ))}
+    </div>
+  )
 }
