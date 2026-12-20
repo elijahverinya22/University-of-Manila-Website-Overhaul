@@ -3,7 +3,7 @@ import { applicantTypes, admissionSteps, scholarships, tuitionRange } from '../d
 import { catalog, additionalGrants, admissionPolicies } from '../data/explore.js'
 import { scholarshipsOverview } from '../data/scholarships.js'
 import { useSaved } from '../hooks/useSaved.js'
-import { Icon, PageTitle, Modal } from './UI.jsx'
+import { Icon, PageTitle, Modal, Reveal, SlidingTabs } from './UI.jsx'
 
 const steps=['Applicant','Checklist','Tuition & Aid','Review']
 const peso=n=>'₱'+n.toLocaleString('en-PH')
@@ -84,17 +84,17 @@ export default function AdmissionsHelper({initial,tuitionOnly}){
   },[initial,setSaved])
   const [schTab,setSchTab]=useState('new-student')
   const aid=<Aid matches={matches} toggle={id=>patch({perks:toggle(perks,id)})} summary={!tuitionOnly&&step===3}/>
-  if(tuitionOnly)return <section className="page scholarships-page">
+  if(tuitionOnly)return <section className="page scholarships-page inst-page">
     <div className="sch-hero">
       <div className="sch-hero-copy">
         <PageTitle title="Tuition & Scholarships" />
         <p className="sch-intro">{scholarshipsOverview.intro}</p>
         <div className="actions" style={{marginTop:22}}>
           <a className="btn btn-solid" href="#admissions">Open Admission Planner <Icon/></a>
-          <a className="btn btn-ghost" href="#directory/0">Registrar & Scholarships Office</a>
+          <a className="btn btn-ghost" href="#directory/0">Registrar &amp; Scholarships Office</a>
         </div>
       </div>
-      <aside className="cost">
+      <aside className="cost cost-showcase">
         <div className="eyebrow">Tuition per semester</div><strong>{range(0)}</strong>
         <p>Approximate range for many programs, with flexible payment options and over 100 years of educational excellence.</p>
         <div className="cost-links">
@@ -105,23 +105,23 @@ export default function AdmissionsHelper({initial,tuitionOnly}){
     </div>
 
     <div className="sch-programs-section">
-      <div className="cp-tabs" role="tablist" aria-label="Scholarship categories">
-        {scholarshipsOverview.tabs.map(t=>(
-          <button key={t.id} type="button" role="tab" aria-selected={schTab===t.id}
-            className={`cp-tab${schTab===t.id?' is-active':''}`} onClick={()=>setSchTab(t.id)}>{t.label}</button>
-        ))}
-      </div>
+      <SlidingTabs
+        tabs={scholarshipsOverview.tabs}
+        active={schTab}
+        onChange={setSchTab}
+        label="Scholarship categories"
+      />
 
       <div className="cp-tabpanel" role="tabpanel" key={schTab}>
         {schTab==='new-student' && <div>
           <h2>{scholarshipsOverview.newStudent.heading}</h2>
-          <div className="sch-card-grid cols-2">
+          <Reveal className="sch-card-grid cols-2 reveal-stagger">
             {scholarshipsOverview.newStudent.items.map(it=><article className="sch-card" key={it.title}>
               <span className="cp-duration-pill">{it.award}</span>
               <h3>{it.title}</h3>
               <p>{it.detail}</p>
             </article>)}
-          </div>
+          </Reveal>
           <p className="sch-note">{scholarshipsOverview.newStudent.note}</p>
         </div>}
 
@@ -140,9 +140,16 @@ export default function AdmissionsHelper({initial,tuitionOnly}){
             <div className="sch-metric-group">
               <span className="eyebrow">Evaluation Weights</span>
               <div className="sch-weights">
-                {scholarshipsOverview.termScholarships.weights.map(w=><div className="sch-stat-card is-weight" key={w.label}>
-                  <strong>{w.value}</strong><span>{w.label}</span>
-                </div>)}
+                {scholarshipsOverview.termScholarships.weights.map(w=>{
+                  const pct = parseFloat(String(w.value).replace(/[^\d.]/g,'')) || 0
+                  return <div className="sch-stat-card is-weight" key={w.label}>
+                    <strong>{w.value}</strong>
+                    <span>{w.label}</span>
+                    <div className="sch-weight-bar" aria-hidden="true">
+                      <i style={{transform:`scaleX(${Math.min(1, pct / 100)})`}}/>
+                    </div>
+                  </div>
+                })}
               </div>
             </div>
           </div>
@@ -156,46 +163,47 @@ export default function AdmissionsHelper({initial,tuitionOnly}){
         </div>}
 
         {schTab==='other' && <div>
-          <h2>Other Scholarships & Grants</h2>
-          <div className="sch-card-grid cols-3">
+          <h2>Other Scholarships &amp; Grants</h2>
+          <Reveal className="sch-card-grid cols-3 reveal-stagger">
             {scholarshipsOverview.otherScholarships.map(it=><article className="sch-card" key={it.title}>
               <span className="cp-duration-pill">{it.benefit}</span>
               <h3>{it.title}</h3>
               <p>{it.detail}</p>
             </article>)}
-          </div>
+          </Reveal>
         </div>}
 
         {schTab==='discounts' && <div>
           <h2>Tuition Discounts</h2>
-          <div className="sch-card-grid cols-3">
+          <Reveal className="sch-card-grid cols-3 reveal-stagger">
             {scholarshipsOverview.discounts.map(it=><article className="sch-card is-discount" key={it.title}>
               <strong className="sch-discount-rate">{it.rate}</strong>
+              <span className="sch-discount-rule" aria-hidden="true"/>
               <h3>{it.title}</h3>
               <p>{it.detail}</p>
             </article>)}
-          </div>
+          </Reveal>
         </div>}
 
         {schTab==='incentives' && <div>
           <h2>{scholarshipsOverview.incentives.heading}</h2>
           <p className="sch-section-lede">{scholarshipsOverview.incentives.description}</p>
-          <div className="sch-card-grid cols-2">
+          <Reveal className="sch-card-grid cols-2 reveal-stagger">
             {scholarshipsOverview.incentives.highlights.map((h,i)=><article className="sch-card" key={h.label}>
               <span className="cp-program-num">0{i+1}</span>
               <h3>{h.label}</h3>
               <p>{h.detail}</p>
             </article>)}
-          </div>
+          </Reveal>
         </div>}
       </div>
     </div>
 
-    <div className="section-block" id="scholarship-estimator">
+    <div className="inst-band inst-band-parchment sch-estimator-band" id="scholarship-estimator">
       {aid}
     </div>
 
-    <div className="section-block sch-recognition">
+    <div className="inst-band inst-band-green sch-recognition inst-block-flush">
       <div className="sch-recognition-grid">
         <div>
           <span className="eyebrow">Quality Assurance</span>
@@ -203,12 +211,12 @@ export default function AdmissionsHelper({initial,tuitionOnly}){
           <p>{scholarshipsOverview.recognition.intro}</p>
           <div className="sch-seals">
             {scholarshipsOverview.recognition.seals.map(s=><figure className="sch-seal" key={s.title}>
-              <img src={s.badge} alt={s.title}/>
+              <span className="sch-seal-plate"><img src={s.badge} alt={s.title}/></span>
               <figcaption>{s.title}</figcaption>
             </figure>)}
           </div>
         </div>
-        <div className="sch-prc-panel">
+        <div className="sch-prc-panel is-dark">
           <span className="eyebrow">Licensure Excellence</span>
           <h3>{scholarshipsOverview.recognition.prcTitle}</h3>
           <p>{scholarshipsOverview.recognition.prcSummary}</p>
