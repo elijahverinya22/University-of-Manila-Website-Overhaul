@@ -260,7 +260,10 @@ export default function AdmissionsHelper({initial,tuitionOnly}){
         <select value={choice} onChange={e=>patch({choice:e.target.value})}><option value="">Still deciding</option>
           {catalog.filter(p=>type.id==='graduate'?p.graduate:p.college).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>
         </label><a href="#colleges">Explore Colleges & Schools</a> · <a href="#directory/7">Basic Education Inquiries</a>
-        <h2>UM Admission Process</h2><ol>{admissionSteps.map(s=><li key={s}>{s}</li>)}</ol>
+        <h2>UM Admission Process</h2>
+        <ol className="adm-steps-rail">
+          {admissionSteps.map((s, i)=><li key={s}><span className="adm-step-num" aria-hidden="true">{i+1}</span><span>{s}</span></li>)}
+        </ol>
         <button type="button" className="text-btn" onClick={()=>setShowPolicy(true)}>Read Admissions & Enrollment Policies <Icon/></button>
       </div>
     </div>}

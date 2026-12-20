@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useMotion, useReorder } from '../hooks/useMotion.js'
+import { useIndicator, useMotion, useReorder } from '../hooks/useMotion.js'
 import { useSaved } from '../hooks/useSaved.js'
 import {
   offices, matches, studentServices, studentPrograms, campusEvents, alumniData,
@@ -32,36 +32,110 @@ const SERVICE_META = [
   { icon: 'hall', tone: 'sage' },
 ]
 
+const BUILDING_FILTERS = ['All Buildings', 'Annex Building', 'Noli-Fili Building', 'ABE Building', 'Other Buildings']
+
+function officeBuilding(loc) {
+  if (/Annex Building/i.test(loc)) return 'Annex Building'
+  if (/Noli-Fili Building/i.test(loc)) return 'Noli-Fili Building'
+  if (/ABE Building/i.test(loc)) return 'ABE Building'
+  return 'Other Buildings'
+}
+
+function floorLabel(loc) {
+  const m = loc.match(/^(Ground floor|\d+(?:st|nd|rd|th) floor)/i)
+  if (m) return m[1]
+  return loc.split(',')[0].trim()
+}
+
 export function Directory({ detail }) {
   const [q, setQ] = useState('')
-  const list = useReorder(q + '|' + detail)
+  const [bldg, setBldg] = useState('All Buildings')
+  const [mapOpen, setMapOpen] = useState(false)
+  const filters = useIndicator(bldg)
   const office = /^\d+$/.test(detail) ? offices[detail] : undefined
-  const rows = office ? [office] : offices.filter(o => matches(q, o.title, o.location, o.topic))
+  const baseRows = office
+    ? [office]
+    : offices.filter(o => matches(q, o.title, o.location, o.topic))
+  const rows = office || bldg === 'All Buildings'
+    ? baseRows
+    : baseRows.filter(o => officeBuilding(o.location) === bldg)
+
+  const zoneOrder = [
+    { id: 'Annex Building', label: 'Annex Building' },
+    { id: 'Noli-Fili Building', label: 'Noli-Fili Building' },
+    { id: 'ABE Building', label: 'ABE Building' },
+    { id: 'Other Buildings', label: 'Main, Basic Ed & Campus Facilities' },
+  ]
+  const zones = zoneOrder
+    .map(z => ({ ...z, items: rows.filter(o => officeBuilding(o.location) === z.id) }))
+    .filter(z => z.items.length > 0)
+
+  const mapPhoto = [{
+    src: `${import.meta.env.BASE_URL}photos/about/campus-map.jpg`,
+    title: 'University of Manila — Campus Map',
+    alt: 'University of Manila Campus Map showing building locations',
+  }]
+
   return <section className="page">
     <PageTitle title="Office Directory" />
-    {office ? <a className="text-btn" href="#directory" onClick={() => setQ('')}><Icon name="left" /> All Offices</a> :
-      <Field label="Search offices" value={q} setValue={setQ} placeholder="Registrar, tuition, library…" />}
-    <p className="hint" role="status">{rows.length} {rows.length === 1 ? 'office' : 'offices'} · <a href="#services">View all student services</a></p>
-    {!rows.length && <button className="text-btn" onClick={() => setQ('')}>Clear Search</button>}
-    <div className="dir-table-wrap">
-      <div className="dir-table-head" aria-hidden="true">
-        <span>#</span><span>Office</span><span>Handles</span><span>Location</span><span>Direct Line</span>
+    {office ? <a className="text-btn" href="#directory" onClick={() => { setQ(''); setBldg('All Buildings') }}><Icon name="left" /> All Offices</a> : (
+      <div className="dir-wayfinder-head">
+        <div className="dir-wayfinder-controls">
+          <Field label="Search offices" value={q} setValue={setQ} placeholder="Registrar, tuition, library…" />
+          <div ref={filters} className="chips" role="group" aria-label="Filter by campus building">
+            {BUILDING_FILTERS.map(b => (
+              <button
+                key={b}
+                type="button"
+                className={'chip ' + (bldg === b ? 'is-on' : '')}
+                aria-pressed={bldg === b}
+                onClick={() => setBldg(b)}
+              >{b}</button>
+            ))}
+          </div>
+          <p className="hint" role="status" style={{ margin: '6px 0 0' }}>{rows.length} {rows.length === 1 ? 'office' : 'offices'} · <a href="#services">View all student services</a></p>
+        </div>
+        <button type="button" className="dir-map-card" onClick={() => setMapOpen(true)} aria-label="Enlarge University of Manila Campus Map">
+          <img src={mapPhoto[0].src} alt={mapPhoto[0].alt} loading="lazy" />
+          <span className="dir-map-scrim" aria-hidden="true" />
+          <span className="photo-cue" aria-hidden="true"><Icon name="expand" size={16} /></span>
+          <span className="dir-map-caption">
+            <Icon name="pin" size={15} />
+            <strong>Campus Map</strong>
+            <small>Click to zoom</small>
+          </span>
+        </button>
       </div>
-      <div ref={list} className="dir-table">
-        {rows.map(o => {
-          const idx = offices.indexOf(o)
-          return <article className="dir-row" key={o.title}>
-            <span className="dir-num" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
-            <div className="dir-office"><h2>{o.title}</h2></div>
-            <div className="dir-topic"><span className="dir-label">Handles</span>{o.topic}</div>
-            <div className="dir-loc"><span className="dir-label">Location</span><Icon name="pin" size={16} /><span>{o.location}</span></div>
-            <div className="dir-phone"><span className="dir-label">Direct Line</span><PhoneLinks phone={o.phone} iconSize={16} /></div>
-          </article>
-        })}
-      </div>
+    )}
+    {!rows.length && <div style={{ margin: '24px 0' }}><button className="text-btn" onClick={() => { setQ(''); setBldg('All Buildings') }}>Clear Search &amp; Filters</button></div>}
+    <div className="dir-zones">
+      {zones.map(zone => (
+        <section className="dir-zone" key={zone.id} aria-label={zone.label}>
+          <header className="dir-zone-head">
+            <span className="dir-zone-title"><Icon name="hall" size={20} /><h2>{zone.label}</h2></span>
+            <span className="dir-zone-count">{zone.items.length} {zone.items.length === 1 ? 'office' : 'offices'}</span>
+          </header>
+          <div className="dir-zone-grid">
+            {zone.items.map(o => (
+              <article className="dir-office-card" key={o.title}>
+                <div className="dir-office-top">
+                  <span className="dir-floor-pill">{floorLabel(o.location)}</span>
+                </div>
+                <h3>{o.title}</h3>
+                <p className="dir-office-topic">{o.topic}</p>
+                <div className="dir-office-meta">
+                  <div className="dir-office-loc"><Icon name="pin" size={16} /><span>{o.location}</span></div>
+                  <PhoneLinks phone={o.phone} iconSize={16} />
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      ))}
     </div>
     <p className="hint">For seven-digit local numbers, call <a href="tel:+63287355085">(02) 8735-5085</a> and ask to be connected to the office.</p>
     <a href="#contact" className="btn btn-solid">Campus Directions <Icon /></a>
+    {mapOpen && <Lightbox photos={mapPhoto} index={0} onChange={() => {}} onClose={() => setMapOpen(false)} />}
   </section>
 }
 
@@ -73,6 +147,16 @@ export function Services() {
     .filter(s => matches(q, s.office.title, s.tag, s.summary, s.office.location, s.office.topic))
   return <section className="page">
     <PageTitle title="Student Services" />
+    <div className="svc-visual-strip" aria-label="Campus support spaces">
+      <figure className="svc-visual-tile">
+        <img src={`${import.meta.env.BASE_URL}photos/c-library.webp`} alt="Students reading inside the University of Manila Library" loading="lazy" />
+        <figcaption>Library &amp; Study Spaces</figcaption>
+      </figure>
+      <figure className="svc-visual-tile">
+        <img src={`${import.meta.env.BASE_URL}photos/c-main.webp`} alt="University of Manila Main Building courtyard" loading="lazy" />
+        <figcaption>Main Campus &amp; Student Offices</figcaption>
+      </figure>
+    </div>
     <div className="split finder">
       <Field label="Filter student services" value={q} setValue={setQ} placeholder="Filter: library, tuition, clinic, guidance…" />
       <a href="#students" className="text-btn">Student Life &amp; Programs <Icon /></a>
@@ -288,6 +372,17 @@ export function Alumni() {
 
   return <section className="page inst-page">
     <PageTitle title="Alumni & UMAA">{alumniData.intro}</PageTitle>
+
+    <div className="alumni-photo-strip" aria-label="UM graduates and milestones">
+      <figure className="svc-visual-tile">
+        <img src={`${import.meta.env.BASE_URL}photos/c-commencement.webp`} alt="University of Manila Commencement Exercises" loading="lazy" />
+        <figcaption>Commencement Exercises</figcaption>
+      </figure>
+      <figure className="svc-visual-tile">
+        <img src={`${import.meta.env.BASE_URL}photos/c-award.webp`} alt="Graduate receiving leadership medal on stage" loading="lazy" />
+        <figcaption>Leadership &amp; Distinction</figcaption>
+      </figure>
+    </div>
 
     <div className="inst-band inst-band-green alumni-metrics-band">
       <Reveal className="alumni-metrics is-dark reveal-stagger">
