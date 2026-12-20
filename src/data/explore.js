@@ -62,8 +62,8 @@ export const programLink = p => '#programs/'+p.id
 export const pages = {
   top:'Home', programs:'Program Finder', colleges:'Colleges & Schools', admissions:'Admission Planner', tuition:'Tuition & Scholarships',
   events:'Academic Calendar', campus:'Campus Gallery', directory:'Office Directory', contact:'Visit & Contact',
-  story:'Our History', ideals:'Mission & Values', services:'Student Services', students:'Students',
-  alumni:'Alumni', compare:'Compare Programs',
+  story:'Our History', ideals:'About Us', research:'Research', community:'Community Development', linkages:'Linkages',
+  services:'Student Services', students:'Students', alumni:'Alumni', compare:'Compare Programs',
 }
 export const shortcuts = [
   ['programs','Explore Programs','cap','courses degrees colleges'],
@@ -77,7 +77,10 @@ export const shortcuts = [
   ['contact','Visit Campus','pin','where is um visit contact directions map address phone email'],
   ['directory','Office Directory','hall','departments contact calls numbers'],
   ['story','Our History','hall','founding founder established 1913'],
-  ['ideals','Mission & Values','book','vision accreditation motto'],
+  ['ideals','About Us','book','vision mission philosophy seal objectives core values administration quality policy campus map'],
+  ['research','Research','book','research development center journal publications east asiatic studies sabile'],
+  ['community','Community Development','hall','cesdev outreach extension zambales service learning reflection borces'],
+  ['linkages','Linkages','hall','international partners sister schools industry ojt seemesol memberships'],
   ['campus','Campus Gallery','pin','photos buildings student life tour facilities'],
 ]
 
