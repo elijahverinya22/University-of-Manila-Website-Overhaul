@@ -250,9 +250,85 @@ progress {width:100%;height:14px;accent-color:var(--green);margin-top:19px}
 .cost {background:var(--green);color:var(--paper);padding:clamp(22px,3vw,48px);border-radius:12px}
 .cost p {color:var(--paper);font-size:1rem}
 .cost>strong {display:block;font:700 clamp(30px,3.2vw,52px)/1.15 var(--f-display);margin:16px 0;color:var(--accent);font-variant-numeric:lining-nums tabular-nums}
-.cost a,.cost .link-inline {font-size:.95rem;color:var(--paper);text-decoration:underline;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center}
-.link-inline {cursor:pointer}
+.cost a,.cost .link-inline {font-size:.95rem;color:var(--paper);text-decoration:underline;text-underline-offset:4px;min-height:40px;display:inline-flex;align-items:center}
+.cost-links {display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(250,249,246,.22)}
+.link-inline {cursor:pointer;background:none;border:0;padding:0;text-align:left}
 .cost .link-inline:hover,.cost a:hover {color:var(--accent)}
+
+/* Tuition & Scholarships full official page */
+.scholarships-page .page-title {margin-bottom:16px}
+.sch-hero {
+  display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,420px);
+  gap:clamp(24px,4vw,52px);align-items:start;margin-bottom:clamp(34px,4.5vw,56px);
+}
+.sch-intro {font-size:1.1rem;line-height:1.72;color:var(--ink);margin:0;max-width:68ch}
+.sch-programs-section {margin-top:12px}
+.sch-programs-section h2 {
+  font:700 clamp(1.85rem,2.8vw,2.45rem)/1.12 var(--f-display);color:var(--green);margin:0 0 18px;
+}
+.sch-section-lede {font-size:1.06rem;line-height:1.68;color:var(--ink);max-width:74ch;margin:-6px 0 22px}
+.sch-subhead {font:700 1.35rem/1.25 var(--f-serif);color:var(--green);margin:30px 0 16px}
+.sch-card-grid {display:grid;gap:18px}
+.sch-card-grid.cols-2 {grid-template-columns:repeat(2,minmax(0,1fr))}
+.sch-card-grid.cols-3 {grid-template-columns:repeat(3,minmax(0,1fr))}
+.sch-card {
+  display:flex;flex-direction:column;gap:10px;padding:24px;
+  background:#ffffff;border:1px solid var(--line);border-top:3px solid var(--green);
+  border-radius:14px;box-shadow:var(--shadow-card);align-items:flex-start;
+}
+.sch-card h3 {font:700 1.2rem/1.28 var(--f-serif);color:var(--green);margin:0}
+.sch-card p {margin:0;font-size:.98rem;line-height:1.62;color:var(--ink)}
+.sch-discount-rate {
+  font:700 clamp(1.85rem,2.6vw,2.5rem)/1 var(--f-display);color:var(--green-bright);
+  font-variant-numeric:lining-nums tabular-nums;
+}
+.sch-note {margin:16px 0 0;font:italic 400 1rem/1.55 var(--f-serif);color:var(--dim)}
+.sch-metrics-band {
+  display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);gap:24px;margin-bottom:24px;
+}
+.sch-metric-group .eyebrow {color:var(--green-bright);font-size:.74rem;margin-bottom:12px}
+.sch-brackets {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.sch-weights {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.sch-stat-card {
+  display:flex;flex-direction:column;gap:6px;padding:20px;border-radius:12px;
+  background:var(--green);color:var(--paper);
+}
+.sch-stat-card strong {
+  font:700 clamp(1.9rem,2.8vw,2.6rem)/1 var(--f-display);color:var(--accent);
+  font-variant-numeric:lining-nums tabular-nums;
+}
+.sch-stat-card span {font-size:.92rem;line-height:1.35;color:var(--paper)}
+.sch-stat-card.is-weight {
+  background:#ffffff;color:var(--green);border:1px solid var(--line);box-shadow:var(--shadow-card);
+}
+.sch-stat-card.is-weight strong {color:var(--green)}
+.sch-stat-card.is-weight span {color:var(--dim)}
+.sch-recognition-grid {
+  display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,4vw,56px);align-items:start;
+}
+.sch-recognition .eyebrow {color:var(--green-bright);font-size:.76rem;margin-bottom:8px}
+.sch-recognition h2 {font:700 clamp(1.9rem,2.8vw,2.5rem)/1.12 var(--f-display);color:var(--green);margin:0 0 14px}
+.sch-recognition p {font-size:1.02rem;line-height:1.68;color:var(--ink)}
+.sch-seals {display:flex;flex-wrap:wrap;gap:24px;margin-top:22px}
+.sch-seal {margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;max-width:160px;text-align:center}
+.sch-seal img {width:104px;height:104px;object-fit:contain}
+.sch-seal figcaption {font:650 .86rem/1.3 var(--f-sans);color:var(--green)}
+.sch-prc-panel {
+  background:#ffffff;border:1px solid var(--line);border-radius:14px;
+  padding:clamp(22px,2.8vw,32px);box-shadow:var(--shadow-card);
+}
+.sch-prc-panel h3 {font:700 1.4rem/1.25 var(--f-serif);color:var(--green);margin:0 0 10px}
+.sch-prc-panel p {font-size:.96rem;line-height:1.6;color:var(--dim);margin:0 0 18px}
+.sch-prc-list {display:grid;gap:10px}
+.sch-prc-row {
+  display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;
+  padding:13px 16px;border-radius:10px;background:var(--soft);
+}
+.sch-prc-row strong {font:700 1.15rem/1 var(--f-display);color:var(--green);white-space:nowrap}
+.sch-prc-row div {display:flex;flex-direction:column;gap:2px}
+.sch-prc-row span {font:600 .95rem/1.25 var(--f-sans);color:var(--ink)}
+.sch-prc-row small {font-size:.82rem;color:var(--dim)}
+.sch-prc-row b {font:700 .94rem/1 var(--f-sans);color:var(--green-bright);white-space:nowrap;font-variant-numeric:lining-nums tabular-nums}
 
 /* Inline student services, current students, alumni, and policy modals */
 .service-cards {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:8px}
@@ -914,7 +990,7 @@ progress {width:100%;height:14px;accent-color:var(--green);margin-top:19px}
   .quick {margin-top:28px;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 0}
   .quick a:nth-child(odd) {padding-left:0;border:0}
   .quick a span {white-space:normal}
-  .profile,.aid,.visit,.details-grid,.office-grid,.service-grid,.service-cards,.pillar-grid,.alumni-metrics,.event-card,.college-grid,.cp-hero,.cp-hero.is-multi,.cp-facts,.cp-program-grid.count-2,.cp-rule-grid,.cp-acrostic-layout {grid-template-columns:1fr}
+  .profile,.aid,.visit,.details-grid,.office-grid,.service-grid,.service-cards,.pillar-grid,.alumni-metrics,.event-card,.college-grid,.cp-hero,.cp-hero.is-multi,.cp-facts,.cp-program-grid.count-2,.cp-rule-grid,.cp-acrostic-layout,.sch-hero,.sch-metrics-band,.sch-recognition-grid,.sch-card-grid.cols-2,.sch-card-grid.cols-3 {grid-template-columns:1fr}
   .cp-prose-card.is-two-col {column-count:1}
   .cp-hero h1.is-long-title {font-size:clamp(1.75rem,5.2vw,2.4rem)}
   .cp-acrostic-summary {position:static}

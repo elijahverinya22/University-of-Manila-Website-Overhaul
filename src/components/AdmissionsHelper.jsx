@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { applicantTypes, admissionSteps, scholarships, tuitionRange } from '../data/content.js'
 import { catalog, additionalGrants, admissionPolicies } from '../data/explore.js'
+import { scholarshipsOverview } from '../data/scholarships.js'
 import { useSaved } from '../hooks/useSaved.js'
 import { Icon, PageTitle, Modal } from './UI.jsx'
 
@@ -39,8 +40,10 @@ function Aid({matches,toggle,summary}){
     <aside className="cost">
       <div className="eyebrow">Tuition per semester</div><strong>{range(0)}</strong>
       <p>Approximate range for most undergraduate programs. Actual tuition and miscellaneous fees vary by program.</p>
-      <button type="button" className="link-inline" onClick={()=>setShowGrants(true)}>View All Scholarships & Grants</button>
-      <a href="#directory/1">Ask Accounting →</a>
+      <div className="cost-links">
+        <button type="button" className="link-inline" onClick={()=>setShowGrants(true)}>View All Scholarships & Grants</button>
+        <a href="#directory/1">Ask Accounting →</a>
+      </div>
     </aside>
     {showGrants && <Modal title="Scholarships & Special Grants" close={()=>setShowGrants(false)}>
       <p>Additional grants administered by the University of Manila Scholarship Committee:</p>
@@ -79,10 +82,146 @@ export default function AdmissionsHelper({initial,tuitionOnly}){
       setSaved(prev=>({...prev,step:0,choice:target.id,typeId:target.graduate?'graduate':prev.typeId==='graduate'?'freshman':prev.typeId||'freshman'}))
     }
   },[initial,setSaved])
+  const [schTab,setSchTab]=useState('new-student')
   const aid=<Aid matches={matches} toggle={id=>patch({perks:toggle(perks,id)})} summary={!tuitionOnly&&step===3}/>
-  if(tuitionOnly)return <section className="page">
-    <PageTitle title="Tuition & Aid">Explore possible tuition discounts before planning your enrollment.</PageTitle>
-    {aid}<div className="actions"><a className="btn btn-solid" href="#admissions">Open Admission Planner <Icon/></a></div>
+  if(tuitionOnly)return <section className="page scholarships-page">
+    <div className="sch-hero">
+      <div className="sch-hero-copy">
+        <PageTitle title="Tuition & Scholarships" />
+        <p className="sch-intro">{scholarshipsOverview.intro}</p>
+        <div className="actions" style={{marginTop:22}}>
+          <a className="btn btn-solid" href="#admissions">Open Admission Planner <Icon/></a>
+          <a className="btn btn-ghost" href="#directory/0">Registrar & Scholarships Office</a>
+        </div>
+      </div>
+      <aside className="cost">
+        <div className="eyebrow">Tuition per semester</div><strong>{range(0)}</strong>
+        <p>Approximate range for many programs, with flexible payment options and over 100 years of educational excellence.</p>
+        <div className="cost-links">
+          <button type="button" className="link-inline" onClick={()=>document.getElementById('scholarship-estimator')?.scrollIntoView({behavior:'smooth'})}>Check Your Possible Discounts →</button>
+          <a href="#directory/1">Ask Accounting →</a>
+        </div>
+      </aside>
+    </div>
+
+    <div className="sch-programs-section">
+      <div className="cp-tabs" role="tablist" aria-label="Scholarship categories">
+        {scholarshipsOverview.tabs.map(t=>(
+          <button key={t.id} type="button" role="tab" aria-selected={schTab===t.id}
+            className={`cp-tab${schTab===t.id?' is-active':''}`} onClick={()=>setSchTab(t.id)}>{t.label}</button>
+        ))}
+      </div>
+
+      <div className="cp-tabpanel" role="tabpanel" key={schTab}>
+        {schTab==='new-student' && <div>
+          <h2>{scholarshipsOverview.newStudent.heading}</h2>
+          <div className="sch-card-grid cols-2">
+            {scholarshipsOverview.newStudent.items.map(it=><article className="sch-card" key={it.title}>
+              <span className="cp-duration-pill">{it.award}</span>
+              <h3>{it.title}</h3>
+              <p>{it.detail}</p>
+            </article>)}
+          </div>
+          <p className="sch-note">{scholarshipsOverview.newStudent.note}</p>
+        </div>}
+
+        {schTab==='term' && <div>
+          <h2>{scholarshipsOverview.termScholarships.heading}</h2>
+          <p className="sch-section-lede">{scholarshipsOverview.termScholarships.intro}</p>
+          <div className="sch-metrics-band">
+            <div className="sch-metric-group">
+              <span className="eyebrow">Grade Brackets</span>
+              <div className="sch-brackets">
+                {scholarshipsOverview.termScholarships.brackets.map(b=><div className="sch-stat-card" key={b.range}>
+                  <strong>{b.range}</strong><span>{b.label}</span>
+                </div>)}
+              </div>
+            </div>
+            <div className="sch-metric-group">
+              <span className="eyebrow">Evaluation Weights</span>
+              <div className="sch-weights">
+                {scholarshipsOverview.termScholarships.weights.map(w=><div className="sch-stat-card is-weight" key={w.label}>
+                  <strong>{w.value}</strong><span>{w.label}</span>
+                </div>)}
+              </div>
+            </div>
+          </div>
+          <h3 className="sch-subhead">Criteria</h3>
+          <ol className="cp-rule-grid">
+            {scholarshipsOverview.termScholarships.criteria.map((c,i)=><li className="cp-rule-item" key={i}>
+              <span className="cp-rule-num">{String(i+1).padStart(2,'0')}</span>
+              <p>{c}</p>
+            </li>)}
+          </ol>
+        </div>}
+
+        {schTab==='other' && <div>
+          <h2>Other Scholarships & Grants</h2>
+          <div className="sch-card-grid cols-3">
+            {scholarshipsOverview.otherScholarships.map(it=><article className="sch-card" key={it.title}>
+              <span className="cp-duration-pill">{it.benefit}</span>
+              <h3>{it.title}</h3>
+              <p>{it.detail}</p>
+            </article>)}
+          </div>
+        </div>}
+
+        {schTab==='discounts' && <div>
+          <h2>Tuition Discounts</h2>
+          <div className="sch-card-grid cols-3">
+            {scholarshipsOverview.discounts.map(it=><article className="sch-card is-discount" key={it.title}>
+              <strong className="sch-discount-rate">{it.rate}</strong>
+              <h3>{it.title}</h3>
+              <p>{it.detail}</p>
+            </article>)}
+          </div>
+        </div>}
+
+        {schTab==='incentives' && <div>
+          <h2>{scholarshipsOverview.incentives.heading}</h2>
+          <p className="sch-section-lede">{scholarshipsOverview.incentives.description}</p>
+          <div className="sch-card-grid cols-2">
+            {scholarshipsOverview.incentives.highlights.map((h,i)=><article className="sch-card" key={h.label}>
+              <span className="cp-program-num">0{i+1}</span>
+              <h3>{h.label}</h3>
+              <p>{h.detail}</p>
+            </article>)}
+          </div>
+        </div>}
+      </div>
+    </div>
+
+    <div className="section-block" id="scholarship-estimator">
+      {aid}
+    </div>
+
+    <div className="section-block sch-recognition">
+      <div className="sch-recognition-grid">
+        <div>
+          <span className="eyebrow">Quality Assurance</span>
+          <h2>Level IV Accredited Programs</h2>
+          <p>{scholarshipsOverview.recognition.intro}</p>
+          <div className="sch-seals">
+            {scholarshipsOverview.recognition.seals.map(s=><figure className="sch-seal" key={s.title}>
+              <img src={s.badge} alt={s.title}/>
+              <figcaption>{s.title}</figcaption>
+            </figure>)}
+          </div>
+        </div>
+        <div className="sch-prc-panel">
+          <span className="eyebrow">Licensure Excellence</span>
+          <h3>{scholarshipsOverview.recognition.prcTitle}</h3>
+          <p>{scholarshipsOverview.recognition.prcSummary}</p>
+          <div className="sch-prc-list">
+            {scholarshipsOverview.recognition.prcResults.map(r=><div className="sch-prc-row" key={r.period}>
+              <strong>{r.rank}</strong>
+              <div><span>{r.period}</span><small>{r.bracket}</small></div>
+              <b>{r.rate}</b>
+            </div>)}
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 
   const checklist=<div className="documents">
