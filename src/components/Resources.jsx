@@ -24,12 +24,12 @@ export function Office({ office }) {
 const SERVICE_META = [
   { icon: 'list', tone: 'emerald' },
   { icon: 'wallet', tone: 'gold' },
-  { icon: 'cap', tone: 'navy' },
-  { icon: 'book', tone: 'terra' },
-  { icon: 'chat', tone: 'plum' },
-  { icon: 'pin', tone: 'crimson' },
+  { icon: 'cap', tone: 'sage' },
+  { icon: 'book', tone: 'forest' },
+  { icon: 'chat', tone: 'emerald' },
+  { icon: 'pin', tone: 'gold' },
   { icon: 'calendar', tone: 'forest' },
-  { icon: 'hall', tone: 'gold' },
+  { icon: 'hall', tone: 'sage' },
 ]
 
 export function Directory({ detail }) {

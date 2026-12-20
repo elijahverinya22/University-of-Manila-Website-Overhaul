@@ -472,8 +472,8 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
 .about-seal-ideals dt::before {
   content:'';width:9px;height:9px;border-radius:50%;flex:none;background:var(--green);
 }
-.about-seal-ideals > div:nth-child(2) dt::before {background:var(--navy)}
-.about-seal-ideals > div:nth-child(3) dt::before {background:var(--terra)}
+.about-seal-ideals > div:nth-child(2) dt::before {background:var(--green-bright)}
+.about-seal-ideals > div:nth-child(3) dt::before {background:var(--gold-deep)}
 .about-seal-ideals dd {margin:0;font-size:.98rem;line-height:1.45;color:var(--ink)}
 .about-symbol-ledger {display:grid;border-top:2px solid var(--green)}
 .about-symbol-row {
@@ -522,9 +522,9 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
   background:var(--green);color:var(--accent);
   font:700 1.25rem/1 var(--f-editorial);font-variant-numeric:lining-nums tabular-nums;
 }
-.about-ledger-row:nth-child(2) .about-ledger-num {background:var(--navy);color:#ffffff}
-.about-ledger-row:nth-child(3) .about-ledger-num {background:var(--terra);color:#ffffff}
-.about-ledger-row:nth-child(4) .about-ledger-num {background:var(--plum);color:#ffffff}
+.about-ledger-row:nth-child(2) .about-ledger-num {background:var(--green-2);color:#ffffff}
+.about-ledger-row:nth-child(3) .about-ledger-num {background:var(--gold-tint);color:var(--green)}
+.about-ledger-row:nth-child(4) .about-ledger-num {background:var(--green-deep);color:var(--accent)}
 .about-ledger-row p {margin:0;font-size:1.08rem;line-height:1.72;color:var(--ink)}
 
 /* Core Values — ACE-Inspired Interactive 4-Pillar Deck */
@@ -701,8 +701,8 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
   padding:26px 24px 22px;color:#ffffff;display:flex;flex-direction:column;align-items:flex-start;gap:12px;
   background:var(--green);min-height:142px;justify-content:space-between;
 }
-.inst-journal-card.tone-1 .inst-journal-cover {background:var(--navy)}
-.inst-journal-card.tone-2 .inst-journal-cover {background:var(--terra)}
+.inst-journal-card.tone-1 .inst-journal-cover {background:var(--green-2)}
+.inst-journal-card.tone-2 .inst-journal-cover {background:var(--green-deep)}
 .inst-journal-pill {
   display:inline-flex;padding:5px 11px;border-radius:999px;
   background:rgba(255,255,255,.16);color:#ffffff;
@@ -738,7 +738,7 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
 .inst-triad-card.tone-0 {background:var(--green);color:var(--paper)}
 .inst-triad-card.tone-0 .inst-triad-num {color:var(--accent)}
 .inst-triad-card.tone-0 p {color:var(--paper)}
-.inst-triad-card.tone-1 {background:var(--navy);color:#ffffff}
+.inst-triad-card.tone-1 {background:var(--green-2);color:#ffffff}
 .inst-triad-card.tone-1 .inst-triad-num {color:#f0df9e}
 .inst-triad-card.tone-1 p {color:rgba(255,255,255,.92)}
 .inst-triad-card.tone-2 {background:var(--gold-tint);color:var(--ink);border:1px solid color-mix(in srgb,var(--gold-deep) 24%,var(--line));box-shadow:none}
@@ -758,8 +758,8 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
   font:700 .72rem/1 var(--f-sans);letter-spacing:.08em;text-transform:uppercase;
   background:var(--sage);color:var(--green);
 }
-.inst-phase-card.tone-1 .inst-phase-badge {background:var(--navy-tint);color:var(--navy)}
-.inst-phase-card.tone-2 .inst-phase-badge {background:var(--terra-tint);color:var(--terra)}
+.inst-phase-card.tone-1 .inst-phase-badge {background:var(--gold-tint);color:var(--green)}
+.inst-phase-card.tone-2 .inst-phase-badge {background:var(--parchment);color:var(--green-2)}
 .inst-phase-card p {margin:0;font-size:.98rem;line-height:1.62;color:var(--ink)}
 
 /* Dark Emerald 5-Step Reflection Showcase (replaces beige yellow-left-border box) */
@@ -794,9 +794,9 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
   background:var(--green);color:var(--accent);
 }
 .inst-benefit-grid li:nth-child(3n+2) {background:var(--sage);border-color:color-mix(in srgb,var(--green) 14%,var(--line))}
-.inst-benefit-grid li:nth-child(3n+2) .inst-check-badge {background:var(--navy);color:#ffffff}
+.inst-benefit-grid li:nth-child(3n+2) .inst-check-badge {background:var(--green-2);color:var(--accent)}
 .inst-benefit-grid li:nth-child(3n+3) {background:var(--gold-tint);border-color:color-mix(in srgb,var(--gold-deep) 22%,var(--line))}
-.inst-benefit-grid li:nth-child(3n+3) .inst-check-badge {background:var(--terra);color:#ffffff}
+.inst-benefit-grid li:nth-child(3n+3) .inst-check-badge {background:var(--green-deep);color:var(--accent)}
 .inst-logo-grid {
   display:grid;grid-template-columns:repeat(auto-fill,minmax(min(176px,100%),1fr));gap:16px;margin-top:16px;
 }
@@ -820,14 +820,14 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
   font:700 .7rem/1 var(--f-sans);letter-spacing:.08em;text-transform:uppercase;
   background:var(--sage);color:var(--green);
 }
-.inst-atlas-card.is-japan {background:var(--terra-tint);border-color:color-mix(in srgb,var(--terra) 18%,var(--line))}
-.inst-atlas-card.is-japan .inst-country-pill {background:var(--terra);color:#ffffff}
-.inst-atlas-card.is-korea {background:var(--navy-tint);border-color:color-mix(in srgb,var(--navy) 18%,var(--line))}
-.inst-atlas-card.is-korea .inst-country-pill {background:var(--navy);color:#ffffff}
-.inst-atlas-card.is-taiwan {background:var(--sage);border-color:color-mix(in srgb,var(--green) 16%,var(--line))}
-.inst-atlas-card.is-taiwan .inst-country-pill {background:var(--green);color:#ffffff}
-.inst-atlas-card.is-thailand {background:var(--gold-tint);border-color:color-mix(in srgb,var(--gold-deep) 24%,var(--line))}
-.inst-atlas-card.is-thailand .inst-country-pill {background:#8a6510;color:#ffffff}
+.inst-atlas-card.is-japan {background:var(--sage);border-color:color-mix(in srgb,var(--green) 16%,var(--line))}
+.inst-atlas-card.is-japan .inst-country-pill {background:var(--green);color:var(--accent)}
+.inst-atlas-card.is-korea {background:var(--gold-tint);border-color:color-mix(in srgb,var(--gold-deep) 22%,var(--line))}
+.inst-atlas-card.is-korea .inst-country-pill {background:var(--green);color:#ffffff}
+.inst-atlas-card.is-taiwan {background:var(--parchment);border-color:var(--line)}
+.inst-atlas-card.is-taiwan .inst-country-pill {background:var(--green-2);color:#ffffff}
+.inst-atlas-card.is-thailand {background:#ffffff;border-color:var(--line)}
+.inst-atlas-card.is-thailand .inst-country-pill {background:var(--green-deep);color:var(--accent)}
 .inst-atlas-card strong {font:700 1.12rem/1.28 var(--f-serif);color:var(--ink)}
 .inst-atlas-loc {display:inline-flex;align-items:center;gap:6px;font-size:.9rem;color:var(--dim);margin-top:auto}
 .inst-atlas-loc svg {color:currentColor;opacity:.75}
@@ -913,12 +913,9 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
   border:1px solid var(--line);background:#ffffff;
   box-shadow:0 12px 30px -24px rgba(13,59,42,.22);
 }
-.hub-card.tone-gold {--tone-bg: var(--gold-tint); --tone-fg: #6b4e07; --tone-pill: #8a6510;}
-.hub-card.tone-navy {--tone-bg: var(--navy-tint); --tone-fg: var(--navy); --tone-pill: var(--navy);}
-.hub-card.tone-terra {--tone-bg: var(--terra-tint); --tone-fg: var(--terra); --tone-pill: var(--terra);}
-.hub-card.tone-plum {--tone-bg: var(--plum-tint); --tone-fg: var(--plum); --tone-pill: var(--plum);}
-.hub-card.tone-crimson {--tone-bg: #f8eceb; --tone-fg: #8c2d27; --tone-pill: #8c2d27;}
-.hub-card.tone-forest {--tone-bg: #e7f1ee; --tone-fg: #14503c; --tone-pill: #14503c;}
+.hub-card.tone-gold {--tone-bg: var(--gold-tint); --tone-fg: var(--green); --tone-pill: var(--gold-deep);}
+.hub-card.tone-sage {--tone-bg: var(--sage); --tone-fg: var(--green); --tone-pill: var(--green-bright);}
+.hub-card.tone-forest {--tone-bg: var(--parchment); --tone-fg: var(--green-deep); --tone-pill: var(--green-2);}
 .hub-card-top {
   display:flex;align-items:center;gap:16px;padding:22px 24px;
   background:var(--tone-bg);border-bottom:1px solid color-mix(in srgb,var(--tone-pill) 12%,var(--line));
@@ -1579,8 +1576,8 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
   font:700 1.05rem/1 var(--f-editorial);flex:none;
   font-variant-numeric:lining-nums tabular-nums;
 }
-.cp-rule-item:nth-child(3n+2) .cp-rule-num {background:var(--gold-tint);color:#785708}
-.cp-rule-item:nth-child(3n+3) .cp-rule-num {background:var(--navy-tint);color:var(--navy)}
+.cp-rule-item:nth-child(3n+2) .cp-rule-num {background:var(--gold-tint);color:var(--green)}
+.cp-rule-item:nth-child(3n+3) .cp-rule-num {background:var(--parchment);color:var(--green-2)}
 .cp-rule-item p {margin:0;font-size:1.05rem;line-height:1.68;color:var(--ink)}
 .cp-peo-item h3 {font:700 1.18rem/1.28 var(--f-serif);color:var(--green);margin:0 0 6px}
 .cp-peo-item p {margin:0;font-size:1.02rem;line-height:1.64;color:var(--ink)}
@@ -1667,8 +1664,8 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
 .cp-career-grid li::before {
   content:'';width:9px;height:9px;border-radius:50%;background:var(--green);flex:none;
 }
-.cp-career-grid li:nth-child(3n+2)::before {background:var(--navy)}
-.cp-career-grid li:nth-child(3n+3)::before {background:var(--terra)}
+.cp-career-grid li:nth-child(3n+2)::before {background:var(--green-bright)}
+.cp-career-grid li:nth-child(3n+3)::before {background:var(--gold-deep)}
 
 .college-pager {
   margin-top:52px;padding:24px 28px;border-radius:16px;background:var(--parchment);border:1px solid var(--line);
