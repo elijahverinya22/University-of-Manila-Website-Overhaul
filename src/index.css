@@ -2,10 +2,10 @@
 :root {
   /* One family: warm paper, seal green, brass gold. Category colours share
      the same muted, mid-dark value so none of them shouts. */
-  --paper: #f8f5eb;
-  --paper-2: #e9e2d0;
+  --paper: #fafaf7;
+  --paper-2: #e6e8e2;
   --ink: #15170f;
-  --muted: #5f5a4c;
+  --muted: #555b52;
   --green: #0d3b2a;       /* UM seal green, deep */
   --green-2: #17543b;
   --green-bright: #2b7a4d;
