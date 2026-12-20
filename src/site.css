@@ -41,13 +41,13 @@ button:disabled{cursor:default}
 .submenu::before {content:'';position:absolute;left:0;right:0;top:-10px;height:10px}
 .submenu a {display:flex;justify-content:space-between;font-size:.94rem;padding:10px 14px;border-radius:6px;gap:10px}
 .submenu a:hover,.submenu [aria-current] {background:var(--soft)}
-.submenu-academics {width:min(600px,calc(100vw - 40px));left:-170px;padding:12px}
+.submenu-academics {width:min(720px,calc(100vw - 40px));left:-210px;padding:14px}
 .submenu-top {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-bottom:10px;border-bottom:1px solid var(--line)}
 .submenu-top a {font-weight:600;font-size:.87rem;padding:9px 11px;background:var(--soft);white-space:nowrap}
 .submenu-top a:hover,.submenu-top [aria-current] {background:var(--green);color:var(--paper)}
 .submenu-label {font:650 .72rem/1 var(--f-sans);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);padding:12px 10px 6px}
-.submenu-colleges {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px}
-.submenu-colleges a {font-size:.88rem;padding:8px 10px;line-height:1.25}
+.submenu-colleges {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px}
+.submenu-colleges a {font-size:.89rem;padding:9px 10px;line-height:1.28;align-items:center}
 .mast-action {padding:12px 21px}
 .mobile-toggle,.mobile-utilities {display:none}
 .crumb {padding:24px var(--pad);display:flex;align-items:center;gap:10px;color:var(--dim);flex-wrap:wrap;font-size:.9rem}

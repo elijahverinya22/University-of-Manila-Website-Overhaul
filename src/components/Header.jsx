@@ -103,7 +103,7 @@ export default function Header({page,settings,setSettings}) {
               </div>
               <div className="submenu-label">Colleges & Schools</div>
               <div className="submenu-colleges">
-                {colleges.map(c=><a key={c.slug} href={`#colleges/${c.slug}`}>{c.shortName} <Icon size={15}/></a>)}
+                {colleges.map(c=><a key={c.slug} href={`#colleges/${c.slug}`}>{c.name} <Icon size={15}/></a>)}
               </div>
             </div>
           ) : <div className="submenu">{items.map(id=><a key={id} href={'#'+id} aria-current={page===id?'page':undefined}>{pages[id]} <Icon size={16}/></a>)}</div>)}

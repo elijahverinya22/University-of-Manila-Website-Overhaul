@@ -443,12 +443,12 @@ function CollegeDetail({ college }) {
       <nav className="college-pager" aria-label="Browse other colleges">
         <a className="college-pager-link" href={`#colleges/${prev.slug}`}>
           <span className="eyebrow"><Icon name="left" size={14} /> Previous College</span>
-          <strong>{prev.shortName}</strong>
+          <strong>{prev.name}</strong>
         </a>
         <a className="btn btn-ghost" href="#colleges">All Colleges & Schools</a>
         <a className="college-pager-link is-next" href={`#colleges/${next.slug}`}>
           <span className="eyebrow">Next College <Icon name="right" size={14} /></span>
-          <strong>{next.shortName}</strong>
+          <strong>{next.name}</strong>
         </a>
       </nav>
 
