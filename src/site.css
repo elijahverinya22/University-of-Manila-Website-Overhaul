@@ -775,6 +775,11 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
   list-style:none;margin:0;padding:0;
   display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px;
 }
+@media(min-width:861px) {
+  .inst-reflect-list {grid-template-columns:repeat(6,minmax(0,1fr))}
+  .inst-reflect-list li:nth-child(-n+3) {grid-column:span 2}
+  .inst-reflect-list li:nth-child(n+4) {grid-column:span 3}
+}
 .inst-reflect-list li {
   display:flex;align-items:flex-start;gap:14px;padding:18px 20px;border-radius:14px;
   background:rgba(250,249,246,.08);border:1px solid rgba(250,249,246,.14);
