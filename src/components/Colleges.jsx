@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { colleges } from '../data/colleges.js'
 import { offices } from '../data/explore.js'
 import { useIndicator } from '../hooks/useMotion.js'
-import { Icon, PageTitle } from './UI.jsx'
+import { Icon, Lightbox, PageTitle } from './UI.jsx'
 
 function initials(name) {
   return name
@@ -31,7 +31,7 @@ function PhoneLinks({ phone }) {
 
 function UnitJump({ unit }) {
   const links = [
-    ['college-about', 'About', unit.about?.length > 0],
+    ['college-about', 'Overview', unit.about?.length > 0],
     ['college-objectives', 'Objectives', !!(unit.generalObjectives || unit.specificObjectivesGroups?.length)],
     ['college-attributes', 'Attributes', unit.attributes?.length > 0],
     ['college-peo', 'PEO', unit.peo?.length > 0],
@@ -40,7 +40,7 @@ function UnitJump({ unit }) {
   ].filter(([, , show]) => show)
   if (links.length < 2) return null
   return (
-    <div className="college-jumps" role="navigation" aria-label="Jump to section">
+    <nav className="college-jumps" aria-label="Jump to section">
       {links.map(([id, label]) => (
         <button
           key={id}
@@ -51,16 +51,46 @@ function UnitJump({ unit }) {
           {label}
         </button>
       ))}
-    </div>
+    </nav>
+  )
+}
+
+function OfficeEditorial({ office, officeIndex, founded, level, degreeCount }) {
+  if (!office) return null
+  return (
+    <aside className="office-editorial" aria-label="College office and facts">
+      <span className="eyebrow">College Office</span>
+      <h2>{office.title}</h2>
+      <dl className="office-facts">
+        <div>
+          <dt>Location</dt>
+          <dd><Icon name="pin" size={20} /><span>{office.location}</span></dd>
+        </div>
+        <div>
+          <dt>Direct Telephone</dt>
+          <dd><PhoneLinks phone={office.phone} /></dd>
+        </div>
+        <div>
+          <dt>Academic Unit</dt>
+          <dd>{level}{founded ? ` · Established ${founded}` : ''} · {degreeCount} {degreeCount === 1 ? 'Program' : 'Programs'}</dd>
+        </div>
+      </dl>
+      <a className="text-btn office-dir-link" href={`#directory/${officeIndex}`}>
+        Open Full Directory Entry <Icon size={18} />
+      </a>
+    </aside>
   )
 }
 
 function CollegeDetail({ college }) {
   const [unitIdx, setUnitIdx] = useState(0)
   const [showAllPilo, setShowAllPilo] = useState(false)
+  const [lightboxIdx, setLightboxIdx] = useState(null)
+
   useEffect(() => {
     setUnitIdx(0)
     setShowAllPilo(false)
+    setLightboxIdx(null)
   }, [college.slug])
 
   const unit = college.units[unitIdx] || college.units[0]
@@ -69,80 +99,174 @@ function CollegeDetail({ college }) {
   const prev = colleges[(pos - 1 + colleges.length) % colleges.length]
   const next = colleges[(pos + 1) % colleges.length]
   const visiblePilo = showAllPilo || unit.pilo.length <= 6 ? unit.pilo : unit.pilo.slice(0, 6)
+  const totalDegrees = college.units.reduce((sum, u) => sum + u.degrees.length, 0)
+
+  const { mediaPhotos, bannerIndex, leaderPhotoIndex, recognitionIndex } = useMemo(() => {
+    const list = []
+    const bIdx = list.length
+    list.push({
+      src: college.banner,
+      title: `${college.name} — Official Banner`,
+      alt: `${college.name} official banner`,
+    })
+    const lMap = {}
+    college.leaders.forEach((leader, i) => {
+      if (leader.photo) {
+        lMap[i] = list.length
+        list.push({
+          src: leader.photo,
+          title: `${leader.name} — ${leader.role}`,
+          alt: `${leader.name}, ${leader.role}`,
+        })
+      }
+    })
+    let rIdx = null
+    if (college.recognition?.badge) {
+      rIdx = list.length
+      list.push({
+        src: college.recognition.badge,
+        title: college.recognition.title,
+        alt: `${college.recognition.title} accreditation seal`,
+      })
+    }
+    return { mediaPhotos: list, bannerIndex: bIdx, leaderPhotoIndex: lMap, recognitionIndex: rIdx }
+  }, [college])
+
+  const isMultiLeader = college.leaders.length >= 2
+  const isTwoColShowcase = college.leaders.length === 1 && !college.recognition
+
+  const recognitionFigure = college.recognition && (
+    <figure className="recognition-figure">
+      <button
+        type="button"
+        className="showcase-media-btn is-badge"
+        onClick={() => setLightboxIdx(recognitionIndex)}
+        aria-label={`Enlarge ${college.recognition.title} seal`}
+      >
+        <img src={college.recognition.badge} alt={`${college.recognition.title} accreditation seal`} />
+        <span className="photo-cue" aria-hidden="true"><Icon name="expand" size={16} /></span>
+      </button>
+      <figcaption>
+        <span className="eyebrow">Program Recognition</span>
+        <strong>{college.recognition.title}</strong>
+        <small>{college.recognition.body}</small>
+      </figcaption>
+    </figure>
+  )
 
   return (
     <section className="page college-detail">
-      <div className="college-hero">
-        <img className="college-hero-bg" src={college.banner} alt="" aria-hidden="true" />
-        <div className="college-hero-scrim" aria-hidden="true" />
-        <div className="college-hero-inner">
-          <div className="college-hero-top">
-            <img className="college-hero-logo" src={college.logo} alt="" width="68" height="68" />
-            <div className="college-hero-badges">
-              <span className="college-pill">{college.level}</span>
-              {college.founded && <span className="college-pill">Est. {college.founded}</span>}
-              {college.recognition && <span className="college-pill is-gold">{college.recognition.title}</span>}
-            </div>
+      <header className="college-masthead">
+        <div className="college-meta-line">
+          <img className="college-masthead-logo" src={college.logo} alt="" width="64" height="64" />
+          <div className="college-meta-text">
+            <span>{college.level}</span>
+            {college.founded && <><span aria-hidden="true">·</span><span>Est. {college.founded}</span></>}
+            {college.recognition && <><span aria-hidden="true">·</span><span>{college.recognition.title}</span></>}
           </div>
-          <h1>{college.name}</h1>
-          <p className="college-hero-summary">{college.summary}</p>
+        </div>
+        <h1>{college.name}</h1>
+        <p className="college-masthead-summary">{college.summary}</p>
+        <div className="college-masthead-bar">
           <div className="actions">
             {college.level === 'Basic Education' ? (
-              <a className="btn btn-solid hero-cta-primary" href={`#directory/${college.officeIndex}`}>Contact the Principal <Icon size={18} /></a>
+              <a className="btn btn-solid" href={`#directory/${college.officeIndex}`}>Contact the Principal <Icon size={18} /></a>
             ) : (
-              <a className="btn btn-solid hero-cta-primary" href="#admissions">Plan Enrollment <Icon size={18} /></a>
+              <a className="btn btn-solid" href="#admissions">Plan Enrollment <Icon size={18} /></a>
             )}
-            <a className="btn btn-ghost hero-cta-secondary" href={`#directory/${college.officeIndex}`}>College Office</a>
+            <a className="btn btn-ghost" href={`#directory/${college.officeIndex}`}>College Office</a>
           </div>
           <UnitJump unit={unit} />
         </div>
-      </div>
+      </header>
 
-      <div className="college-meta-grid">
-        <div className="college-leaders-panel">
-          <span className="eyebrow">Academic Leadership</span>
-          <div className="leader-list">
-            {college.leaders.map((leader) => (
-              <div className="leader-card" key={leader.name}>
+      <button
+        type="button"
+        className="college-banner-btn"
+        onClick={() => setLightboxIdx(bannerIndex)}
+        aria-label={`Enlarge ${college.name} banner`}
+      >
+        <img src={college.banner} alt={`${college.name} official banner`} />
+        <span className="photo-cue" aria-hidden="true"><Icon name="expand" size={16} /></span>
+      </button>
+
+      {isMultiLeader ? (
+        <section className="college-showcase-multi" aria-label="Academic leadership, recognition, and office">
+          <div className="college-leaders-row">
+            {college.leaders.map((leader, i) => (
+              <figure className="leader-figure" key={leader.name}>
                 {leader.photo ? (
-                  <img src={leader.photo} alt={leader.name} width="64" height="64" />
+                  <button
+                    type="button"
+                    className="showcase-media-btn"
+                    onClick={() => setLightboxIdx(leaderPhotoIndex[i])}
+                    aria-label={`Enlarge portrait of ${leader.name}`}
+                  >
+                    <img src={leader.photo} alt={leader.name} />
+                    <span className="photo-cue" aria-hidden="true"><Icon name="expand" size={16} /></span>
+                  </button>
                 ) : (
-                  <div className="leader-monogram" aria-hidden="true">{initials(leader.name)}</div>
+                  <div className="leader-monogram-plate" aria-hidden="true">{initials(leader.name)}</div>
                 )}
-                <div>
+                <figcaption>
+                  <span className="eyebrow">Academic Leadership</span>
                   <strong>{leader.name}</strong>
                   <small>{leader.role}</small>
-                </div>
-              </div>
+                </figcaption>
+              </figure>
             ))}
           </div>
-        </div>
-
-        {college.recognition && (
-          <div className="college-recognition-panel">
-            <span className="eyebrow">Program Recognition</span>
-            <div className="recognition-row">
-              <img src={college.recognition.badge} alt="" width="64" height="64" />
-              <div>
-                <strong>{college.recognition.title}</strong>
-                <small>{college.recognition.body}</small>
-              </div>
-            </div>
+          <div className={`college-info-row${college.recognition ? ' has-badge' : ''}`}>
+            {recognitionFigure}
+            <OfficeEditorial
+              office={office}
+              officeIndex={college.officeIndex}
+              founded={college.founded}
+              level={college.level}
+              degreeCount={totalDegrees}
+            />
           </div>
-        )}
-
-        {office && (
-          <div className="college-office-panel">
-            <span className="eyebrow">College Office</span>
-            <strong>{office.title}</strong>
-            <div className="college-office-line"><Icon name="pin" size={16} />{office.location}</div>
-            <PhoneLinks phone={office.phone} />
-          </div>
-        )}
-      </div>
+        </section>
+      ) : (
+        <section
+          className={`college-showcase${isTwoColShowcase ? ' is-two-col' : ' is-three-col'}`}
+          aria-label="Academic leadership, recognition, and office"
+        >
+          {college.leaders.map((leader, i) => (
+            <figure className="leader-figure" key={leader.name}>
+              {leader.photo ? (
+                <button
+                  type="button"
+                  className="showcase-media-btn"
+                  onClick={() => setLightboxIdx(leaderPhotoIndex[i])}
+                  aria-label={`Enlarge portrait of ${leader.name}`}
+                >
+                  <img src={leader.photo} alt={leader.name} />
+                  <span className="photo-cue" aria-hidden="true"><Icon name="expand" size={16} /></span>
+                </button>
+              ) : (
+                <div className="leader-monogram-plate" aria-hidden="true">{initials(leader.name)}</div>
+              )}
+              <figcaption>
+                <span className="eyebrow">Academic Leadership</span>
+                <strong>{leader.name}</strong>
+                <small>{leader.role}</small>
+              </figcaption>
+            </figure>
+          ))}
+          {recognitionFigure}
+          <OfficeEditorial
+            office={office}
+            officeIndex={college.officeIndex}
+            founded={college.founded}
+            level={college.level}
+            degreeCount={totalDegrees}
+          />
+        </section>
+      )}
 
       {college.units.length > 1 && (
-        <div className="unit-switcher" role="tablist" aria-label="Academic units">
+        <div className="unit-tabs" role="tablist" aria-label="Academic units">
           {college.units.map((u, idx) => (
             <button
               key={u.id}
@@ -167,7 +291,7 @@ function CollegeDetail({ college }) {
           </div>
         </article>
 
-        <aside className="college-programs-card" aria-label="Degrees offered">
+        <aside className="college-programs-aside" aria-label="Degrees offered">
           <span className="eyebrow">Degrees & Programs</span>
           <h3>Programs Offered</h3>
           <div className="degree-list">
@@ -177,7 +301,7 @@ function CollegeDetail({ college }) {
                 {deg.note && <small className="degree-note">{deg.note}</small>}
                 {deg.majors?.length > 0 && (
                   <div className="degree-majors">
-                    <span className="degree-sub">Majors:</span>
+                    <span className="degree-sub">Majors</span>
                     <ul>
                       {deg.majors.map((m) => <li key={m}>{m}</li>)}
                     </ul>
@@ -201,18 +325,18 @@ function CollegeDetail({ college }) {
             <h2>Program Objectives</h2>
           </div>
           {unit.generalObjectives && (
-            <div className="general-obj-card">
+            <blockquote className="general-obj-pull">
               <span className="obj-label">General Objectives</span>
               <p>{unit.generalObjectives}</p>
-            </div>
+            </blockquote>
           )}
           {unit.specificObjectivesGroups?.map((group, gi) => (
             <div className="specific-obj-block" key={group.heading || gi}>
               {group.heading && <h3>{group.heading}</h3>}
-              <ol className="obj-card-grid">
+              <ol className="obj-rule-grid">
                 {group.items.map((item, i) => (
-                  <li className="obj-card" key={i}>
-                    <span className="obj-num">0{i + 1}</span>
+                  <li className="obj-rule-item" key={i}>
+                    <span className="obj-num">{String(i + 1).padStart(2, '0')}</span>
                     <p>{item}</p>
                   </li>
                 ))}
@@ -235,9 +359,9 @@ function CollegeDetail({ college }) {
                   <h3>{attr.heading}</h3>
                   {attr.intro && <p className="attr-intro">{attr.intro}</p>}
                 </div>
-                <div className="attr-grid">
+                <div className="attr-matrix">
                   {attr.letters.map((item, i) => (
-                    <div className="attr-card" key={`${attr.acronym}-${i}`}>
+                    <div className="attr-entry" key={`${attr.acronym}-${i}`}>
                       <span className="attr-letter">{item.letter}</span>
                       <div>
                         <strong>{item.title}</strong>
@@ -264,10 +388,10 @@ function CollegeDetail({ college }) {
             <span className="eyebrow"><i /> Graduate Milestones</span>
             <h2>Program Educational Objectives</h2>
           </div>
-          <div className="peo-grid">
+          <div className="peo-rule-grid">
             {unit.peo.map((p, i) => (
-              <article className="peo-card" key={p.title}>
-                <span className="pillar-index">0{i + 1}</span>
+              <article className="peo-rule-item" key={p.title}>
+                <span className="pillar-index">{String(i + 1).padStart(2, '0')}</span>
                 <h3>{p.title}</h3>
                 <p>{p.description}</p>
               </article>
@@ -282,7 +406,7 @@ function CollegeDetail({ college }) {
             <div>
               <span className="eyebrow"><i /> Learning Competencies</span>
               <h2>Program Intended Learning Outcomes</h2>
-              {unit.piloIntro && <p className="hint" style={{ marginTop: 8 }}>{unit.piloIntro}</p>}
+              {unit.piloIntro && <p className="college-sec-intro">{unit.piloIntro}</p>}
             </div>
             {unit.pilo.length > 6 && (
               <button
@@ -295,9 +419,9 @@ function CollegeDetail({ college }) {
               </button>
             )}
           </div>
-          <ol className="pilo-grid">
+          <ol className="pilo-rule-grid">
             {visiblePilo.map((item, i) => (
-              <li className="pilo-item" key={i}>
+              <li className="pilo-rule-item" key={i}>
                 <span className="pilo-num">{String(i + 1).padStart(2, '0')}</span>
                 <p>{item}</p>
               </li>
@@ -312,9 +436,9 @@ function CollegeDetail({ college }) {
             <span className="eyebrow"><i /> Future Pathways</span>
             <h2>Career Opportunities</h2>
           </div>
-          <ul className="career-grid">
+          <ul className="career-directory">
             {unit.careers.map((career) => (
-              <li className="career-chip" key={career}>{career}</li>
+              <li key={career}>{career}</li>
             ))}
           </ul>
         </section>
@@ -331,6 +455,15 @@ function CollegeDetail({ college }) {
           <strong>{next.shortName}</strong>
         </a>
       </nav>
+
+      {lightboxIdx !== null && (
+        <Lightbox
+          photos={mediaPhotos}
+          index={lightboxIdx}
+          onChange={setLightboxIdx}
+          onClose={() => setLightboxIdx(null)}
+        />
+      )}
     </section>
   )
 }
