@@ -82,7 +82,7 @@ export default function Timeline() {
   return (
     <section id="story" className="timeline-section" aria-labelledby="story-title">
       <div className="section-head">
-        <h1 id="story-title" className="display">{nowYear - FIRST} years,<br />one story.</h1>
+        <h1 id="story-title" className="display story-title">{nowYear - FIRST} years, one story.</h1>
         <p className="lede">Key milestones from the 1913 founding in Intramuros to today.</p>
       </div>
 
