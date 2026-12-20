@@ -13,6 +13,7 @@ import DevDataToggle from './components/DevDataToggle.jsx'
 import Footer from './components/Footer.jsx'
 import Assistant from './components/Assistant.jsx'
 import { Directory, Services, CurrentStudents, Alumni, Visit } from './components/Resources.jsx'
+import { Research, CommunityDevelopment, Linkages } from './components/Institutional.jsx'
 import { catalog, pages } from './data/explore.js'
 import { collegeById } from './data/colleges.js'
 import { useSaved } from './hooks/useSaved.js'
@@ -40,7 +41,7 @@ export default function App() {
     for(const k of ['contrast','large'])document.documentElement.classList.toggle(k,!!settings[k])
   },[settings])
   const content = {
-    top:<Hero/>, story:<Timeline/>, ideals:<Ideals/>, campus:<Campus/>, events:<EventsCalendar/>,
+    top:<Hero/>, story:<Timeline/>, ideals:<Ideals/>, research:<Research/>, community:<CommunityDevelopment/>, linkages:<Linkages/>, campus:<Campus/>, events:<EventsCalendar/>,
     programs:<Programs program={program} selected={selected} setSelected={setSelected}/>,
     colleges:<Colleges college={college}/>,
     compare:<Programs compare selected={selected} setSelected={setSelected}/>,
