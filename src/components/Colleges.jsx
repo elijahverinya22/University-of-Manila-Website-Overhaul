@@ -121,14 +121,41 @@ function CollegeDetail({ college }) {
   }, [college])
 
   const leaderCount = college.leaders.length
+  const isOpaqueLogo = /\.(jpe?g)$/i.test(college.logo)
 
   return (
-    <section className="page cp-page">
-      {/* Part 1: Above-the-Fold Split Hero — Dean/Principal anchored right at the top */}
+    <div className="cp-page-wrap">
+      {/* Full-bleed top banner matching the homepage hero width */}
+      <div className="cp-top-banner">
+        <button
+          type="button"
+          className="cp-top-banner-btn"
+          onClick={() => setLightboxIdx(bannerIndex)}
+          aria-label={`Enlarge ${college.name} official banner`}
+        >
+          <img src={college.banner} alt={`${college.name} official banner`} fetchPriority="high" />
+          <span className="photo-cue" aria-hidden="true"><Icon name="expand" size={16} /></span>
+        </button>
+      </div>
+
+      <nav className="crumb" aria-label="Breadcrumb">
+        <a href="#top">Home</a><span>/</span>
+        <a href="#colleges">Colleges & Schools</a><span>/</span>
+        {college.name}
+      </nav>
+
+      <section className="page cp-page">
+      {/* Above-the-Fold Split Hero — Dean/Principal anchored right at the top */}
       <header className={`cp-hero${leaderCount >= 2 ? ' is-multi' : ''}`}>
         <div className="cp-hero-main">
           <div className="cp-kicker">
-            <img className="cp-logo" src={college.logo} alt="" width="56" height="56" />
+            <img
+              className={`cp-logo${isOpaqueLogo ? ' is-opaque' : ''}`}
+              src={college.logo}
+              alt=""
+              width="68"
+              height="68"
+            />
             <div className="cp-kicker-text">
               <span>{college.level}</span>
               {college.founded && <><span aria-hidden="true">·</span><span>Est. {college.founded}</span></>}
@@ -136,7 +163,6 @@ function CollegeDetail({ college }) {
           </div>
 
           <h1>{college.name}</h1>
-          <p className="cp-lead">{college.summary}</p>
 
           <div className="cp-facts">
             {college.recognition && (
@@ -178,13 +204,6 @@ function CollegeDetail({ college }) {
             ) : (
               <a className="btn btn-solid" href="#admissions">Plan Enrollment <Icon size={18} /></a>
             )}
-            <button
-              type="button"
-              className="btn btn-ghost"
-              onClick={() => setLightboxIdx(bannerIndex)}
-            >
-              Official College Banner
-            </button>
           </div>
         </div>
 
@@ -342,28 +361,24 @@ function CollegeDetail({ college }) {
           {activeTab === 'attributes' && (
             <div className="cp-section-body cp-attr-stack">
               {unit.attributes.map((attr) => (
-                <div className="cp-attr-block" key={attr.heading}>
-                  <div className="cp-attr-head">
-                    <h2>{attr.heading}</h2>
-                    {attr.intro && <p>{attr.intro}</p>}
+                <div className="cp-acrostic-layout" key={attr.heading}>
+                  <div className="cp-acrostic-summary">
+                    <span className="eyebrow">{attr.heading.includes('—') ? attr.heading.split('—')[0].trim() : 'Graduate Attributes'}</span>
+                    <div className="cp-acrostic-word">{attr.acronym}</div>
+                    {attr.intro && <p className="cp-acrostic-intro">{attr.intro}</p>}
+                    {attr.statement && <p className="cp-acrostic-statement">{attr.statement}</p>}
                   </div>
-                  <div className="cp-attr-matrix">
+                  <ol className="cp-acrostic-spine" aria-label={`${attr.acronym} attributes`}>
                     {attr.letters.map((item, i) => (
-                      <div className="cp-attr-entry" key={`${attr.acronym}-${i}`}>
-                        <span className="cp-attr-letter">{item.letter}</span>
-                        <div>
+                      <li key={`${attr.acronym}-${i}`}>
+                        <span className="cp-acrostic-letter" aria-hidden="true">{item.letter}</span>
+                        <div className="cp-acrostic-copy">
                           <strong>{item.title}</strong>
                           {item.detail && <p>{item.detail}</p>}
                         </div>
-                      </div>
+                      </li>
                     ))}
-                  </div>
-                  {attr.statement && (
-                    <blockquote className="cp-attr-statement">
-                      <span className="eyebrow">Graduate Attribute Statement</span>
-                      <p>{attr.statement}</p>
-                    </blockquote>
-                  )}
+                  </ol>
                 </div>
               ))}
             </div>
@@ -445,7 +460,8 @@ function CollegeDetail({ college }) {
           onClose={() => setLightboxIdx(null)}
         />
       )}
-    </section>
+      </section>
+    </div>
   )
 }
 

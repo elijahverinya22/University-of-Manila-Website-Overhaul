@@ -51,9 +51,8 @@ export default function App() {
     <a className="skip-link" href="#main" onClick={e=>{e.preventDefault();document.getElementById('main').focus()}}>Skip to Content</a>
     <Header page={page} settings={settings} setSettings={setSettings}/>
     <main id="main" tabIndex={-1}>
-      {page!=='top' && <nav className="crumb" aria-label="Breadcrumb"><a href="#top">Home</a><span>/</span>
-        {college?<><a href="#colleges">Colleges & Schools</a><span>/</span>{college.name}</>:
-          program?<><a href="#programs">Program Finder</a><span>/</span>{program.name}</>:pages[page]}</nav>}
+      {page!=='top' && !college && <nav className="crumb" aria-label="Breadcrumb"><a href="#top">Home</a><span>/</span>
+        {program?<><a href="#programs">Program Finder</a><span>/</span>{program.name}</>:pages[page]}</nav>}
       {content[page]}
     </main>
     <Footer/>
