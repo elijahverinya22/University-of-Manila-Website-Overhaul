@@ -30,7 +30,8 @@
 }
 [data-icon=out] {--dx:90%;--dy:-90%}
 [data-icon=right] {--dx:90%;--dy:0%}
-[data-motion=full] :is(a,button):is(:hover,:focus-visible) svg:is([data-icon=out],[data-icon=right]) path {
+[data-icon=left] {--dx:-90%;--dy:0%}
+[data-motion=full] :is(a,button):is(:hover,:focus-visible) svg:is([data-icon=out],[data-icon=right],[data-icon=left]) path {
   animation:arrow-pass .36s ease-out
 }
 [data-motion=full] .quick a:hover svg:last-child {transform:none}

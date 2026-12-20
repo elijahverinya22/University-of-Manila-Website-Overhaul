@@ -71,12 +71,18 @@ function CollegeDetail({ college }) {
   const [unitIdx, setUnitIdx] = useState(0)
   const [tab, setTab] = useState('overview')
   const [lightboxIdx, setLightboxIdx] = useState(null)
+  const [openMajors, setOpenMajors] = useState({})
 
   useEffect(() => {
     setUnitIdx(0)
     setTab('overview')
     setLightboxIdx(null)
+    setOpenMajors({})
   }, [college.slug])
+
+  const toggleMajors = (key) => {
+    setOpenMajors((prev) => ({ ...prev, [key]: !prev[key] }))
+  }
 
   const hasSharedCore =
     college.units.length > 1 &&
@@ -193,11 +199,11 @@ function CollegeDetail({ college }) {
               className={`cp-logo${isOpaqueLogo ? ' is-opaque' : ''}`}
               src={college.logo}
               alt=""
-              width="78"
-              height="78"
+              width="90"
+              height="90"
             />
             <div className="cp-title-group">
-              <h1>{college.name}</h1>
+              <h1 className={college.name.length > 36 ? 'is-long-title' : undefined}>{college.name}</h1>
               <p className="cp-meta-line">
                 <span>{college.level}</span>
                 {college.founded && <><span className="cp-meta-dot" aria-hidden="true">·</span><span>Established {college.founded}</span></>}
@@ -207,7 +213,7 @@ function CollegeDetail({ college }) {
 
           <div className="cp-facts">
             {college.recognition && (
-              <div className="cp-fact">
+              <div className="cp-fact cp-fact-card">
                 <button
                   type="button"
                   className="cp-badge-btn"
@@ -225,14 +231,14 @@ function CollegeDetail({ college }) {
             )}
 
             {office && (
-              <div className="cp-fact cp-fact-office">
+              <div className="cp-fact cp-fact-card cp-fact-office">
                 <div className="cp-fact-body">
                   <span className="cp-fact-label">College Office</span>
                   <strong>{office.title}</strong>
-                  <div className="cp-office-row"><Icon name="pin" size={17} /><span>{office.location}</span></div>
-                  <div className="cp-office-row"><Icon name="phone" size={17} /><PhoneLinks phone={office.phone} /></div>
+                  <div className="cp-office-row"><Icon name="pin" size={18} /><span>{office.location}</span></div>
+                  <div className="cp-office-row"><Icon name="phone" size={18} /><PhoneLinks phone={office.phone} /></div>
                   <a className="cp-inline-link" href={`#directory/${college.officeIndex}`}>
-                    Office Directory <Icon size={15} />
+                    Office Directory <Icon size={16} />
                   </a>
                 </div>
               </div>
@@ -293,31 +299,50 @@ function CollegeDetail({ college }) {
         </div>
       </header>
 
-      {/* Priority Section: Programs Offered — standalone course blocks BEFORE Overview & Heritage */}
+      {/* Priority Section: Program(s) Offered — structured stationary course blocks BEFORE Overview & Heritage */}
       {allPrograms.length > 0 && (
-        <div className="cp-programs-section" aria-label="Programs offered">
+        <div className="cp-programs-section" aria-label={allPrograms.length === 1 ? 'Program offered' : 'Programs offered'}>
           <div className="cp-programs-head">
-            <span className="eyebrow">Academic Programs</span>
-            <h2>Programs Offered</h2>
+            <span className="eyebrow">{allPrograms.length === 1 ? 'Academic Program' : 'Academic Programs'}</span>
+            <h2>{allPrograms.length === 1 ? 'Program Offered' : 'Programs Offered'}</h2>
           </div>
           <div className={`cp-program-grid ${allPrograms.length === 1 ? 'count-1' : allPrograms.length === 2 ? 'count-2' : 'count-multi'}`}>
-            {allPrograms.map((deg) => {
+            {allPrograms.map((deg, idx) => {
               const { label, description } = formatDuration(deg)
+              const key = `${deg.unitTitle || ''}-${deg.name}`
+              const hasMajors = (deg.majors?.length || 0) > 0
               const hasManyMajors = (deg.majors?.length || 0) >= 5
+              const isExpanded = !!openMajors[key]
               return (
-                <article className={`cp-program-card${deg.majors?.length ? ' has-majors' : ''}`} key={`${deg.unitTitle || ''}-${deg.name}`}>
+                <article className={`cp-program-card${hasMajors ? ' has-majors' : ''}${isExpanded ? ' is-open' : ''}`} key={key}>
                   <div className="cp-program-top">
-                    {deg.unitTitle && <span className="cp-program-unit">{deg.unitTitle}</span>}
+                    <div className="cp-program-id">
+                      <span className="cp-program-icon" aria-hidden="true"><Icon name="cap" size={18} /></span>
+                      <span className="cp-program-num">{String(idx + 1).padStart(2, '0')}</span>
+                      {deg.unitTitle && <span className="cp-program-unit">{deg.unitTitle}</span>}
+                    </div>
                     {label && <span className="cp-duration-pill">{label}</span>}
                   </div>
                   <h3>{deg.name}</h3>
                   {description && <p className="cp-program-note">{description}</p>}
-                  {deg.majors?.length > 0 && (
-                    <div className="cp-majors">
-                      <span className="cp-majors-label">Majors ({deg.majors.length})</span>
-                      <ul className={hasManyMajors ? 'is-two-col' : undefined}>
-                        {deg.majors.map((m) => <li key={m}>{m}</li>)}
-                      </ul>
+                  {hasMajors && (
+                    <div className="cp-majors-wrap">
+                      <button
+                        type="button"
+                        className="cp-majors-toggle"
+                        aria-expanded={isExpanded}
+                        onClick={() => toggleMajors(key)}
+                      >
+                        <span>{isExpanded ? 'Hide Majors' : `View Majors (${deg.majors.length})`}</span>
+                        <Icon name="down" size={16} />
+                      </button>
+                      <div className={`cp-majors-drawer${isExpanded ? ' is-open' : ''}`}>
+                        <div className="cp-majors-inner">
+                          <ul className={hasManyMajors ? 'is-two-col' : undefined}>
+                            {deg.majors.map((m) => <li key={m}>{m}</li>)}
+                          </ul>
+                        </div>
+                      </div>
                     </div>
                   )}
                 </article>
@@ -384,7 +409,7 @@ function CollegeDetail({ college }) {
           {activeTab === 'overview' && (
             <article className="cp-prose-col">
               <h2>Overview & Heritage</h2>
-              <div className="cp-prose">
+              <div className={`cp-prose cp-prose-card${unit.about.length >= 2 ? ' is-two-col' : ''}`}>
                 {unit.about.map((para, i) => <p key={i}>{para}</p>)}
               </div>
             </article>
@@ -490,12 +515,12 @@ function CollegeDetail({ college }) {
       </div>
 
       <nav className="college-pager" aria-label="Browse other colleges">
-        <a className="college-pager-link" href={`#colleges/${prev.slug}`}>
+        <a className="college-pager-link" href={`#colleges/${prev.slug}`} title={prev.name}>
           <span className="eyebrow"><Icon name="left" size={14} /> Previous College</span>
           <strong>{prev.name}</strong>
         </a>
-        <a className="btn btn-ghost" href="#colleges">All Colleges & Schools</a>
-        <a className="college-pager-link is-next" href={`#colleges/${next.slug}`}>
+        <a className="btn btn-ghost college-pager-all" href="#colleges">All Colleges & Schools</a>
+        <a className="college-pager-link is-next" href={`#colleges/${next.slug}`} title={next.name}>
           <span className="eyebrow">Next College <Icon name="right" size={14} /></span>
           <strong>{next.name}</strong>
         </a>
