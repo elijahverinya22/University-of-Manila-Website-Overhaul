@@ -31,7 +31,7 @@ function PhoneLinks({ phone }) {
 
 function PortraitCard({ leader, photoIndex, onOpen, compact }) {
   return (
-    <figure className={`cp-portrait-card${compact ? ' is-compact' : ''}`}>
+    <figure className={`cp-portrait-frame${compact ? ' is-compact' : ''}`}>
       {leader.photo ? (
         <button
           type="button"
@@ -40,15 +40,22 @@ function PortraitCard({ leader, photoIndex, onOpen, compact }) {
           aria-label={`Enlarge portrait of ${leader.name}`}
         >
           <img src={leader.photo} alt={leader.name} />
-          <span className="photo-cue" aria-hidden="true"><Icon name="expand" size={16} /></span>
+          <span className="cp-portrait-scrim" aria-hidden="true" />
+          <span className="photo-cue cp-portrait-cue" aria-hidden="true"><Icon name="expand" size={16} /></span>
+          <span className="cp-portrait-caption">
+            <strong>{leader.name}</strong>
+            <small>{leader.role}</small>
+          </span>
         </button>
       ) : (
-        <div className="cp-portrait-monogram" aria-hidden="true">{initials(leader.name)}</div>
+        <div className="cp-portrait-monogram" aria-hidden="true">
+          <span>{initials(leader.name)}</span>
+          <div className="cp-portrait-caption">
+            <strong>{leader.name}</strong>
+            <small>{leader.role}</small>
+          </div>
+        </div>
       )}
-      <figcaption>
-        <strong>{leader.name}</strong>
-        <small>{leader.role}</small>
-      </figcaption>
     </figure>
   )
 }
@@ -122,18 +129,20 @@ function CollegeDetail({ college }) {
 
   const leaderCount = college.leaders.length
   const isOpaqueLogo = /\.(jpe?g)$/i.test(college.logo)
+  const isOfficialBanner = /\/banner-/i.test(college.banner)
 
   return (
     <div className="cp-page-wrap">
-      {/* Full-bleed top banner matching the homepage hero width */}
+      {/* Full-bleed uncropped top banner with subtle green atmospheric left scrim */}
       <div className="cp-top-banner">
         <button
           type="button"
-          className="cp-top-banner-btn"
+          className={`cp-top-banner-btn${isOfficialBanner ? '' : ' is-photo'}`}
           onClick={() => setLightboxIdx(bannerIndex)}
           aria-label={`Enlarge ${college.name} official banner`}
         >
           <img src={college.banner} alt={`${college.name} official banner`} fetchPriority="high" />
+          <span className="cp-top-banner-scrim" aria-hidden="true" />
           <span className="photo-cue" aria-hidden="true"><Icon name="expand" size={16} /></span>
         </button>
       </div>
@@ -145,24 +154,25 @@ function CollegeDetail({ college }) {
       </nav>
 
       <section className="page cp-page">
-      {/* Above-the-Fold Split Hero — Dean/Principal anchored right at the top */}
+      {/* Above-the-Fold Split Hero — Logo beside title, Established below title, editorial portraits right */}
       <header className={`cp-hero${leaderCount >= 2 ? ' is-multi' : ''}`}>
         <div className="cp-hero-main">
-          <div className="cp-kicker">
+          <div className="cp-title-row">
             <img
               className={`cp-logo${isOpaqueLogo ? ' is-opaque' : ''}`}
               src={college.logo}
               alt=""
-              width="68"
-              height="68"
+              width="78"
+              height="78"
             />
-            <div className="cp-kicker-text">
-              <span>{college.level}</span>
-              {college.founded && <><span aria-hidden="true">·</span><span>Est. {college.founded}</span></>}
+            <div className="cp-title-group">
+              <h1>{college.name}</h1>
+              <p className="cp-meta-line">
+                <span>{college.level}</span>
+                {college.founded && <><span aria-hidden="true">·</span><span>Established {college.founded}</span></>}
+              </p>
             </div>
           </div>
-
-          <h1>{college.name}</h1>
 
           <div className="cp-facts">
             {college.recognition && (
@@ -195,14 +205,6 @@ function CollegeDetail({ college }) {
                   </a>
                 </div>
               </div>
-            )}
-          </div>
-
-          <div className="cp-actions">
-            {college.level === 'Basic Education' ? (
-              <a className="btn btn-solid" href={`#directory/${college.officeIndex}`}>Contact the Principal <Icon size={18} /></a>
-            ) : (
-              <a className="btn btn-solid" href="#admissions">Plan Enrollment <Icon size={18} /></a>
             )}
           </div>
         </div>
@@ -428,13 +430,6 @@ function CollegeDetail({ college }) {
                   <li key={career}>{career}</li>
                 ))}
               </ul>
-              <div className="callout-bar" style={{ marginTop: 36 }}>
-                <div>
-                  <h3>Ready to Join {college.shortName}?</h3>
-                  <p>Review admission requirements, estimate tuition, and prepare your documents.</p>
-                </div>
-                <a className="btn btn-solid" href="#admissions">Plan Enrollment <Icon size={18} /></a>
-              </div>
             </div>
           )}
         </div>
