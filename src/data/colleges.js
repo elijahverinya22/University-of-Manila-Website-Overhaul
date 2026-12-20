@@ -27,7 +27,7 @@ export const colleges = [
     founded: 'July 1, 1923',
     officeIndex: 10,
     banner: img('banner-education.jpg'),
-    logo: img('logo-education.jpg'),
+    logo: img('logo-education.png'),
     recognition: PACUCOA,
     leaders: [
       {
