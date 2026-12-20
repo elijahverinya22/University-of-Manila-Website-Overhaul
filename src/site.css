@@ -535,7 +535,7 @@ progress {width:100%;height:14px;accent-color:var(--green);margin-top:19px}
   color:var(--green-bright);
 }
 .cp-fact-body strong {
-  font:700 1.16rem/1.25 var(--f-serif);color:var(--green);
+  font:700 1.16rem/1.25 var(--f-serif);color:var(--green);text-wrap:balance;
 }
 .cp-fact-body small {font-size:.92rem;line-height:1.42;color:var(--dim)}
 .cp-office-loc {
@@ -559,7 +559,17 @@ progress {width:100%;height:14px;accent-color:var(--green);margin-top:19px}
 /* Prominent Top-Right Leadership Portraits */
 .cp-hero-leaders {min-width:0}
 .cp-leaders-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.cp-leaders-trio {display:grid;gap:16px}
+.cp-leaders-trio {display:grid;gap:14px}
+.cp-leader-bar {
+  display:flex;align-items:center;gap:14px;padding:14px 16px;
+  border:1px solid var(--line);border-radius:12px;background:#fffbf2;
+}
+.cp-leader-bar-badge {
+  width:56px;height:56px;border-radius:50%;flex:none;background:var(--green);color:var(--accent);
+  display:grid;place-items:center;font:700 1.3rem/1 var(--f-display);
+}
+.cp-leader-bar strong {display:block;font:700 1.18rem/1.22 var(--f-serif);color:var(--green)}
+.cp-leader-bar small {display:block;font-size:.9rem;line-height:1.35;color:var(--dim);margin-top:2px}
 .cp-leaders-sub {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .cp-portrait-card {
   margin:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;

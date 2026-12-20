@@ -210,11 +210,21 @@ function CollegeDetail({ college }) {
           )}
           {leaderCount >= 3 && (
             <div className="cp-leaders-trio">
-              <PortraitCard
-                leader={college.leaders[0]}
-                photoIndex={leaderPhotoIndex[0]}
-                onOpen={setLightboxIdx}
-              />
+              {college.leaders[0].photo ? (
+                <PortraitCard
+                  leader={college.leaders[0]}
+                  photoIndex={leaderPhotoIndex[0]}
+                  onOpen={setLightboxIdx}
+                />
+              ) : (
+                <div className="cp-leader-bar">
+                  <div className="cp-leader-bar-badge" aria-hidden="true">{initials(college.leaders[0].name)}</div>
+                  <div>
+                    <strong>{college.leaders[0].name}</strong>
+                    <small>{college.leaders[0].role}</small>
+                  </div>
+                </div>
+              )}
               <div className="cp-leaders-sub">
                 {college.leaders.slice(1).map((leader, idx) => (
                   <PortraitCard
