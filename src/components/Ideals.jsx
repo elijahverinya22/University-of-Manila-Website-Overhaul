@@ -4,7 +4,10 @@ import { aboutUsData } from '../data/institutional.js'
 import { useInView } from '../hooks/useInView.js'
 import { useScrollHighlight } from '../hooks/useScrollHighlight.js'
 import { highlighted } from './highlighted.jsx'
-import { Icon, Lightbox } from './UI.jsx'
+import { Icon, Lightbox, Reveal, SlidingTabs } from './UI.jsx'
+
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI']
+const VALUE_INITIALS = ['C', 'A', 'I', 'P']
 
 export default function Ideals() {
   const marquee = useRef(null)
@@ -16,10 +19,13 @@ export default function Ideals() {
   }, [])
   const [paused, setPaused] = useState(false)
   const [openLetter, setOpenLetter] = useState('A')
+  const [activeSymbol, setActiveSymbol] = useState(0)
+  const [activeValue, setActiveValue] = useState(0)
   const [adminTab, setAdminTab] = useState(aboutUsData.administrationGroups[0].id)
   const [lightboxIdx, setLightboxIdx] = useState(null)
   const [ref, inView] = useInView()
   const ledeRef = useScrollHighlight()
+  const philoRef = useScrollHighlight()
 
   const lightboxPhotos = [
     ...aboutUsData.featuredLeaders.map((l) => ({
@@ -39,27 +45,109 @@ export default function Ideals() {
     },
   ]
 
+  const adminTabs = aboutUsData.administrationGroups.map((g) => ({
+    id: g.id,
+    label: `${g.label} (${g.members.length})`,
+  }))
+
   const activeGroup =
     aboutUsData.administrationGroups.find((g) => g.id === adminTab) ||
     aboutUsData.administrationGroups[0]
+
+  const currentSymbol = aboutUsData.sealSymbols[activeSymbol] || aboutUsData.sealSymbols[0]
 
   const jumpTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
 
   return (
     <div className="about-page">
-      {/* Preserved Signature Vision, Mission (ACE), Core Values Marquee & Why UM */}
-      <section id="ideals" className={`ideals${inView ? ' in-view' : ''}`} ref={ref} aria-labelledby="ideals-title">
-        <div className="section-head">
-          <span className="eyebrow" style={{ color: '#f0df9e', marginBottom: 12 }}>About the University of Manila</span>
-          <h1 id="ideals-title" className="display">We ACE<br />it together.</h1>
-          <p className="lede" ref={ledeRef}>{highlighted(university.vision, ['accessible to all'], true)}</p>
-          <div className="about-quick-nav" role="navigation" aria-label="About Us sections">
-            <button type="button" onClick={() => jumpTo('about-philosophy')}>Philosophy & Motto</button>
-            <button type="button" onClick={() => jumpTo('about-seal')}>University Seal</button>
-            <button type="button" onClick={() => jumpTo('about-objectives')}>Objectives</button>
-            <button type="button" onClick={() => jumpTo('about-policy')}>Quality Policy & Map</button>
-            <button type="button" onClick={() => jumpTo('about-admin')}>Administration</button>
+      {/* 1. Opening Editorial Masthead & Philosophy / Motto */}
+      <section className="page about-opening" id="about-philosophy" aria-labelledby="about-title">
+        <div className="about-masthead-grid">
+          <div className="about-masthead-copy">
+            <span className="eyebrow about-eyebrow-dark">About the University of Manila</span>
+            <h1 id="about-title" className="display about-hero-title">About the<br />University of Manila</h1>
+            <div className="about-motto-callout">
+              <span className="eyebrow">University Motto</span>
+              <strong>{aboutUsData.motto}</strong>
+            </div>
+            <div className="about-quick-nav about-quick-nav-light" role="navigation" aria-label="About Us sections">
+              <button type="button" onClick={() => jumpTo('about-philosophy')}>Philosophy &amp; Motto</button>
+              <button type="button" onClick={() => jumpTo('about-seal')}>University Seal</button>
+              <button type="button" onClick={() => jumpTo('ideals')}>Vision &amp; Mission (ACE)</button>
+              <button type="button" onClick={() => jumpTo('about-objectives')}>Objectives</button>
+              <button type="button" onClick={() => jumpTo('about-values')}>Core Values</button>
+              <button type="button" onClick={() => jumpTo('about-policy')}>Quality Policy &amp; Map</button>
+              <button type="button" onClick={() => jumpTo('about-admin')}>Administration</button>
+            </div>
           </div>
+
+          <aside className="about-philo-monolith" aria-label="Philosophy of Education">
+            <span className="about-philo-quote-mark" aria-hidden="true">“</span>
+            <span className="eyebrow">Philosophy of Education</span>
+            <blockquote ref={philoRef}>
+              {highlighted(aboutUsData.philosophy, ['love of country (Patria)', 'Love of Science (Scientia)', 'Love of Virtue (Virtus)'], true)}
+            </blockquote>
+            <div className="about-motto-meta">
+              <a className="cp-inline-link" href="#story">Explore Our History <Icon size={16} /></a>
+              <a className="cp-inline-link" href="#research">Research &amp; Publications <Icon size={16} /></a>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      {/* 2. Interactive University Seal & Symbolism Stage */}
+      <section className="about-band about-band-parchment" id="about-seal" aria-labelledby="about-seal-title">
+        <div className="about-seal-grid">
+          <div className="about-seal-lead">
+            <span className="eyebrow about-eyebrow-dark">Emblem &amp; Heritage</span>
+            <h2 id="about-seal-title">The University Seal</h2>
+            <div className="about-seal-stage" aria-live="polite">
+              <div className="about-seal-ring" aria-hidden="true" />
+              <div className="about-seal-ring is-outer" aria-hidden="true" />
+              <img src={seal} alt="Official seal of the University of Manila" width="210" height="210" />
+              <div className="about-seal-spotlight" key={currentSymbol.symbol}>
+                <span className="about-seal-roman">{ROMAN[activeSymbol]}</span>
+                <div>
+                  <strong>{currentSymbol.symbol}</strong>
+                  <p>{currentSymbol.meaning}</p>
+                </div>
+              </div>
+            </div>
+            <p className="about-seal-intro">{aboutUsData.sealIntro}</p>
+          </div>
+
+          <div className="about-symbol-ledger" role="list" aria-label="Seal symbolism">
+            {aboutUsData.sealSymbols.map((item, i) => {
+              const isActive = activeSymbol === i
+              return (
+                <button
+                  type="button"
+                  role="listitem"
+                  key={item.symbol}
+                  className={`about-symbol-row${isActive ? ' is-active' : ''}`}
+                  aria-pressed={isActive}
+                  onMouseEnter={() => setActiveSymbol(i)}
+                  onFocus={() => setActiveSymbol(i)}
+                  onClick={() => setActiveSymbol(i)}
+                >
+                  <span className="about-symbol-num" aria-hidden="true">{ROMAN[i]}</span>
+                  <span className="about-symbol-copy">
+                    <strong>{item.symbol}</strong>
+                    <span>{item.meaning}</span>
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Signature Vision, Mission (ACE), Core Values Marquee & Why UM */}
+      <section id="ideals" className={`ideals about-ideals-center${inView ? ' in-view' : ''}`} ref={ref} aria-labelledby="ideals-title">
+        <div className="section-head">
+          <span className="eyebrow" style={{ color: '#f0df9e', marginBottom: 12 }}>Vision &amp; Mission</span>
+          <h2 id="ideals-title" className="display">We ACE<br />it together.</h2>
+          <p className="lede" ref={ledeRef}>{highlighted(university.vision, ['accessible to all'], true)}</p>
         </div>
 
         <div className="ace" role="group" aria-label="Our mission">
@@ -91,133 +179,107 @@ export default function Ideals() {
 
         <div className="why-grid">
           {whyUM.map((w, i) => (
-            <article key={w.title} className="why-card" style={{ '--d': `${i * 120}ms` }}>
+            <article key={w.title} className="why-card" style={{ '--d': `${i * 95}ms` }}>
               <h3>{w.title}</h3>
               <p>{w.text}</p>
             </article>
           ))}
-          <article className="why-card accred" style={{ '--d': '360ms' }}>
+          <article className="why-card accred" style={{ '--d': '285ms' }}>
             <h3>Accredited</h3>
             <p>{university.accreditation.join(' and ')}</p>
           </article>
         </div>
       </section>
 
-      {/* Philosophy of Education & Motto */}
-      <section className="page about-section" id="about-philosophy">
-        <div className="about-philo-grid">
-          <div className="about-philo-card">
-            <span className="eyebrow">Philosophy of Education</span>
-            <blockquote>{aboutUsData.philosophy}</blockquote>
+      {/* 4. Institutional Objectives — Editorial Broadsheet Ledger */}
+      <section className="about-band about-band-paper" id="about-objectives" aria-labelledby="about-obj-title">
+        <div className="about-obj-layout">
+          <div className="about-obj-lead">
+            <span className="eyebrow about-eyebrow-dark">Direction &amp; Purpose</span>
+            <h2 id="about-obj-title">Institutional Objectives</h2>
+            <p>{aboutUsData.objectivesIntro}</p>
           </div>
-          <div className="about-motto-card">
-            <span className="eyebrow">University Motto</span>
-            <strong>{aboutUsData.motto}</strong>
-            <div className="about-motto-meta">
-              <a className="cp-inline-link" href="#story">Explore Our History <Icon size={16} /></a>
-              <a className="cp-inline-link" href="#research">Research & Publications <Icon size={16} /></a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* University Seal & Symbolism */}
-      <section className="page about-section" id="about-seal">
-        <div className="about-seal-grid">
-          <div className="about-seal-lead">
-            <span className="eyebrow">Emblem & Heritage</span>
-            <h2>The University Seal</h2>
-            <div className="about-seal-img-wrap">
-              <img src={seal} alt="Official seal of the University of Manila" width="180" height="180" />
-            </div>
-            <p>{aboutUsData.sealIntro}</p>
-          </div>
-          <div className="about-symbol-grid">
-            {aboutUsData.sealSymbols.map((item, i) => (
-              <article className="about-symbol-card" key={item.symbol}>
-                <span className="cp-rule-num">{String(i + 1).padStart(2, '0')}</span>
-                <div>
-                  <h3>{item.symbol}</h3>
-                  <p>{item.meaning}</p>
-                </div>
-              </article>
+          <Reveal as="ol" className="about-ledger reveal-stagger">
+            {aboutUsData.objectives.map((item, i) => (
+              <li className="about-ledger-row" key={i}>
+                <span className="about-ledger-num">{String(i + 1).padStart(2, '0')}</span>
+                <p>{item}</p>
+              </li>
             ))}
-          </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* Institutional Objectives */}
-      <section className="page about-section" id="about-objectives">
-        <div className="about-section-head">
-          <span className="eyebrow">Direction & Purpose</span>
-          <h2>Institutional Objectives</h2>
-          <p>{aboutUsData.objectivesIntro}</p>
-        </div>
-        <ol className="cp-rule-grid">
-          {aboutUsData.objectives.map((item, i) => (
-            <li className="cp-rule-item" key={i}>
-              <span className="cp-rule-num">{String(i + 1).padStart(2, '0')}</span>
-              <p>{item}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* Core Values Breakdown */}
-      <section className="page about-section" id="about-values">
-        <div className="about-section-head">
+      {/* 5. Our Core Values — ACE-Inspired Interactive 4-Pillar Deck */}
+      <section className="about-band about-band-pine" id="about-values" aria-labelledby="about-values-title">
+        <div className="about-section-head about-head-light">
           <span className="eyebrow">Patria · Scientia · Virtus</span>
-          <h2>Our Core Values</h2>
+          <h2 id="about-values-title">Our Core Values</h2>
           <p>{aboutUsData.coreValuesIntro}</p>
         </div>
-        <div className="sch-card-grid cols-2">
-          {aboutUsData.coreValues.map((cv, i) => (
-            <article className="sch-card" key={cv.title}>
-              <span className="cp-program-num">{String(i + 1).padStart(2, '0')}</span>
-              <h3>{cv.title}</h3>
-              <p>{cv.detail}</p>
-            </article>
-          ))}
+        <div className="about-pillars-deck" role="group" aria-label="University of Manila Core Values">
+          {aboutUsData.coreValues.map((cv, i) => {
+            const isActive = activeValue === i
+            return (
+              <button
+                type="button"
+                key={cv.title}
+                aria-pressed={isActive}
+                className={`about-pillar-card${isActive ? ' is-open' : ''}`}
+                onClick={() => setActiveValue(i)}
+                onMouseEnter={() => setActiveValue(i)}
+              >
+                <span className="about-pillar-glyph" aria-hidden="true">{VALUE_INITIALS[i]}</span>
+                <div className="about-pillar-top">
+                  <span className="about-pillar-num">{String(i + 1).padStart(2, '0')}</span>
+                  <h3>{cv.title}</h3>
+                </div>
+                <p>{cv.detail}</p>
+              </button>
+            )
+          })}
         </div>
       </section>
 
-      {/* Quality Policy & Campus Map */}
-      <section className="page about-section" id="about-policy">
-        <div className="about-media-grid">
-          <figure className="about-doc-card">
+      {/* 6. Quality Policy & Campus Map — Curated Archival Folio */}
+      <section className="about-band about-band-parchment" id="about-policy" aria-label="Quality Policy and Campus Map">
+        <Reveal className="about-media-grid reveal-stagger">
+          <figure className="about-doc-card about-folio-frame">
             <button type="button" className="about-doc-btn is-portrait" onClick={() => setLightboxIdx(2)} aria-label="Enlarge Quality Policy">
-              <img src={aboutUsData.qualityPolicyImage} alt="University of Manila Quality Policy" loading="lazy" />
+              <span className="about-folio-mat">
+                <img src={aboutUsData.qualityPolicyImage} alt="University of Manila Quality Policy" loading="lazy" />
+              </span>
               <span className="photo-cue" aria-hidden="true"><Icon name="expand" size={16} /></span>
             </button>
             <figcaption>
-              <span className="eyebrow">Standards</span>
+              <span className="eyebrow about-eyebrow-dark">Standards</span>
               <h3>Quality Policy</h3>
               <p>Click to view and zoom the official University of Manila Quality Policy document.</p>
             </figcaption>
           </figure>
 
-          <figure className="about-doc-card">
+          <figure className="about-doc-card about-folio-frame is-wide">
             <button type="button" className="about-doc-btn is-landscape" onClick={() => setLightboxIdx(3)} aria-label="Enlarge Campus Map">
               <img src={aboutUsData.campusMapImage} alt="University of Manila Campus Map" loading="lazy" />
               <span className="photo-cue" aria-hidden="true"><Icon name="expand" size={16} /></span>
             </button>
             <figcaption>
-              <span className="eyebrow">Sampaloc, Manila</span>
+              <span className="eyebrow about-eyebrow-dark">Sampaloc, Manila</span>
               <h3>Campus Map</h3>
               <p>Locate the Main Building, Annex Building, Noli-Fili Building, ABE Building, and campus facilities.</p>
             </figcaption>
           </figure>
-        </div>
+        </Reveal>
       </section>
 
-      {/* University Administration */}
-      <section className="page about-section" id="about-admin">
+      {/* 7. University Administration & Contact */}
+      <section className="about-band about-band-paper about-admin-band" id="about-admin" aria-labelledby="about-admin-title">
         <div className="about-section-head">
-          <span className="eyebrow">Governance & Leadership</span>
-          <h2>The University of Manila Administration</h2>
+          <span className="eyebrow about-eyebrow-dark">Governance &amp; Leadership</span>
+          <h2 id="about-admin-title">The University of Manila Administration</h2>
         </div>
 
-        <div className="about-leaders-duo">
+        <Reveal className="about-leaders-duo reveal-stagger">
           {aboutUsData.featuredLeaders.map((leader, idx) => (
             <figure className="cp-portrait-frame about-leader-frame" key={leader.name}>
               <button
@@ -236,33 +298,26 @@ export default function Ideals() {
               </button>
             </figure>
           ))}
-        </div>
+        </Reveal>
 
-        <div className="cp-tabs" role="tablist" aria-label="Administration directory categories" style={{ marginTop: 34 }}>
-          {aboutUsData.administrationGroups.map((g) => (
-            <button
-              key={g.id}
-              type="button"
-              role="tab"
-              aria-selected={adminTab === g.id}
-              className={`cp-tab${adminTab === g.id ? ' is-active' : ''}`}
-              onClick={() => setAdminTab(g.id)}
-            >
-              {g.label} ({g.members.length})
-            </button>
-          ))}
-        </div>
+        <SlidingTabs
+          tabs={adminTabs}
+          active={adminTab}
+          onChange={setAdminTab}
+          label="Administration directory categories"
+          style={{ marginTop: 38 }}
+        />
 
-        <div className="about-admin-grid" role="tabpanel" key={activeGroup.id}>
+        <div className="about-nameplates cp-tabpanel" role="tabpanel" key={activeGroup.id}>
           {activeGroup.members.map((m) => (
-            <article className="about-admin-card" key={`${m.name}-${m.role}`}>
+            <article className="about-nameplate" key={`${m.name}-${m.role}`}>
               <h3>{m.name}</h3>
               <p>{m.role}</p>
             </article>
           ))}
         </div>
 
-        <div className="about-contact-strip">
+        <div className="about-contact-banner">
           <div>
             <span className="eyebrow">Contact Information</span>
             <h3>The University of Manila</h3>
