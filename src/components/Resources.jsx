@@ -27,7 +27,7 @@ export function Directory({ detail }) {
   const office = /^\d+$/.test(detail) ? offices[detail] : undefined
   const rows = office ? [office] : offices.filter(o => matches(q, o.title, o.location, o.topic))
   return <section className="page">
-    <PageTitle title="Office Directory">Find the people who handle your request.</PageTitle>
+    <PageTitle title="Office Directory" />
     {office ? <a className="text-btn" href="#directory" onClick={() => setQ('')}><Icon name="left" /> All Offices</a> :
       <Field label="Search offices" value={q} setValue={setQ} placeholder="Registrar, tuition, library…" />}
     <p className="hint" role="status">{rows.length} {rows.length === 1 ? 'office' : 'offices'} · <a href="#services">View all student services</a></p>
@@ -45,7 +45,7 @@ export function Services() {
     .map(s => ({ ...s, office: offices[s.officeIndex] }))
     .filter(s => matches(q, s.office.title, s.tag, s.summary, s.office.location, s.office.topic))
   return <section className="page">
-    <PageTitle title="Student Services">Everything you need in one place — office details, services, locations, and direct numbers.</PageTitle>
+    <PageTitle title="Student Services" />
     <div className="split finder">
       <Field label="Filter student services" value={q} setValue={setQ} placeholder="Filter: library, tuition, clinic, guidance…" />
       <a href="#students" className="text-btn">Student Life & Programs <Icon /></a>
@@ -176,7 +176,7 @@ function EventCard({ event, onOpen, lightboxOpen }) {
 export function CurrentStudents() {
   const [lightbox, setLightbox] = useState(null)
   return <section className="page inst-page">
-    <PageTitle title="Students">Student development, Campus Events, and academic support supervised by the Office of Student Affairs.</PageTitle>
+    <PageTitle title="Students" />
     <div className="actions" style={{ marginTop: 0, marginBottom: 40 }}>
       <a className="btn btn-solid" href="#services">All Student Services <Icon /></a>
       <button type="button" className="btn btn-ghost" onClick={() => document.getElementById('campus-events')?.scrollIntoView({ behavior: 'smooth' })}>Campus Events</button>
@@ -188,7 +188,6 @@ export function CurrentStudents() {
       <div className="events-heading">
         <h2>UManian’s Life</h2>
         <span className="heading-rule" aria-hidden="true" />
-        <p className="hint" style={{ marginTop: 12 }}>Photos advance smoothly one by one. Use the arrows or dots to browse, or click any photo to enlarge and zoom.</p>
       </div>
       <div className="event-stack">
         {campusEvents.map(ev => (
@@ -207,7 +206,6 @@ export function CurrentStudents() {
       <div className="about-section-head about-head-light">
         <span className="eyebrow">Holistic Formation</span>
         <h2>Student Development Programs</h2>
-        <p>Recognizing the full potential of every UManian through holistic campus life.</p>
       </div>
       <Reveal className="pillar-grid is-dark reveal-stagger">
         {studentPrograms.map((p, i) => <article className="pillar-card is-dark" key={p.title}>

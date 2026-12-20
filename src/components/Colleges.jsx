@@ -567,9 +567,7 @@ export default function Colleges({ college }) {
   return (
     <section className="page">
       <div className="colleges-page-head">
-        <PageTitle title="Colleges & Schools">
-          Explore all 10 academic units of the University of Manila — their heritage, leadership, graduate attributes, outcomes, and degree offerings.
-        </PageTitle>
+        <PageTitle title="Colleges & Schools" />
         <div className="colleges-count-badge" aria-label={`${colleges.length} academic units`}>
           <strong>{colleges.length}</strong>
           <span>Academic Units</span>

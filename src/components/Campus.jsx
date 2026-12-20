@@ -38,7 +38,7 @@ export default function Campus() {
   }
 
   return <section className="page">
-    <PageTitle title="Sampaloc, Up Close">Explore the buildings and student life at UM.</PageTitle>
+    <PageTitle title="Sampaloc, Up Close" />
     <div ref={gallery} className="scenes gallery">{campus.map((s,i)=><button key={s.src} onClick={e=>open(i,e.currentTarget)}>
       <div className="photo-frame">
         <img src={s.src} alt={s.alt} loading="lazy"/>

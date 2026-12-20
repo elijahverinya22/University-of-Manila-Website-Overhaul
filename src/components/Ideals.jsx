@@ -8,6 +8,22 @@ import { Icon, Lightbox, Reveal, SlidingTabs } from './UI.jsx'
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI']
 const VALUE_INITIALS = ['C', 'A', 'I', 'P']
+const SEAL_IDEALS = [
+  { term: 'Patria', meaning: 'Love of country and fatherland' },
+  { term: 'Scientia', meaning: 'Pursuit of knowledge and wisdom' },
+  { term: 'Virtus', meaning: 'Commitment to moral virtue' },
+]
+
+function initials(name) {
+  return name
+    .replace(/\b(Dr|Atty|Prof|Engr|Ms|Mr)\.\s*/gi, '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .filter((w) => !['de', 'del', 'los', 'of', 'the', 'and'].includes(w.toLowerCase()))
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join('')
+}
 
 export default function Ideals() {
   const marquee = useRef(null)
@@ -19,7 +35,6 @@ export default function Ideals() {
   }, [])
   const [paused, setPaused] = useState(false)
   const [openLetter, setOpenLetter] = useState('A')
-  const [activeSymbol, setActiveSymbol] = useState(0)
   const [activeValue, setActiveValue] = useState(0)
   const [adminTab, setAdminTab] = useState(aboutUsData.administrationGroups[0].id)
   const [lightboxIdx, setLightboxIdx] = useState(null)
@@ -52,8 +67,6 @@ export default function Ideals() {
   const activeGroup =
     aboutUsData.administrationGroups.find((g) => g.id === adminTab) ||
     aboutUsData.administrationGroups[0]
-
-  const currentSymbol = aboutUsData.sealSymbols[activeSymbol] || aboutUsData.sealSymbols[0]
 
   const jumpTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
 
@@ -96,49 +109,38 @@ export default function Ideals() {
         </div>
       </section>
 
-      {/* 2. Interactive University Seal & Symbolism Stage */}
+      {/* 2. University Seal & Symbolism */}
       <section className="about-band about-band-parchment" id="about-seal" aria-labelledby="about-seal-title">
         <div className="about-seal-grid">
           <div className="about-seal-lead">
             <span className="eyebrow about-eyebrow-dark">Emblem &amp; Heritage</span>
             <h2 id="about-seal-title">The University Seal</h2>
-            <div className="about-seal-stage" aria-live="polite">
+            <div className="about-seal-stage">
               <div className="about-seal-ring" aria-hidden="true" />
               <div className="about-seal-ring is-outer" aria-hidden="true" />
               <img src={seal} alt="Official seal of the University of Manila" width="210" height="210" />
-              <div className="about-seal-spotlight" key={currentSymbol.symbol}>
-                <span className="about-seal-roman">{ROMAN[activeSymbol]}</span>
-                <div>
-                  <strong>{currentSymbol.symbol}</strong>
-                  <p>{currentSymbol.meaning}</p>
-                </div>
-              </div>
             </div>
-            <p className="about-seal-intro">{aboutUsData.sealIntro}</p>
+            <p className="about-seal-intro">The University of Manila seal embodies the trilogy of UM Ideals:</p>
+            <dl className="about-seal-ideals">
+              {SEAL_IDEALS.map((item) => (
+                <div key={item.term}>
+                  <dt>{item.term}</dt>
+                  <dd>{item.meaning}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
 
           <div className="about-symbol-ledger" role="list" aria-label="Seal symbolism">
-            {aboutUsData.sealSymbols.map((item, i) => {
-              const isActive = activeSymbol === i
-              return (
-                <button
-                  type="button"
-                  role="listitem"
-                  key={item.symbol}
-                  className={`about-symbol-row${isActive ? ' is-active' : ''}`}
-                  aria-pressed={isActive}
-                  onMouseEnter={() => setActiveSymbol(i)}
-                  onFocus={() => setActiveSymbol(i)}
-                  onClick={() => setActiveSymbol(i)}
-                >
-                  <span className="about-symbol-num" aria-hidden="true">{ROMAN[i]}</span>
-                  <span className="about-symbol-copy">
-                    <strong>{item.symbol}</strong>
-                    <span>{item.meaning}</span>
-                  </span>
-                </button>
-              )
-            })}
+            {aboutUsData.sealSymbols.map((item, i) => (
+              <article role="listitem" key={item.symbol} className="about-symbol-row">
+                <span className="about-symbol-num" aria-hidden="true">{ROMAN[i]}</span>
+                <div className="about-symbol-copy">
+                  <strong>{item.symbol}</strong>
+                  <span>{item.meaning}</span>
+                </div>
+              </article>
+            ))}
           </div>
         </div>
       </section>
@@ -147,7 +149,7 @@ export default function Ideals() {
       <section id="ideals" className={`ideals about-ideals-center${inView ? ' in-view' : ''}`} ref={ref} aria-labelledby="ideals-title">
         <div className="section-head">
           <span className="eyebrow" style={{ color: '#f0df9e', marginBottom: 12 }}>Vision &amp; Mission</span>
-          <h2 id="ideals-title" className="display">We ACE<br />it together.</h2>
+          <h2 id="ideals-title" className="display">We ACE it together.</h2>
           <p className="lede" ref={ledeRef}>{highlighted(university.vision, ['accessible to all'], true)}</p>
         </div>
 
@@ -275,7 +277,7 @@ export default function Ideals() {
 
       {/* 7. University Administration & Contact */}
       <section className="about-band about-band-paper about-admin-band" id="about-admin" aria-labelledby="about-admin-title">
-        <div className="about-section-head">
+        <div className="about-section-head about-admin-head">
           <span className="eyebrow about-eyebrow-dark">Governance &amp; Leadership</span>
           <h2 id="about-admin-title">The University of Manila Administration</h2>
         </div>
@@ -306,14 +308,22 @@ export default function Ideals() {
           active={adminTab}
           onChange={setAdminTab}
           label="Administration directory categories"
-          style={{ marginTop: 38 }}
+          className="about-admin-tabs"
+          style={{ marginTop: 42 }}
         />
 
-        <div className="about-nameplates cp-tabpanel" role="tabpanel" key={activeGroup.id}>
+        <div className="about-roster-grid cp-tabpanel" role="tabpanel" key={activeGroup.id}>
           {activeGroup.members.map((m) => (
-            <article className="about-nameplate" key={`${m.name}-${m.role}`}>
-              <h3>{m.name}</h3>
-              <p>{m.role}</p>
+            <article className="about-roster-card" key={`${m.name}-${m.role}`}>
+              <span className="about-roster-monogram" aria-hidden="true">{initials(m.name)}</span>
+              <div className="about-roster-copy">
+                <h3>{m.name}</h3>
+                <ul>
+                  {m.role.split(';').map((r) => r.trim()).filter(Boolean).map((roleLine) => (
+                    <li key={roleLine}>{roleLine}</li>
+                  ))}
+                </ul>
+              </div>
             </article>
           ))}
         </div>

@@ -243,7 +243,7 @@ export default function AdmissionsHelper({initial,tuitionOnly}){
     {done.length===type.requirements.length && <p className="celebrate" role="status"><Icon name="check"/> Checklist complete. Bring your documents to the Admissions Office to proceed with enrollment.</p>}
   </div>
   return <section className="page planner">
-    <div ref={heading} tabIndex={-1}><PageTitle title="Admission Planner">Prepare your requirements and explore tuition discounts before visiting the Admissions Office.</PageTitle></div>
+    <div ref={heading} tabIndex={-1}><PageTitle title="Admission Planner" /></div>
     <div className="split save-status"><span role="status">{persisted?'Progress saved on this device':'Storage unavailable. Print your checklist before leaving.'}</span>
       <button className="text-btn" onClick={()=>setReset(true)}>Reset Plan</button></div>
     <nav className="planner-nav" aria-label="Planning steps" style={{'--step':(step+1)/steps.length}}>

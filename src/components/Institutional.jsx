@@ -32,9 +32,7 @@ export function Research() {
     <section className="page inst-page">
       <div className="inst-hero-split">
         <div className="inst-hero-copy">
-          <PageTitle title="Research">
-            Scholarly inquiry, institutional publications, and research collaboration led by the Research and Development Center.
-          </PageTitle>
+          <PageTitle title="Research" />
           <div className="cp-prose cp-prose-card inst-monograph">
             {researchData.about.map((para, i) => <p key={i}>{para}</p>)}
           </div>
@@ -133,9 +131,7 @@ export function CommunityDevelopment() {
     <section className="page inst-page">
       <div className="inst-hero-split">
         <div className="inst-hero-copy">
-          <PageTitle title="Community Development">
-            Community Extension Services and Development (CESDEV) Program — extending education, literacy, and service beyond campus.
-          </PageTitle>
+          <PageTitle title="Community Development" />
           <div className="inst-vm-grid" style={{ marginTop: 18 }}>
             <article className="inst-vm-card is-accent">
               <span className="eyebrow">CESDEV Vision</span>
@@ -340,9 +336,7 @@ export function Linkages() {
 
   return (
     <section className="page inst-page">
-      <PageTitle title="Linkages">
-        Educational, cultural, government, and industry partnerships connecting University of Manila students to local and global opportunities.
-      </PageTitle>
+      <PageTitle title="Linkages" />
 
       <div className="cp-prose cp-prose-card is-two-col inst-monograph-top" style={{ marginBottom: 40 }}>
         {linkagesData.intro.map((para, i) => <p key={i}>{para}</p>)}
@@ -444,7 +438,6 @@ export function Linkages() {
         <div className="about-section-head">
           <span className="eyebrow about-eyebrow-dark">Career Outcomes</span>
           <h2>Alumni Success Stories</h2>
-          <p>Prepare for a successful future with programs designed by educators and industry experts. Click any spotlight to enlarge.</p>
         </div>
         <Reveal className="inst-alumni-grid reveal-stagger">
           {linkagesData.alumniStories.map((a, idx) => (
