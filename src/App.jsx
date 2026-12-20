@@ -6,12 +6,15 @@ import Timeline from './components/Timeline.jsx'
 import Ideals from './components/Ideals.jsx'
 import Campus from './components/Campus.jsx'
 import Programs from './components/Programs.jsx'
+import Colleges from './components/Colleges.jsx'
 import AdmissionsHelper from './components/AdmissionsHelper.jsx'
 import EventsCalendar from './components/EventsCalendar.jsx'
 import DevDataToggle from './components/DevDataToggle.jsx'
 import Footer from './components/Footer.jsx'
-import { Directory, Services, Visit } from './components/Resources.jsx'
+import Assistant from './components/Assistant.jsx'
+import { Directory, Services, CurrentStudents, Alumni, Visit } from './components/Resources.jsx'
 import { catalog, pages } from './data/explore.js'
+import { collegeById } from './data/colleges.js'
 import { useSaved } from './hooks/useSaved.js'
 
 export default function App() {
@@ -22,13 +25,14 @@ export default function App() {
   const [raw,detail] = hash.slice(1).split('/')
   const page = Object.hasOwn(pages,raw) ? raw : 'top'
   const program = page==='programs' && catalog.find(p=>p.id===detail)
+  const college = page==='colleges' && collegeById(detail)
   useEffect(()=>{
     const change = ()=>changeView('page', () => setHash(location.hash))
     window.addEventListener('hashchange',change)
     return ()=>window.removeEventListener('hashchange',change)
   },[])
   useLayoutEffect(()=>{
-    document.title=(program?.name||pages[page])+' | University of Manila'
+    document.title=(college?.name||program?.name||pages[page])+' | University of Manila'
     document.getElementById('main').focus({preventScroll:true})
     window.scrollTo({top:0,behavior:'instant'})
   },[hash])
@@ -38,19 +42,22 @@ export default function App() {
   const content = {
     top:<Hero/>, story:<Timeline/>, ideals:<Ideals/>, campus:<Campus/>, events:<EventsCalendar/>,
     programs:<Programs program={program} selected={selected} setSelected={setSelected}/>,
+    colleges:<Colleges college={college}/>,
     compare:<Programs compare selected={selected} setSelected={setSelected}/>,
     admissions:<AdmissionsHelper initial={detail}/>, tuition:<AdmissionsHelper tuitionOnly/>,
-    directory:<Directory detail={detail}/>, services:<Services/>, contact:<Visit/>,
+    directory:<Directory detail={detail}/>, services:<Services/>, students:<CurrentStudents/>, alumni:<Alumni/>, contact:<Visit/>,
   }
   return <Motion.Provider value={motion}>
-    <a className="skip-link" href="#main" onClick={e=>{e.preventDefault();document.getElementById('main').focus()}}>Skip to content</a>
+    <a className="skip-link" href="#main" onClick={e=>{e.preventDefault();document.getElementById('main').focus()}}>Skip to Content</a>
     <Header page={page} settings={settings} setSettings={setSettings}/>
     <main id="main" tabIndex={-1}>
       {page!=='top' && <nav className="crumb" aria-label="Breadcrumb"><a href="#top">Home</a><span>/</span>
-        {program?<><a href="#programs">Program finder</a><span>/</span>{program.name}</>:pages[page]}</nav>}
+        {college?<><a href="#colleges">Colleges & Schools</a><span>/</span>{college.name}</>:
+          program?<><a href="#programs">Program Finder</a><span>/</span>{program.name}</>:pages[page]}</nav>}
       {content[page]}
     </main>
     <Footer/>
+    <Assistant page={page}/>
     {new URLSearchParams(location.search).has('data') && <DevDataToggle/>}
   </Motion.Provider>
 }
