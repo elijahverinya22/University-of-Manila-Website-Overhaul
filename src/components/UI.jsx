@@ -14,6 +14,9 @@ const paths = {
   hall:'m2 8 10-6 10 6H2Zm2 11h16M2 22h20M6 11v5m4-5v5m4-5v5m4-5v5',
   chat:'M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4v-4a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2ZM7 9h10M7 13h6',
   check:'m4 12 5 5L20 6', plus:'M4 12h16M12 4v16',
+  zoomIn:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm10 2-4.35-4.35M11 8v6M8 11h6',
+  zoomOut:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm10 2-4.35-4.35M8 11h6',
+  expand:'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',
   access:'M14 4a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM3 8l9 2 9-2m-9 2v5m-5 7 5-7 5 7',
 }
 
@@ -41,6 +44,74 @@ export function Modal({ title, close, children, origin, onKeyDown }) {
     <div className="dialog-body">
       <div className="split"><h2>{title}</h2><button className="icon-btn" aria-label="Close" onClick={close}><Icon name="close"/></button></div>
       {children}
+    </div>
+  </dialog>
+}
+
+export function Lightbox({ photos, index, onChange, onClose }) {
+  const ref = useRef(null)
+  const stageRef = useRef(null)
+  const zoomedRef = useRef(false)
+  const photo = photos[index]
+  const move = d => {
+    zoomedRef.current = false
+    stageRef.current?.classList.remove('is-zoomed')
+    onChange((index + d + photos.length) % photos.length)
+  }
+  const toggleZoom = () => {
+    zoomedRef.current = !zoomedRef.current
+    stageRef.current?.classList.toggle('is-zoomed', zoomedRef.current)
+    const btn = ref.current?.querySelector('.lightbox-zoom')
+    if (btn) {
+      btn.setAttribute('aria-pressed', String(zoomedRef.current))
+      btn.querySelector('span').textContent = zoomedRef.current ? 'Reset Zoom' : 'Zoom In'
+    }
+  }
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el.open) el.showModal()
+    return () => { if (el.open) el.close() }
+  }, [])
+  useLayoutEffect(() => {
+    zoomedRef.current = false
+    stageRef.current?.classList.remove('is-zoomed')
+    const btn = ref.current?.querySelector('.lightbox-zoom')
+    if (btn) {
+      btn.setAttribute('aria-pressed', 'false')
+      btn.querySelector('span').textContent = 'Zoom In'
+    }
+  }, [index])
+  if (!photo) return null
+  return <dialog ref={ref} className="lightbox" aria-label={photo.title}
+    onCancel={e => { e.preventDefault(); onClose() }}
+    onKeyDown={e => {
+      if (e.key === 'ArrowRight' && photos.length > 1) move(1)
+      if (e.key === 'ArrowLeft' && photos.length > 1) move(-1)
+      if (e.key === '+' || e.key === '=') toggleZoom()
+    }}
+    onClick={e => { if (e.target === ref.current || e.target === stageRef.current) onClose() }}>
+    <div className="lightbox-topbar">
+      <div className="lightbox-meta">
+        <strong className="lightbox-label">{photo.title}</strong>
+        {photos.length > 1 && <span className="lightbox-count" aria-live="polite">{index + 1} / {photos.length}</span>}
+      </div>
+      <div className="lightbox-actions">
+        <button type="button" className="lightbox-btn lightbox-zoom" aria-pressed="false" onClick={toggleZoom}>
+          <Icon name="zoomIn" size={18} /><span>Zoom In</span>
+        </button>
+        <button type="button" className="lightbox-close" aria-label="Close photo" onClick={onClose}>
+          <Icon name="close" size={22} />
+        </button>
+      </div>
+    </div>
+    <div ref={stageRef} className="lightbox-stage">
+      {photos.length > 1 && <button type="button" className="lightbox-arrow prev" aria-label="Previous photo" onClick={() => move(-1)}>
+        <Icon name="left" size={24} />
+      </button>}
+      <img key={photo.src} src={photo.src} alt={photo.alt || photo.title} onClick={toggleZoom} />
+      {photos.length > 1 && <button type="button" className="lightbox-arrow next" aria-label="Next photo" onClick={() => move(1)}>
+        <Icon name="right" size={24} />
+      </button>}
     </div>
   </dialog>
 }
