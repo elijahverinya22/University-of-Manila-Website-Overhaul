@@ -3,7 +3,6 @@ import { researchData, communityData, linkagesData } from '../data/institutional
 import { useMotion } from '../hooks/useMotion.js'
 import { Icon, Lightbox, PageTitle, Reveal, SlidingTabs } from './UI.jsx'
 import LinkageMap from './LinkageMap.jsx'
-import ListDetail from './ListDetail.jsx'
 import FocusList from './FocusList.jsx'
 import VisionMission from './VisionMission.jsx'
 
@@ -206,16 +205,15 @@ export function CommunityDevelopment() {
         <div className="about-section-head about-head-light">
           <h2>The 4 C’s of Reflection</h2>
         </div>
-        <ListDetail
-          tone="dark"
-          label="The 4 C's of Reflection"
-          items={communityData.fourCs.map((c) => ({
-            id: c.title,
-            meta: c.letter,
-            label: c.title,
-            body: <><h3>{c.title}</h3><p className="ld-statement">{c.detail}</p></>,
-          }))}
-        />
+        <div className="direct-grid is-dark cols-2" aria-label="The 4 C's of Reflection">
+          {communityData.fourCs.map((c) => (
+            <article className="direct-card" key={c.title}>
+              <span className="direct-card-meta">{c.letter}</span>
+              <h3>{c.title}</h3>
+              <p>{c.detail}</p>
+            </article>
+          ))}
+        </div>
       </div>
 
       {lightboxIdx !== null && (
@@ -231,26 +229,21 @@ export function CommunityDevelopment() {
 }
 
 function JournalCard({ pub, tone }) {
-  const [flipped, setFlipped] = useState(false)
   return (
-    <div className={`jcard tone-${tone}${flipped ? ' is-flipped' : ''}`}>
-      <div className="jcard-inner">
-        <div className="jcard-face jcard-front" inert={flipped}>
-          <span className="inst-journal-pill">{pub.type}</span>
-          <h3>{pub.title}</h3>
-          <button type="button" className="jcard-flip" aria-expanded={flipped} onClick={() => setFlipped(true)}>
-            Read the summary <Icon name="right" size={16} />
-          </button>
-        </div>
-        <div className="jcard-face jcard-back" inert={!flipped}>
-          <p>{pub.summary}</p>
-          <div className="jcard-actions">
-            {pub.href && <a className="cp-inline-link" href={pub.href} target="_blank" rel="noreferrer">Open PDF issue <Icon name="out" size={15} /></a>}
-            <button type="button" className="jcard-back-btn" onClick={() => setFlipped(false)}>Back to cover</button>
-          </div>
-        </div>
+    <article className={`jcard-static tone-${tone}`}>
+      <div className="jcard-static-head">
+        <span className="inst-journal-pill">{pub.type}</span>
+        <h3>{pub.title}</h3>
       </div>
-    </div>
+      <div className="jcard-static-body">
+        <p>{pub.summary}</p>
+        {pub.href && (
+          <a className="cp-inline-link" href={pub.href} target="_blank" rel="noreferrer">
+            Open PDF issue <Icon name="out" size={15} />
+          </a>
+        )}
+      </div>
+    </article>
   )
 }
 

@@ -7,7 +7,6 @@ import {
 import { contact } from '../data/content.js'
 import { EmptyState, Field, FilterStatus, Icon, Lightbox, PageTitle } from './UI.jsx'
 import FocusList from './FocusList.jsx'
-import ListDetail from './ListDetail.jsx'
 
 function PhoneLinks({ phone, iconSize = 18 }) {
   return <div className="numbers"><Icon name="phone" size={iconSize} /><div className="number-list">{phone.split(' / ').map(n => n.length === 9
@@ -59,24 +58,30 @@ function CopyNumber({ text }) {
   </span>
 }
 
-function OfficeDetail({ o }) {
+function OfficeCard({ o }) {
   const numbers = o.phone.split(' / ')
   const showTopic = o.topic && o.topic.trim().toLowerCase() !== o.title.trim().toLowerCase()
-  return <>
-    <h2>{o.title}</h2>
-    {showTopic && <p className="ld-statement">{o.topic}</p>}
-    <dl className="service-meta">
-      <div><dt>Location</dt><dd><Icon name="pin" size={16} />{o.location}</dd></div>
-      <div><dt>Contact</dt><dd>
-        <ul className="dir-numbers">
-          {numbers.map(n => <li key={n}>
+  return (
+    <article className="dir-card">
+      <div className="dir-card-top">
+        <h2>{o.title}</h2>
+        <span className="dir-card-bldg">{officeBuilding(o.location)}</span>
+      </div>
+      {showTopic && <p className="dir-card-topic">{o.topic}</p>}
+      <div className="dir-card-loc">
+        <Icon name="pin" size={16} />
+        <span>{o.location}</span>
+      </div>
+      <ul className="dir-numbers">
+        {numbers.map(n => (
+          <li key={n}>
             {n.length === 9 ? <a href={'tel:+632' + n.replaceAll('-', '')}>(02) {n}</a> : <span>{n}</span>}
             <CopyNumber text={n.length === 9 ? '(02) ' + n : n} />
-          </li>)}
-        </ul>
-      </dd></div>
-    </dl>
-  </>
+          </li>
+        ))}
+      </ul>
+    </article>
+  )
 }
 
 const OFFICE_SUGGESTIONS = ['Registrar', 'Clinic', 'Library']
@@ -135,17 +140,9 @@ export function Directory({ detail }) {
           onClear={reset}
           clearLabel="Clear search and filters"
         />
-      : <ListDetail
-          key={q + '|' + bldg + '|' + (office ? detail : '')}
-          label="Offices"
-          className="dir-ld"
-          items={rows.map(o => ({
-            id: o.title,
-            meta: officeBuilding(o.location),
-            label: o.title,
-            body: <OfficeDetail o={o} />,
-          }))}
-        />}
+      : <div className="dir-card-grid" aria-label="Offices">
+          {rows.map(o => <OfficeCard key={o.title} o={o} />)}
+        </div>}
     <p className="hint">For seven-digit local numbers, call <a href="tel:+63287355085">(02) 8735-5085</a> and ask to be connected to the office.</p>
     <a href="#contact" className="btn btn-solid">Campus Directions <Icon /></a>
     {mapOpen && <Lightbox photos={mapPhoto} index={0} onChange={() => {}} onClose={() => setMapOpen(false)} />}
@@ -182,28 +179,30 @@ export function Services() {
       clearLabel="Clear filter"
     />}
     {items.length > 0 && (
-      <ListDetail
-        key={q}
-        label="Student services"
-        className="svc"
-        items={items.map((s) => ({
-          id: s.office.title,
-          meta: s.tag,
-          label: s.office.title,
-          body: (
-            <>
-              <h2>{s.office.title}</h2>
-              <p className="ld-statement">{s.summary}</p>
-              <dl className="service-meta">
-                <div><dt>Location</dt><dd><Icon name="pin" size={16} />{s.office.location}</dd></div>
-                <div><dt>Hours</dt><dd>{s.hours}</dd></div>
-                <div><dt>Contact</dt><dd><PhoneLinks phone={s.office.phone} iconSize={16} /></dd></div>
-              </dl>
-              <a className="pex-go" href={`#directory/${s.officeIndex}`}>Find it in the directory <Icon /></a>
-            </>
-          ),
-        }))}
-      />
+      <div className="svc-card-grid" aria-label="Student services">
+        {items.map((s) => (
+          <article className="svc-card" key={s.office.title}>
+            <div className="svc-card-head">
+              <span className="svc-card-icon" aria-hidden="true">
+                <Icon name={s.visual.icon} size={19} />
+              </span>
+              <div>
+                <span className="svc-card-tag">{s.tag}</span>
+                <h2>{s.office.title}</h2>
+              </div>
+            </div>
+            <p className="svc-card-summary">{s.summary}</p>
+            <dl className="service-meta">
+              <div><dt>Location</dt><dd><Icon name="pin" size={15} /><span>{s.office.location}</span></dd></div>
+              <div><dt>Hours</dt><dd>{s.hours}</dd></div>
+              <div><dt>Contact</dt><dd><PhoneLinks phone={s.office.phone} iconSize={15} /></dd></div>
+            </dl>
+            <div className="svc-card-foot">
+              <a className="cp-inline-link" href={`#directory/${s.officeIndex}`}>View in Office Directory <Icon size={15} /></a>
+            </div>
+          </article>
+        ))}
+      </div>
     )}
     <div className="actions">
       <a className="btn btn-solid" href="#students">Students <Icon /></a>
@@ -308,13 +307,23 @@ function StudentLifeShowcase({ onOpen }) {
   const [group, setGroup] = useState('All')
   const groups = ['All', ...new Set(campusEvents.map((e) => LIFE_GROUPS[e.id]))]
   const shown = campusEvents.filter((e) => group === 'All' || LIFE_GROUPS[e.id] === group)
-  const event = campusEvents.find((e) => e.id === sel)
+  const event = shown.find((e) => e.id === sel) || shown[0] || campusEvents[0]
   return (
     <div className="slife">
       <div className="slife-bar">
         <div className="slife-filters" role="group" aria-label="Filter moments">
           {groups.map((g) => (
-            <button type="button" key={g} className={`chip${group === g ? ' is-on' : ''}`} aria-pressed={group === g} onClick={() => setGroup(g)}>{g}</button>
+            <button
+              type="button"
+              key={g}
+              className={`chip${group === g ? ' is-on' : ''}`}
+              aria-pressed={group === g}
+              onClick={() => {
+                setGroup(g)
+                const nextList = campusEvents.filter((e) => g === 'All' || LIFE_GROUPS[e.id] === g)
+                if (nextList.length && !nextList.some((e) => e.id === sel)) setSel(nextList[0].id)
+              }}
+            >{g}</button>
           ))}
         </div>
         <FilterStatus shown={shown.length} total={campusEvents.length} noun="moments" />
@@ -322,7 +331,7 @@ function StudentLifeShowcase({ onOpen }) {
       <ul className="slife-rail">
         {shown.map((e) => (
           <li key={e.id}>
-            <button type="button" className={`slife-tile${e.id === sel ? ' is-active' : ''}`} aria-pressed={e.id === sel} onClick={() => setSel(e.id)}>
+            <button type="button" className={`slife-tile${e.id === event.id ? ' is-active' : ''}`} aria-pressed={e.id === event.id} onClick={() => setSel(e.id)}>
               <img src={e.photos[0].src} alt="" loading="lazy" width="320" height="240" />
               <span className="slife-tile-scrim" aria-hidden="true" />
               <span className="slife-tile-text">
@@ -362,11 +371,15 @@ export function CurrentStudents() {
       <div className="about-section-head about-head-light">
         <h2>Student Development Programs</h2>
       </div>
-      <ListDetail
-        tone="dark"
-        label="Student development programs"
-        items={studentPrograms.map((p) => ({ id: p.title, label: p.title, body: <><h3>{p.title}</h3><p className="ld-statement">{p.body}</p></> }))}
-      />
+      <div className="direct-grid is-dark cols-2" aria-label="Student development programs">
+        {studentPrograms.map((p, i) => (
+          <article className="direct-card" key={p.title}>
+            <span className="direct-card-meta">0{i + 1}</span>
+            <h3>{p.title}</h3>
+            <p>{p.body}</p>
+          </article>
+        ))}
+      </div>
     </div>
 
     <div className="section-block callout-bar" style={{ marginTop: 48 }}>
@@ -460,15 +473,15 @@ export function Alumni() {
     </div>
 
     <div className="inst-band inst-band-green alumni-metrics-band">
-      <ListDetail
-        tone="dark"
-        label="Alumni facts"
-        items={alumniData.highlights.map(h => ({
-          id: h.label,
-          label: h.label,
-          body: <><h3>{h.value}</h3><p className="ld-statement">{h.detail}</p></>,
-        }))}
-      />
+      <div className="direct-grid is-dark cols-3" aria-label="Alumni highlights">
+        {alumniData.highlights.map(h => (
+          <article className="direct-card" key={h.label}>
+            <span className="direct-card-meta">{h.label}</span>
+            <strong className="direct-card-stat">{h.value}</strong>
+            <p>{h.detail}</p>
+          </article>
+        ))}
+      </div>
     </div>
 
     <div className="details-grid alumni-layout" style={{ marginTop: 48 }}>

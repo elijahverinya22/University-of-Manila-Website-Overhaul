@@ -523,7 +523,7 @@ export default function Colleges({ college }) {
 
   const levels = ['All', 'Undergraduate', 'Graduate', 'Basic Education']
   const count = (lv) => (lv === 'All' ? colleges.length : colleges.filter((c) => c.level === lv).length)
-  const shown = count(level)
+  const visibleColleges = level === 'All' ? colleges : colleges.filter((c) => c.level === level)
 
   return (
     <section className="page">
@@ -542,15 +542,14 @@ export default function Colleges({ college }) {
             </button>
           ))}
         </div>
-        <FilterStatus shown={shown} total={colleges.length} noun="academic units" />
+        <FilterStatus shown={visibleColleges.length} total={colleges.length} noun="academic units" />
       </div>
       <div className="college-grid">
-        {colleges.map((c) => {
-          const on = level === 'All' || c.level === level
+        {visibleColleges.map((c) => {
           const degreeCount = c.units.reduce((sum, u) => sum + u.degrees.length, 0)
           const isOpaque = /\.(jpe?g)$/i.test(c.logo)
           return (
-            <a className={`college-card${on ? '' : ' is-out'}`} key={c.slug} href={`#colleges/${c.slug}`} inert={!on}>
+            <a className="college-card" key={c.slug} href={`#colleges/${c.slug}`}>
               <div className="college-card-media">
                 <img src={c.banner} alt="" loading="lazy" />
                 <span className="college-card-scrim" aria-hidden="true" />

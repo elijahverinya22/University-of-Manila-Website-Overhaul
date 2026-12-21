@@ -183,8 +183,8 @@ export default function LinkageMap({ schools }) {
           </div>
 
           <ul className="lmap-list">
-            {partners.map((p) => (
-              <li key={p.name} className={visible(p) ? undefined : 'is-out'} inert={!visible(p)}>
+            {shown.map((p) => (
+              <li key={p.name}>
                 <button
                   type="button"
                   className={current?.name === p.name ? 'is-active' : ''}

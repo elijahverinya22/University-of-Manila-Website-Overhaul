@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import ListDetail from './ListDetail.jsx'
 import FocusList from './FocusList.jsx'
 import { university, whyUM, seal } from '../data/content.js'
 import { aboutUsData } from '../data/institutional.js'
@@ -157,14 +156,20 @@ export default function Ideals() {
         </div>
 
         <div className="why-detail">
-          <ListDetail
-            tone="dark"
-            label="Why the University of Manila"
-            items={[
-              ...whyUM.map((w) => ({ id: w.title, label: w.title, body: <><h3>{w.title}</h3><p className="ld-statement">{w.text}</p></> })),
-              { id: 'accredited', label: 'Accredited', body: <><h3>Accredited</h3><p className="ld-statement">{university.accreditation.join(' and ')}</p></> },
-            ]}
-          />
+          <div className="direct-grid is-dark cols-4" aria-label="Why the University of Manila">
+            {whyUM.map((w, i) => (
+              <article className="direct-card" key={w.title}>
+                <span className="direct-card-meta">0{i + 1}</span>
+                <h3>{w.title}</h3>
+                <p>{w.text}</p>
+              </article>
+            ))}
+            <article className="direct-card">
+              <span className="direct-card-meta">0{whyUM.length + 1}</span>
+              <h3>Accredited</h3>
+              <p>{university.accreditation.join(' and ')}</p>
+            </article>
+          </div>
         </div>
       </section>
 
@@ -183,15 +188,15 @@ export default function Ideals() {
           <h2 id="about-values-title">Our Core Values</h2>
           <p>{aboutUsData.coreValuesIntro}</p>
         </div>
-        <ListDetail
-          tone="dark"
-          label="University of Manila Core Values"
-          items={aboutUsData.coreValues.map((cv) => ({
-            id: cv.title,
-            label: cv.title,
-            body: <><h3>{cv.title}</h3><p className="ld-statement">{cv.detail}</p></>,
-          }))}
-        />
+        <div className="direct-grid is-dark cols-2" aria-label="University of Manila Core Values">
+          {aboutUsData.coreValues.map((cv, i) => (
+            <article className="direct-card" key={cv.title}>
+              <span className="direct-card-meta">0{i + 1}</span>
+              <h3>{cv.title}</h3>
+              <p>{cv.detail}</p>
+            </article>
+          ))}
+        </div>
       </section>
 
       <section className="about-band about-band-parchment" id="about-policy" aria-label="Quality Policy and Campus Map">

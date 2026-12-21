@@ -23,8 +23,10 @@ export default function Timeline() {
   const mode = useMotion()
   const rail = useRef(null)
 
-  const items = timeline
-  const matches = (m) => tag === 'All' || m.tag === tag || m.cta
+  const items = useMemo(
+    () => (tag === 'All' ? timeline : timeline.filter((m) => m.tag === tag || m.cta)),
+    [tag],
+  )
   const matchCount = useMemo(() => timeline.filter((m) => tag === 'All' || m.tag === tag).length, [tag])
 
   useEffect(() => {
@@ -149,7 +151,7 @@ export default function Timeline() {
             <li
               key={`${m.year}-${m.title}`}
               data-reached={i<=activeIdx}
-              className={`milestone${i === activeIdx ? ' is-active' : ''}${m.cta ? ' is-cta' : ''}${matches(m) ? '' : ' is-dim'}`}
+              className={`milestone${i === activeIdx ? ' is-active' : ''}${m.cta ? ' is-cta' : ''}`}
             >
               <p className="milestone-meta">
                 <span>{m.date}</span>
