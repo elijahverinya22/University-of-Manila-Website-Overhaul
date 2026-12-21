@@ -50,7 +50,14 @@ export default function Ideals() {
 
   return (
     <div className="about-page">
-      <section className="page about-opening" id="about-philosophy" aria-labelledby="about-title">
+      <section className="page about-opening has-campus-bg" id="about-philosophy" aria-labelledby="about-title">
+        <img
+          className="about-opening-bg"
+          src={`${import.meta.env.BASE_URL}photos/facade.webp`}
+          alt=""
+          aria-hidden="true"
+        />
+        <span className="about-opening-scrim" aria-hidden="true" />
         <div className="about-masthead-grid">
           <div className="about-masthead-copy">
             <h1 id="about-title" className="display about-hero-title">About the<br />University of Manila</h1>
@@ -58,7 +65,7 @@ export default function Ideals() {
               <span className="eyebrow">University Motto</span>
               <strong>{aboutUsData.motto}</strong>
             </div>
-            <div className="about-quick-nav about-quick-nav-light" role="navigation" aria-label="About Us sections">
+            <div className="about-quick-nav about-quick-nav-dark" role="navigation" aria-label="About Us sections">
               <button type="button" onClick={() => jumpTo('about-philosophy')}>Philosophy &amp; Motto</button>
               <button type="button" onClick={() => jumpTo('about-seal')}>University Seal</button>
               <button type="button" onClick={() => jumpTo('ideals')}>Vision &amp; Mission (ACE)</button>
@@ -165,6 +172,16 @@ export default function Ideals() {
             <h2 id="about-obj-title">Institutional Objectives</h2>
             <span className="about-obj-rule" aria-hidden="true" />
             <p>{aboutUsData.objectivesIntro}</p>
+            <figure className="about-founder-figure">
+              <img
+                src={`${import.meta.env.BASE_URL}photos/mariano-statue.webp`}
+                alt="Bronze statue of Dr. Mariano V. de los Santos with the University of Manila seal"
+                width="260"
+                height="320"
+                loading="lazy"
+              />
+              <figcaption>Dr. Mariano V. de los Santos · Founder</figcaption>
+            </figure>
           </div>
           <ol className="pillar-grid" aria-label="Institutional Objectives">
             {aboutUsData.objectives.map((o, i) => (

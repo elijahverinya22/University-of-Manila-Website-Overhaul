@@ -109,6 +109,27 @@ function CollegeDetail({ college }) {
   }, [unitIdx])
 
   const workspaceRef = useRef(null)
+  const bannerRef = useRef(null)
+
+  useEffect(() => {
+    const el = bannerRef.current
+    if (!el) return
+    let raf = 0
+    const sync = () => {
+      raf = 0
+      const p = Math.min(1, Math.max(0, window.scrollY / 220))
+      el.style.opacity = String(1 - p)
+      el.style.transform = `translate3d(0, ${(-p * 26).toFixed(1)}px, 0) scale(${(1 - p * 0.035).toFixed(4)})`
+      el.style.pointerEvents = p > 0.85 ? 'none' : ''
+    }
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(sync) }
+    sync()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('scroll', onScroll)
+    }
+  }, [college.slug])
   const exploreProgram = (idx) => {
     setUnitIdx(idx)
     setTab('objectives')
@@ -202,7 +223,7 @@ function CollegeDetail({ college }) {
 
   return (
     <div className="cp-page-wrap">
-      <div className="cp-top-banner">
+      <div className="cp-top-banner" ref={bannerRef}>
         <button
           type="button"
           className={`cp-top-banner-btn${isOfficialBanner ? '' : ' is-photo'}`}

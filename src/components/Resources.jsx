@@ -580,31 +580,45 @@ export function Alumni() {
       </figure>
     </div>
 
-    <div className="inst-band inst-band-green alumni-metrics-band">
-      <div className="alumni-metrics is-dark" aria-label="Alumni highlights">
-        {alumniData.highlights.map(h => (
-          <div className="alumni-metric" key={h.label}>
-            <span className="eyebrow">{h.label}</span>
-            <strong>{h.value}</strong>
-            <p>{h.detail}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-
-    <div className="details-grid alumni-layout">
-      <div className="alumni-left-col">
-        <div className="alumni-objectives-block">
-          <h2>UMAA Objectives</h2>
-          <ol className="heritage-plaques">
+    <div className="inst-band inst-band-green umaa-objectives-band">
+      <div className="umaa-band-grid">
+        <div className="umaa-crest-box" aria-label="The University of Manila Alumni Association">
+          <span className="umaa-crest-top">The University of Manila</span>
+          <strong className="umaa-crest-word">ALUMNI</strong>
+          <span className="umaa-crest-sub">ASSOCIATION</span>
+          <span className="umaa-crest-motto">Once a UManian, Always a UManian</span>
+        </div>
+        <div className="umaa-band-copy">
+          <p className="umaa-band-intro">
+            The University of Manila Alumni Association (UMAA) is the primary organization of graduates and former students of the University. It commits itself in the realization of the following objectives:
+          </p>
+          <ol className="umaa-band-list">
             {alumniData.objectives.map((o, i) => (
-              <li className={`heritage-plaque tone-${i % 2}`} key={o}>
-                <span className="heritage-plaque-num" aria-hidden="true">0{i + 1}</span>
+              <li key={o}>
+                <span className="umaa-band-num" aria-hidden="true">0{i + 1}</span>
                 <p>{o}</p>
               </li>
             ))}
           </ol>
         </div>
+      </div>
+    </div>
+
+    <div className="details-grid alumni-layout">
+      <div className="alumni-left-col">
+        <figure className="alumni-founder-showcase">
+          <img
+            src={`${import.meta.env.BASE_URL}photos/mariano-statue.webp`}
+            alt="Bronze statue of Dr. Mariano V. de los Santos with the University of Manila seal"
+            width="280"
+            height="345"
+            loading="lazy"
+          />
+          <figcaption>
+            <strong>Dr. Mariano V. de los Santos</strong>
+            <span>Founder · Patria, Scientia et Virtus</span>
+          </figcaption>
+        </figure>
         <aside className="alumni-office-card" aria-label="Alumni Affairs Office">
           <span className="alumni-office-kicker">Campus Office</span>
           <h3>Alumni Affairs Office</h3>

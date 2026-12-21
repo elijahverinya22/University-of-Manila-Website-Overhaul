@@ -51,15 +51,22 @@ export function Research() {
           <h2>Goals of the Center</h2>
           <p>{researchData.goalsIntro}</p>
         </div>
-        <ol className="bento-goals" aria-label="Goals of the Research and Development Center">
-          {researchData.goals.map((g, i) => (
-            <li className={`bento-goal-tile tile-${i}`} key={i}>
-              <span className="bento-goal-ghost" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-              <span className="bento-goal-badge" aria-hidden="true">Goal {String(i + 1).padStart(2, '0')}</span>
-              <p>{g}</p>
-            </li>
+        <div className="goals-dotted-map" aria-label="Goals of the Research and Development Center">
+          {[researchData.goals.slice(0, 3), researchData.goals.slice(3)].map((row, rowIdx) => (
+            <ol className="goals-dotted-row" key={rowIdx} start={rowIdx * 3 + 1}>
+              {row.map((g, i) => {
+                const num = rowIdx * 3 + i + 1
+                return (
+                  <li className="goals-dotted-node" key={num}>
+                    <span className="goals-node-dot" aria-hidden="true">{num}</span>
+                    <span className="goals-node-stem" aria-hidden="true" />
+                    <p>{g}</p>
+                  </li>
+                )
+              })}
+            </ol>
           ))}
-        </ol>
+        </div>
       </div>
 
       <div className="inst-block inst-band inst-band-parchment inst-block-flush">
@@ -179,16 +186,18 @@ export function CommunityDevelopment() {
         <div className="about-section-head">
           <h2>CESDEV Objectives</h2>
         </div>
-        <ol className="monolith-trio" aria-label="CESDEV Objectives">
+        <ol className="obj-monument-grid" aria-label="CESDEV Objectives">
           {communityData.objectives.map((o, i) => (
-            <li className={`monolith-card tone-${i % 3}`} key={i}>
-              <span className="monolith-roman" aria-hidden="true">{['I', 'II', 'III'][i] || String(i + 1)}</span>
-              <p>{o}</p>
+            <li className="obj-monument" key={i}>
+              <span className="obj-monument-num" aria-hidden="true">{i + 1}</span>
+              <div className="obj-monument-box">
+                <p>{o}</p>
+              </div>
             </li>
           ))}
         </ol>
 
-        <h3 className="sch-subhead" style={{ marginTop: 52 }}>Attaining Excellence in Community Service</h3>
+        <h3 className="sch-subhead" style={{ marginTop: 56 }}>Attaining Excellence in Community Service</h3>
         <ol className="step-ribbon" aria-label="Attaining Excellence in Community Service">
           {communityData.excellencePillars.map((x, i) => (
             <li className="step-ribbon-item" key={i}>
@@ -200,30 +209,43 @@ export function CommunityDevelopment() {
       </div>
 
       <div className="inst-band inst-band-parchment">
-        <div className="about-section-head">
-          <h2>Benefits of Outreach and Engagement</h2>
+        <div className="benefits-editorial">
+          <div className="benefits-lead">
+            <span className="benefits-count" aria-hidden="true">{communityData.benefits.length}</span>
+            <h2>Benefits of Outreach and Engagement</h2>
+            <span className="about-obj-rule" aria-hidden="true" />
+            <p className="benefits-sub">How sustained community service strengthens both students and partner communities.</p>
+          </div>
+          <ol className="benefits-wall" aria-label="Benefits of Outreach and Engagement">
+            {communityData.benefits.map((b, i) => (
+              <li className="benefits-entry" key={b}>
+                <span className="benefits-idx" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <p>{b}</p>
+              </li>
+            ))}
+          </ol>
         </div>
-        <ul className="plain-list">
-          {communityData.benefits.map((b) => <li key={b}>{b}</li>)}
-        </ul>
       </div>
 
       <div className="inst-block">
-        <div className="about-section-head">
-          <h2>Preparing Students for Service-Learning Projects</h2>
-          <p>{communityData.serviceLearningIntro}</p>
+        <div className="prep-journey">
+          <div className="prep-journey-lead">
+            <h2>Preparing Students for Service-Learning Projects</h2>
+            <span className="about-obj-rule" aria-hidden="true" />
+            <p>{communityData.serviceLearningIntro}</p>
+          </div>
+          <ol className="prep-spine" aria-label="Service-learning preparation phases">
+            {communityData.preparationStrategies.map((x, i) => (
+              <li className="prep-step" key={i}>
+                <span className="prep-step-node" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <div className="prep-step-copy">
+                  <span className="prep-step-label">Phase {i + 1}</span>
+                  <p>{x}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
-        <ol className="phase-trio" aria-label="Service-learning preparation phases">
-          {communityData.preparationStrategies.map((x, i) => (
-            <li className="phase-card" key={i}>
-              <div className="phase-card-head">
-                <span className="phase-card-step">Phase {String(i + 1).padStart(2, '0')}</span>
-                <span className="phase-card-num" aria-hidden="true">0{i + 1}</span>
-              </div>
-              <p>{x}</p>
-            </li>
-          ))}
-        </ol>
 
         <div className="inst-reflect-panel">
           <div className="inst-reflect-head">

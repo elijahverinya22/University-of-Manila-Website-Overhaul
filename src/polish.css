@@ -808,7 +808,7 @@ main :is(.inst-monograph,.cp-prose,.event-copy) p {text-align:left}
   display:flex;flex-direction:column;box-shadow:0 20px 44px -32px rgba(7,34,24,.45);
 }
 .slife-cinema-stage {
-  position:relative;aspect-ratio:16/9.6;background:#050e0a;overflow:hidden;
+  position:relative;height:clamp(240px,35vh,350px);background:#050e0a;overflow:hidden;
 }
 .slife-cinema-frame {
   position:relative;display:block;width:100%;height:100%;padding:0;border:0;
@@ -857,7 +857,7 @@ main :is(.inst-monograph,.cp-prose,.event-copy) p {text-align:left}
   to {transform:scaleX(1)}
 }
 .slife-feature-body {
-  padding:clamp(20px,2.4vw,28px);display:flex;flex-direction:column;gap:14px;
+  padding:clamp(16px,2vw,22px) clamp(18px,2.2vw,26px);display:flex;flex-direction:column;gap:10px;
 }
 .slife-feature-head {
   display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;
@@ -878,7 +878,7 @@ main :is(.inst-monograph,.cp-prose,.event-copy) p {text-align:left}
 .slife-vreel-wrap {
   background:var(--green-deep);border-radius:18px;padding:14px;
   display:flex;flex-direction:column;gap:12px;
-  max-height:680px;overflow:hidden;
+  max-height:545px;overflow:hidden;
 }
 .slife-vreel-head {
   display:flex;align-items:baseline;justify-content:space-between;padding:4px 6px 8px;
@@ -932,43 +932,109 @@ main :is(.inst-monograph,.cp-prose,.event-copy) p {text-align:left}
 html.still .slife-cinema-img.is-kenburns,html.still .slife-cinema-progress span.is-running {animation:none}
 html.still .slife-cinema-curtain {transition:none}
 
-/* ============ Research — Asymmetric Editorial Bento Matrix (Goals of the Center) ============ */
-.bento-goals {
+/* ============ #9 Compact Scroll-Disappearing College Banners ============ */
+.cp-top-banner {
+  background:#fff;
+  transform-origin:center top;
+  will-change:transform,opacity;
+}
+.cp-top-banner-btn:not(.is-photo) {
+  max-width:min(860px,100%);margin-inline:auto;
+}
+.cp-top-banner-btn:not(.is-photo) img {
+  width:100%;height:auto;max-height:260px;object-fit:contain;
+}
+.cp-top-banner-btn.is-photo {height:clamp(160px,20vw,250px)}
+.cp-top-banner-btn.is-photo img {width:100%;height:100%;object-fit:cover;object-position:center 38%}
+@media(prefers-reduced-motion:reduce){.cp-top-banner {transform:none!important;opacity:1!important}}
+html.still .cp-top-banner {transform:none!important;opacity:1!important}
+
+/* ============ #4 About Us Opening with Darkened UM Building Background ============ */
+.about-opening.has-campus-bg {
+  position:relative;overflow:hidden;background:#071b13;color:var(--paper);
+  padding-block:clamp(40px,5.2vw,76px);
+}
+.about-opening-bg {
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%;
+  filter:brightness(.36) saturate(.75);z-index:0;pointer-events:none;
+}
+.about-opening-scrim {
+  position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(108deg,rgba(5,20,14,.92) 0%,rgba(7,28,20,.78) 54%,rgba(5,18,13,.88) 100%);
+}
+.about-opening.has-campus-bg .about-masthead-grid {position:relative;z-index:2}
+.about-opening.has-campus-bg .about-hero-title {color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.35)}
+.about-opening.has-campus-bg .about-motto-callout {
+  background:rgba(250,249,246,.09);border:1px solid rgba(226,185,74,.42);
+  backdrop-filter:blur(6px);
+}
+.about-opening.has-campus-bg .about-motto-callout .eyebrow {color:var(--accent)}
+.about-opening.has-campus-bg .about-motto-callout strong {color:#fff}
+.about-quick-nav-dark {display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.about-quick-nav-dark button {
+  padding:8px 15px;border-radius:999px;
+  border:1px solid rgba(250,249,246,.32);background:rgba(7,24,17,.45);
+  color:rgba(250,249,246,.92);font:600 .84rem/1.2 var(--f-sans);cursor:pointer;
+  transition:background-color .16s var(--ease-out),border-color .16s var(--ease-out),color .16s var(--ease-out);
+}
+@media(hover:hover) and (pointer:fine){
+  .about-quick-nav-dark button:hover {background:var(--accent);border-color:var(--accent);color:var(--green-deep)}
+}
+.about-opening.has-campus-bg .about-philo-monolith {
+  background:rgba(7,34,24,.78);border:1px solid rgba(226,185,74,.32);
+  backdrop-filter:blur(8px);box-shadow:0 24px 56px -28px rgba(0,0,0,.65);
+}
+
+/* ============ #8 Founder Bronze Statue Placement (About Us & Alumni) ============ */
+.about-obj-lead {background:var(--paper)}
+.about-founder-figure {
+  margin:28px 0 0;display:flex;flex-direction:column;align-items:flex-start;gap:10px;
+}
+.about-founder-figure img {
+  width:clamp(165px,16vw,220px);height:auto;display:block;mix-blend-mode:multiply;
+}
+.about-founder-figure figcaption {
+  font:italic 400 .9rem/1.4 var(--f-serif);color:var(--muted);
+}
+
+/* ============ #3 Research — Broken-Line Dotted Map (Goals of the Center, Zero Boxes) ============ */
+.goals-dotted-map {display:grid;gap:clamp(36px,4.5vw,56px);margin-top:clamp(24px,3vw,36px)}
+.goals-dotted-row {
   list-style:none;margin:0;padding:0;
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(24px,3.2vw,44px);position:relative;
 }
-.bento-goal-tile {
-  position:relative;overflow:hidden;border-radius:16px;
-  padding:clamp(22px,2.4vw,28px);min-height:190px;
-  display:flex;flex-direction:column;justify-content:space-between;gap:18px;
-  background:#fff;border:1px solid var(--line);
+.goals-dotted-row::before {
+  content:"";position:absolute;top:21px;left:0;right:0;height:0;
+  border-top:2px dashed color-mix(in srgb,var(--green) 42%,transparent);
+  pointer-events:none;
 }
-.bento-goal-ghost {
-  position:absolute;top:-12px;right:14px;pointer-events:none;user-select:none;
-  font:700 clamp(4.6rem,6vw,6.2rem)/.9 var(--f-display);
-  color:color-mix(in srgb,var(--green) 8%,transparent);letter-spacing:-.04em;
+.goals-dotted-node {
+  position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;
 }
-.bento-goal-badge {
-  position:relative;z-index:1;align-self:flex-start;
-  font:700 .72rem/1 var(--f-sans);letter-spacing:.11em;text-transform:uppercase;
-  color:var(--green-bright);
+.goals-node-dot {
+  width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+  background:var(--green);color:var(--accent);
+  font:700 1.25rem/1 var(--f-display);font-variant-numeric:lining-nums;
+  box-shadow:0 0 0 6px var(--paper),0 0 0 8px color-mix(in srgb,var(--accent) 55%,transparent);
 }
-.bento-goal-tile p {
-  position:relative;z-index:1;margin:0;
-  font:500 1.02rem/1.58 var(--f-sans);color:var(--ink);text-wrap:pretty;
+.goals-node-stem {
+  width:0;height:20px;margin-left:20px;
+  border-left:2px dashed color-mix(in srgb,var(--green) 32%,transparent);
 }
-.bento-goal-tile.tile-0 {
-  background:radial-gradient(circle at 92% 10%,rgba(226,185,74,.2),transparent 48%),var(--green);
-  border-color:var(--green);
+.goals-dotted-node p {
+  margin:0;padding-top:4px;
+  font:500 1.02rem/1.62 var(--f-sans);color:var(--ink);max-width:34ch;text-wrap:pretty;
 }
-.bento-goal-tile.tile-0 .bento-goal-ghost {color:rgba(226,185,74,.14)}
-.bento-goal-tile.tile-0 .bento-goal-badge {color:var(--accent)}
-.bento-goal-tile.tile-0 p {color:var(--paper);font-size:1.06rem}
-.bento-goal-tile.tile-2,.bento-goal-tile.tile-4 {background:var(--sage);border-color:color-mix(in srgb,var(--green) 14%,transparent)}
-.bento-goal-tile.tile-5 {background:var(--gold-tint);border-color:color-mix(in srgb,var(--gold-deep) 24%,transparent)}
-.bento-goal-tile.tile-5 .bento-goal-badge {color:#7a580e}
-@media(max-width:960px){.bento-goals {grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){.bento-goals {grid-template-columns:1fr}}
+@media(max-width:860px){
+  .goals-dotted-map {gap:20px}
+  .goals-dotted-row {grid-template-columns:1fr;gap:22px;padding-left:20px}
+  .goals-dotted-row::before {top:0;bottom:0;left:20px;right:auto;border-top:0;border-left:2px dashed color-mix(in srgb,var(--green) 38%,transparent)}
+  .goals-dotted-node {flex-direction:row;align-items:flex-start;gap:16px;margin-left:-21px}
+  .goals-node-dot {flex:none}
+  .goals-node-stem {display:none}
+  .goals-dotted-node p {padding-top:6px;max-width:none}
+}
 
 /* ============ About Us — Institutional Objectives (2x2 Sculpted Pillar Tiles) ============ */
 .about-obj-rule {display:block;width:56px;height:3px;border-radius:99px;background:var(--accent);margin:14px 0 16px}
@@ -998,49 +1064,106 @@ html.still .slife-cinema-curtain {transition:none}
 }
 .pillar-card.tone-0 .pillar-ghost {color:rgba(226,185,74,.14)}
 .pillar-card.tone-0 .pillar-tag {color:var(--accent)}
-.pillar-card.tone-0 p {color:rgba(250,249,246,.94)}
+.page .pillar-card.tone-0 p,.pillar-card.tone-0 p {color:rgba(250,249,246,.94)}
 .pillar-card.tone-2 {background:var(--gold-tint);border-color:color-mix(in srgb,var(--gold-deep) 24%,transparent)}
 .pillar-card.tone-2 .pillar-tag {color:#7a580e}
 @media(max-width:720px){.pillar-grid {grid-template-columns:1fr}}
 
-/* ============ Community Development — Monolith Trio, Brass Step Ribbon, Phase Cards, Reflection Bento ============ */
-.monolith-trio {
-  list-style:none;margin:0;padding:0;
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;
+/* ============ #2 CESDEV Objectives — Giant Outside Fused Numbers + Unified Color Scheme ============ */
+.obj-monument-grid {
+  list-style:none;margin:clamp(28px,3.5vw,44px) 0 0;padding:0;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(30px,3.8vw,52px);align-items:stretch;
 }
-.monolith-card {
-  border-radius:16px;padding:clamp(24px,2.6vw,32px);
-  display:flex;flex-direction:column;gap:16px;
+.obj-monument {
+  position:relative;display:flex;flex-direction:column;padding-top:44px;
 }
-.monolith-roman {font:700 clamp(2.8rem,4vw,3.6rem)/.9 var(--f-display)}
-.monolith-card p {margin:0;font-size:1rem;line-height:1.6}
-.monolith-card.tone-0 {background:var(--green);color:var(--paper)}
-.monolith-card.tone-0 .monolith-roman {color:var(--accent)}
-.page .monolith-card.tone-0 p,.monolith-card.tone-0 p {color:rgba(250,249,246,.94)}
-.monolith-card.tone-1 {background:var(--parchment);border:1px solid var(--line);color:var(--ink)}
-.monolith-card.tone-1 .monolith-roman {color:var(--green)}
-.monolith-card.tone-2 {background:var(--green-deep);color:var(--paper)}
-.monolith-card.tone-2 .monolith-roman {color:var(--accent)}
-.page .monolith-card.tone-2 p,.monolith-card.tone-2 p {color:rgba(250,249,246,.94)}
-@media(max-width:860px){.monolith-trio {grid-template-columns:1fr}}
+.obj-monument-num {
+  position:absolute;top:0;left:22px;z-index:2;
+  display:inline-flex;align-items:flex-end;justify-content:center;
+  min-width:68px;height:66px;padding:0 16px 4px;
+  border-radius:14px 14px 0 0;
+  background:var(--green);color:var(--accent);
+  font:700 clamp(3.1rem,4.2vw,4rem)/.85 var(--f-display);font-variant-numeric:lining-nums;
+  border:2px solid var(--green);border-bottom:0;
+  box-shadow:0 -8px 20px -14px rgba(7,34,24,.45);
+}
+.obj-monument-box {
+  position:relative;z-index:1;flex:1;
+  background:radial-gradient(circle at 92% 14%,rgba(226,185,74,.16),transparent 48%),var(--green);
+  border:2px solid var(--green);border-radius:0 18px 18px 18px;
+  padding:34px 26px 28px;
+  box-shadow:0 20px 42px -28px rgba(7,34,24,.55);
+}
+.page .obj-monument-box p,.obj-monument-box p {
+  margin:0;font-size:1.02rem;line-height:1.64;color:rgba(250,249,246,.95);
+}
+@media(max-width:920px){.obj-monument-grid {grid-template-columns:1fr;gap:34px}}
 
-/* Upgrade plain-list (Benefits of Outreach) into crisp editorial tiles instead of bare grey lines. */
-.plain-list {
+/* ============ #7 Benefits of Outreach — Open Magazine-Spread Editorial Wall ============ */
+.benefits-editorial {
+  display:grid;grid-template-columns:minmax(240px,.78fr) minmax(0,1.45fr);
+  gap:clamp(28px,4.5vw,64px);align-items:start;
+}
+.benefits-lead {position:sticky;top:110px}
+.benefits-count {
+  display:block;font:700 clamp(4.2rem,6vw,6rem)/.85 var(--f-display);
+  color:var(--gold-deep);letter-spacing:-.04em;margin-bottom:8px;
+}
+.benefits-lead h2 {margin:0;color:var(--green)}
+.benefits-sub {margin:0;font-size:.98rem;line-height:1.58;color:var(--muted);max-width:30ch}
+.benefits-wall {
   list-style:none;margin:0;padding:0;
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;columns:auto;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:clamp(22px,2.8vw,34px) clamp(24px,3.6vw,48px);
 }
-.plain-list li {
-  display:flex;align-items:flex-start;gap:12px;
-  padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:#fff;
-  font-size:.98rem;line-height:1.5;color:var(--ink);
+.benefits-entry {display:flex;flex-direction:column;gap:8px;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--green) 22%,transparent)}
+.benefits-idx {
+  font:italic 700 1.25rem/1 var(--f-serif);color:var(--gold-deep);font-variant-numeric:lining-nums;
 }
-.plain-list li::before {
-  content:"";flex:none;width:10px;height:10px;border-radius:50%;margin-top:7px;
-  background:var(--green);box-shadow:0 0 0 3px var(--sage);
+.benefits-entry p {
+  margin:0;font:600 1.04rem/1.48 var(--f-sans);color:var(--green);text-wrap:pretty;
 }
-.plain-list li:nth-child(3n+2) {background:var(--sage);border-color:color-mix(in srgb,var(--green) 14%,transparent)}
-.plain-list li:nth-child(3n+3)::before {background:var(--accent);box-shadow:0 0 0 3px var(--gold-tint)}
-@media(max-width:720px){.plain-list {grid-template-columns:1fr}}
+@media(max-width:920px){
+  .benefits-editorial {grid-template-columns:1fr}
+  .benefits-lead {position:static}
+}
+@media(max-width:600px){.benefits-wall {grid-template-columns:1fr}}
+
+/* ============ #6 Service-Learning Preparation — Asymmetric Split Vertical Spine ============ */
+.prep-journey {
+  display:grid;grid-template-columns:minmax(260px,.85fr) minmax(0,1.35fr);
+  gap:clamp(28px,4.5vw,64px);align-items:start;margin-bottom:44px;
+}
+.prep-journey-lead {position:sticky;top:110px}
+.prep-journey-lead h2 {margin:0;color:var(--green)}
+.prep-journey-lead p {margin:0;font-size:1rem;line-height:1.65;color:var(--muted);max-width:38ch}
+.prep-spine {
+  list-style:none;margin:0;padding:0;position:relative;display:grid;gap:28px;
+}
+.prep-spine::before {
+  content:"";position:absolute;top:22px;bottom:22px;left:21px;width:2px;
+  background:linear-gradient(180deg,var(--green) 0%,var(--accent) 55%,var(--green) 100%);
+  opacity:.42;pointer-events:none;
+}
+.prep-step {
+  position:relative;z-index:1;
+  display:grid;grid-template-columns:44px minmax(0,1fr);gap:20px;align-items:start;
+}
+.prep-step-node {
+  width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  background:var(--green);color:var(--accent);
+  font:700 1.1rem/1 var(--f-display);box-shadow:0 0 0 6px var(--paper);
+}
+.prep-step-copy {display:flex;flex-direction:column;gap:5px;padding-top:4px}
+.prep-step-label {
+  font:700 .74rem/1 var(--f-sans);letter-spacing:.12em;text-transform:uppercase;color:var(--green-bright);
+}
+.prep-step-copy p {margin:0;font-size:1.01rem;line-height:1.62;color:var(--ink);max-width:54ch}
+@media(max-width:920px){
+  .prep-journey {grid-template-columns:1fr}
+  .prep-journey-lead {position:static}
+}
 
 .step-ribbon {
   list-style:none;margin:18px 0 0;padding:0;
@@ -1061,28 +1184,6 @@ html.still .slife-cinema-curtain {transition:none}
 .step-ribbon-item p {margin:0;font-size:.98rem;line-height:1.58;color:var(--ink)}
 @media(max-width:860px){.step-ribbon {grid-template-columns:1fr}.step-ribbon::before {display:none}}
 
-.phase-trio {
-  list-style:none;margin:0;padding:0;
-  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px;
-}
-.phase-card {
-  grid-column:span 2;
-  background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;
-  display:flex;flex-direction:column;
-}
-.phase-card:nth-child(4),.phase-card:nth-child(5) {grid-column:span 3}
-.phase-card-head {
-  background:var(--green);color:var(--paper);padding:14px 20px;
-  display:flex;align-items:center;justify-content:space-between;
-}
-.phase-card-step {font:700 .76rem/1 var(--f-sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
-.phase-card-num {font:700 1.35rem/1 var(--f-display);color:rgba(250,249,246,.5)}
-.phase-card p {margin:0;padding:20px;font-size:.97rem;line-height:1.62;color:var(--ink)}
-@media(max-width:860px){
-  .phase-trio {grid-template-columns:1fr}
-  .phase-card,.phase-card:nth-child(4),.phase-card:nth-child(5) {grid-column:span 1}
-}
-
 .reflect-bento {
   list-style:none;margin:0;padding:0;
   display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;
@@ -1093,28 +1194,71 @@ html.still .slife-cinema-curtain {transition:none}
 }
 .reflect-tile:nth-child(4),.reflect-tile:nth-child(5) {grid-column:span 3}
 .reflect-tile-num {font:700 1.25rem/1 var(--f-display);color:var(--accent)}
-.reflect-tile p {margin:0;font-size:.96rem;line-height:1.56;color:rgba(250,249,246,.94)}
+.page .reflect-tile p,.reflect-tile p {margin:0;font-size:.96rem;line-height:1.56;color:rgba(250,249,246,.94)}
 @media(max-width:860px){
   .reflect-bento {grid-template-columns:1fr}
   .reflect-tile,.reflect-tile:nth-child(4),.reflect-tile:nth-child(5) {grid-column:span 1}
 }
 
-/* ============ Alumni — Heritage Quote-Plaques + Grounded Office Card ============ */
+/* ============ #10 Alumni — Official UMAA Band + Founder Statue + Office Card ============ */
+.umaa-objectives-band {margin-block:12px 16px}
+.umaa-band-grid {
+  display:grid;grid-template-columns:minmax(250px,.78fr) minmax(0,1.45fr);
+  gap:clamp(24px,4vw,56px);align-items:center;
+}
+.umaa-crest-box {
+  background:var(--paper);color:var(--green);border-radius:16px;
+  padding:26px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;
+  box-shadow:0 18px 40px -24px rgba(0,0,0,.45);
+}
+.umaa-crest-top {
+  font:700 .72rem/1.2 var(--f-sans);letter-spacing:.14em;text-transform:uppercase;color:var(--green);
+}
+.umaa-crest-word {
+  font:800 clamp(2.4rem,3.6vw,3.1rem)/.95 var(--f-display);letter-spacing:.08em;color:var(--green);
+}
+.umaa-crest-sub {
+  font:700 .82rem/1.2 var(--f-sans);letter-spacing:.34em;color:var(--gold-deep);padding-left:.34em;
+}
+.umaa-crest-motto {
+  margin-top:10px;padding:6px 14px;border-radius:4px;
+  background:var(--green);color:var(--accent);
+  font:700 .68rem/1.2 var(--f-sans);letter-spacing:.12em;text-transform:uppercase;
+}
+.umaa-band-copy {display:flex;flex-direction:column;gap:18px}
+.page .umaa-band-intro,.umaa-band-intro {
+  margin:0;font:italic 400 clamp(1.06rem,1.4vw,1.22rem)/1.58 var(--f-serif);
+  color:rgba(250,249,246,.95);
+}
+.umaa-band-list {list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.umaa-band-list li {
+  display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:start;
+  padding:16px 18px;border-radius:12px;
+  background:rgba(250,249,246,.08);border:1px solid rgba(250,249,246,.16);
+}
+.umaa-band-num {
+  width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
+  background:var(--accent);color:var(--green-deep);font:700 1.05rem/1 var(--f-display);
+}
+.page .umaa-band-list p,.umaa-band-list p {
+  margin:0;font-size:.98rem;line-height:1.58;color:rgba(250,249,246,.94);
+}
+@media(max-width:860px){.umaa-band-grid {grid-template-columns:1fr}}
+
 .alumni-layout {margin-top:44px;align-items:start}
 .alumni-left-col {display:flex;flex-direction:column;gap:24px}
-.alumni-objectives-block h2 {margin:0 0 16px;font:700 clamp(1.35rem,2vw,1.65rem)/1.2 var(--f-serif);color:var(--green)}
-.heritage-plaques {list-style:none;margin:0;padding:0;display:grid;gap:14px}
-.heritage-plaque {
-  display:grid;grid-template-columns:46px minmax(0,1fr);gap:14px;align-items:start;
-  padding:20px 22px;border-radius:14px;background:#fff;border:1px solid var(--line);
+.alumni-founder-showcase {
+  margin:0;padding:20px 24px;border-radius:16px;background:var(--parchment);border:1px solid var(--line);
+  display:flex;align-items:center;gap:22px;
 }
-.heritage-plaque.tone-1 {background:var(--parchment)}
-.heritage-plaque-num {
-  width:42px;height:42px;border-radius:10px;display:grid;place-items:center;
-  background:var(--sage);color:var(--green);font:700 1.2rem/1 var(--f-display);
+.alumni-founder-showcase img {
+  width:clamp(110px,12vw,145px);height:auto;flex:none;display:block;mix-blend-mode:multiply;
 }
-.heritage-plaque.tone-1 .heritage-plaque-num {background:var(--gold-tint);color:#7a580e}
-.heritage-plaque p {margin:0;font-size:.98rem;line-height:1.6;color:var(--ink)}
+.alumni-founder-showcase figcaption {display:flex;flex-direction:column;gap:4px}
+.alumni-founder-showcase strong {font:700 1.2rem/1.25 var(--f-serif);color:var(--green)}
+.alumni-founder-showcase span {font:italic 400 .94rem/1.4 var(--f-serif);color:var(--muted)}
+@media(max-width:520px){.alumni-founder-showcase {flex-direction:column;text-align:center}}
+
 .alumni-office-card {
   background:radial-gradient(circle at 92% 14%,rgba(226,185,74,.2),transparent 48%),var(--green);
   color:var(--paper);border-radius:16px;
@@ -1124,7 +1268,7 @@ html.still .slife-cinema-curtain {transition:none}
   font:700 .72rem/1 var(--f-sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);
 }
 .alumni-office-card h3 {margin:0;font:700 1.3rem/1.25 var(--f-serif);color:#fff}
-.alumni-office-card p {margin:0;font-size:.95rem;line-height:1.55;color:rgba(250,249,246,.84)}
+.page .alumni-office-card p,.alumni-office-card p {margin:0;font-size:.95rem;line-height:1.55;color:rgba(250,249,246,.86)}
 .alumni-office-meta {
   margin-top:8px;padding-top:14px;border-top:1px solid rgba(250,249,246,.18);
   display:flex;flex-direction:column;gap:8px;font-size:.94rem;color:var(--paper);
