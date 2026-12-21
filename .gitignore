@@ -13,3 +13,5 @@ docs/screenshots
 
 # local image-enhancement workspace (tools, originals backup)
 .enhance/
+
+*.pptx

@@ -542,6 +542,24 @@ function CollegeDetail({ college }) {
   )
 }
 
+const GRADUATE_ATTRIBUTES = [
+  {
+    ideal: 'Patria',
+    title: 'Love of Country',
+    body: 'True love of country goes beyond sentiment—UM molds students into law-abiding, alert, and God-fearing citizens committed to uplifting the nation.',
+  },
+  {
+    ideal: 'Scientia',
+    title: 'Love of Science',
+    body: 'Students seek truth through reading, research, and seminars, guided by modern pedagogy so graduates stand globally competitive in their fields.',
+  },
+  {
+    ideal: 'Virtus',
+    title: 'Love of Virtue',
+    body: 'Professional mastery must be paired with moral character—a harmonious blending of ethical values and academic expertise for effective living.',
+  },
+]
+
 export default function Colleges({ college }) {
   const [level, setLevel] = useState('All')
   const filters = useIndicator(level)
@@ -551,15 +569,33 @@ export default function Colleges({ college }) {
   const levels = ['All', 'Undergraduate', 'Graduate', 'Basic Education']
   const count = (lv) => (lv === 'All' ? colleges.length : colleges.filter((c) => c.level === lv).length)
   const visibleColleges = level === 'All' ? colleges : colleges.filter((c) => c.level === level)
+  const yearsOfExcellence = new Date().getFullYear() - 1913
 
   return (
-    <section className="page inst-has-hero">
-      <PageBanner
-        title="Colleges & Schools"
-        eyebrow="Academic Units · Est. 1913"
-        image="photos/c-main.webp"
-        compact
-      />
+    <section className="page inst-page inst-has-hero">
+      <header className="tab-hero is-compact acad-hero">
+        <img
+          className="tab-hero-bg"
+          src={`${import.meta.env.BASE_URL}photos/c-main.webp`}
+          alt=""
+          aria-hidden="true"
+          fetchPriority="high"
+        />
+        <span className="tab-hero-scrim" aria-hidden="true" />
+        <div className="acad-hero-grid">
+          <div className="acad-hero-copy">
+            <span className="tab-hero-eyebrow">Academics · Est. 1913</span>
+            <h1 className="display">Colleges &amp; Schools</h1>
+            <p className="acad-hero-intro">
+              The University of Manila offers a diverse range of academic programs designed to equip students with the knowledge, skills, and values needed to succeed in a rapidly changing world. From undergraduate to graduate studies, our programs are grounded in academic excellence, industry relevance, and a strong commitment to nation-building—preparing students to become competent, ethical, and globally competitive professionals.
+            </p>
+          </div>
+          <div className="acad-hero-stat" aria-label={`${yearsOfExcellence} Years of Educational Excellence`}>
+            <strong>{yearsOfExcellence}</strong>
+            <span>Years of Educational Excellence</span>
+          </div>
+        </div>
+      </header>
       <div className="split finder">
         <div ref={filters} className="chips" role="group" aria-label="Filter colleges by level">
           {levels.map((lv) => (
@@ -605,6 +641,22 @@ export default function Colleges({ college }) {
             </a>
           )
         })}
+      </div>
+
+      <div className="inst-band inst-band-green acad-attrs-band" style={{ marginTop: 56 }}>
+        <div className="about-section-head about-head-light">
+          <h2>Attributes of University of Manila Graduates</h2>
+          <p>The University of Manila experience turns out well-grounded graduates anchored in three enduring ideals.</p>
+        </div>
+        <div className="acad-attrs-grid" aria-label="Attributes of University of Manila graduates">
+          {GRADUATE_ATTRIBUTES.map((attr) => (
+            <article className="acad-attr-card" key={attr.ideal}>
+              <span className="acad-attr-ideal">{attr.ideal}</span>
+              <h3>{attr.title}</h3>
+              <p>{attr.body}</p>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   )

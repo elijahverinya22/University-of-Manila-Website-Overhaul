@@ -658,7 +658,11 @@ function StudentLifeShowcase({ onOpen }) {
 export function CurrentStudents() {
   const [lightbox, setLightbox] = useState(null)
   return <section className="page inst-page students-page inst-has-hero">
-    <PageBanner title="Students" eyebrow="Campus Life & Community" image="photos/c-festival.webp" compact />
+    <PageBanner title="Students" eyebrow="Student Experience" image="photos/c-festival.webp" compact>
+      <p className="tab-hero-lede">
+        The University of Manila aims to provide total development of all the students by recognizing the full potential of the individuals through various student development programs and services, supervised by the Office of the Student Affairs.
+      </p>
+    </PageBanner>
 
     <div className="section-block students-life-section" id="campus-events">
       <div className="events-heading is-centered">
