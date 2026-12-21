@@ -6,6 +6,7 @@ import {
 } from '../data/explore.js'
 import { contact } from '../data/content.js'
 import { EmptyState, Field, FilterStatus, Icon, Lightbox, PageBanner, PageTitle } from './UI.jsx'
+import CampusMap from './CampusMap.jsx'
 
 function PhoneLinks({ phone, iconSize = 18 }) {
   return <div className="numbers"><Icon name="phone" size={iconSize} /><div className="number-list">{phone.split(' / ').map(n => n.length === 9
@@ -107,8 +108,13 @@ export function Directory({ detail }) {
   return <section className="page inst-has-hero">
     <PageBanner title="Office Directory" eyebrow="Campus Wayfinder" image="photos/c-main.webp" compact />
     {office ? <a className="text-btn" href="#directory" onClick={reset}><Icon name="left" /> All Offices</a> : (
-      <div className="dir-wayfinder-head">
-        <div className="dir-wayfinder-controls">
+      <>
+        <CampusMap
+          activeFilter={bldg}
+          onSelectFilter={setBldg}
+          onOpenOriginal={() => setMapOpen(true)}
+        />
+        <div className="dir-wayfinder-controls is-full">
           <Field label="Search offices" value={q} setValue={setQ} placeholder="Registrar, tuition, library…" />
           <div ref={filters} className="chips" role="group" aria-label="Filter by campus building">
             {BUILDING_FILTERS.map(b => (
@@ -123,12 +129,7 @@ export function Directory({ detail }) {
           </div>
           <FilterStatus shown={rows.length} total={offices.length} noun="offices" />
         </div>
-        <button type="button" className="dir-map-card" onClick={() => setMapOpen(true)} aria-label="Enlarge University of Manila Campus Map">
-          <img src={mapPhoto[0].src} alt={mapPhoto[0].alt} />
-          <span className="dir-map-scrim" aria-hidden="true" />
-          <span className="photo-cue" aria-hidden="true"><Icon name="expand" size={16} /></span>
-        </button>
-      </div>
+      </>
     )}
     {!rows.length
       ? <EmptyState
@@ -183,22 +184,26 @@ export function Services() {
       clearLabel="Clear filter"
     />}
     {items.length > 0 && (
-      <ol className="svc-editorial-list" aria-label="Student services">
+      <ol className="svc-desk-grid" aria-label="Student services">
         {items.map((s, idx) => (
-          <li className="svc-editorial-row" key={s.office.title}>
-            <div className="svc-ed-left">
-              <span className="svc-ed-num" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
-              <div>
-                <span className="svc-ed-tag">{s.tag}</span>
-                <h2>{s.office.title}</h2>
+          <li className={`svc-desk-card${idx % 2 === 1 ? ' is-warm' : ''}`} key={s.office.title}>
+            <div className="svc-desk-main">
+              <div className="svc-desk-top">
+                <span className="svc-desk-num" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
+                <span className="svc-desk-pill">{s.tag}</span>
               </div>
+              <h2>{s.office.title}</h2>
+              <p className="svc-desk-summary">{s.summary}</p>
             </div>
-            <p className="svc-ed-summary">{s.summary}</p>
-            <div className="svc-ed-meta">
-              <span><Icon name="pin" size={14} />{s.office.location}</span>
-              <span><Icon name="calendar" size={14} />{s.hours}</span>
-              <PhoneLinks phone={s.office.phone} iconSize={14} />
-              <a className="svc-ed-link" href={`#directory/${s.officeIndex}`}>Directory <Icon size={14} /></a>
+            <div className="svc-desk-foot">
+              <div className="svc-desk-details">
+                <span><Icon name="pin" size={14} />{s.office.location}</span>
+                <span><Icon name="calendar" size={14} />{s.hours}</span>
+                <PhoneLinks phone={s.office.phone} iconSize={14} />
+              </div>
+              <a className="svc-desk-link" href={`#directory/${s.officeIndex}`}>
+                Directory <Icon size={14} />
+              </a>
             </div>
           </li>
         ))}

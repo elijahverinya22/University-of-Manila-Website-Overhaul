@@ -20,8 +20,8 @@
   --c-holiday: #9c3a33;
   --c-leadership: #7a3f5e;
 
-  --f-display: 'Cormorant Garamond', Georgia, serif;
-  --f-editorial: 'Playfair Display', Georgia, serif;
+  --f-display: 'Libre Baskerville', Georgia, serif;
+  --f-editorial: 'Libre Baskerville', Georgia, serif;
   --f-serif: 'Libre Baskerville', Georgia, serif;
   --f-sans: 'Source Sans 3', system-ui, sans-serif;
 
@@ -58,9 +58,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 section { padding: clamp(44px, 6vw, 92px) var(--pad); position: relative; }
 
 .display {
-  font: 700 clamp(40px, 5.8vw, 82px)/1.02 var(--f-display);
+  font: 700 clamp(34px, 4.4vw, 62px)/1.08 var(--f-display);
   text-transform: none;
-  letter-spacing: -.018em;
+  letter-spacing: -.02em;
 }
 .lede {
   font: italic 400 clamp(19px, 2vw, 24px)/1.45 var(--f-serif);

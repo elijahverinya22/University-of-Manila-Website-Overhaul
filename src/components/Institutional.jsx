@@ -158,7 +158,7 @@ export function CommunityDevelopment() {
           <div className="inst-cinema-copy">
             <span className="tab-hero-eyebrow">Community Extension Services &amp; Development</span>
             <h1 className="display">Community Development</h1>
-            <VisionMission tone="dark" name="CESDEV" vision={communityData.vision} mission={communityData.mission} />
+            <VisionMission tone="dark" name="CESDEV" vision={communityData.vision} mission={communityData.mission} stacked />
           </div>
           <BlendedLeader leader={dir} onOpen={() => setLightboxIdx(0)} />
         </div>
@@ -234,17 +234,18 @@ export function CommunityDevelopment() {
       </div>
 
       <div className="inst-band inst-band-parchment">
-        <div className="benefits-editorial">
-          <div className="benefits-lead">
-            <span className="benefits-count" aria-hidden="true">{communityData.benefits.length}</span>
-            <h2>Benefits of Outreach and Engagement</h2>
-            <span className="about-obj-rule" aria-hidden="true" />
-            <p className="benefits-sub">How sustained community service strengthens both students and partner communities.</p>
-          </div>
-          <ol className="benefits-wall" aria-label="Benefits of Outreach and Engagement">
+        <div className="benefits-compact">
+          <header className="benefits-compact-head">
+            <span className="benefits-compact-num" aria-hidden="true">{communityData.benefits.length}</span>
+            <div className="benefits-compact-title">
+              <h2>Benefits of Outreach and Engagement</h2>
+              <p>How sustained community service strengthens both students and partner communities.</p>
+            </div>
+          </header>
+          <ol className="benefits-compact-grid" aria-label="Benefits of Outreach and Engagement">
             {communityData.benefits.map((b, i) => (
-              <li className="benefits-entry" key={b}>
-                <span className="benefits-idx" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <li className="benefits-compact-item" key={b}>
+                <span className="benefits-compact-idx" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                 <p>{b}</p>
               </li>
             ))}
@@ -269,31 +270,23 @@ export function CommunityDevelopment() {
             </li>
           ))}
         </ol>
-
-        <div className="inst-reflect-panel">
-          <div className="inst-reflect-head">
-            <h3>Reflection Exercises Help Students To</h3>
-          </div>
-          <ol className="reflect-bento" aria-label="Reflection benefits">
-            {communityData.reflectionBenefits.map((x, i) => (
-              <li className="reflect-tile" key={i}>
-                <span className="reflect-tile-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                <p>{x}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
       </div>
 
       <div className="inst-band inst-band-pine inst-block-flush">
-        <div className="about-section-head about-head-light">
-          <h2>The 4 C’s of Reflection</h2>
+        <div className="four-cs-head">
+          <span className="four-cs-eyebrow">Service-Learning Framework</span>
+          <h2>The 4 <span>C’s</span> of Reflection</h2>
         </div>
-        <div className="direct-grid is-dark cols-2" aria-label="The 4 C's of Reflection">
-          {communityData.fourCs.map((c) => (
-            <article className="direct-card" key={c.title}>
-              <span className="direct-card-meta">{c.letter}</span>
-              <h3>{c.title}</h3>
+        <div className="four-cs-showcase" aria-label="The 4 C's of Reflection">
+          {communityData.fourCs.map((c, idx) => (
+            <article className="four-c-pillar" key={c.title}>
+              <span className="four-c-ghost" aria-hidden="true">{c.letter}</span>
+              <span className="four-c-index" aria-hidden="true">0{idx + 1}</span>
+              <h3 className="four-c-word">
+                <span className="four-c-initial">{c.letter}</span>
+                <span className="four-c-rest">{c.title.slice(1)}</span>
+              </h3>
+              <span className="four-c-rule" aria-hidden="true" />
               <p>{c.detail}</p>
             </article>
           ))}

@@ -263,19 +263,19 @@ function CollegeDetail({ college }) {
           </div>
 
           {(college.recognition || office) && (
-            <div className={`cp-prestige-strip${college.recognition && office ? ' is-split' : ''}`}>
+            <div className={`cp-dossier-bar${college.recognition && office ? ' is-split' : ''}`}>
               {college.recognition && (
-                <div className="cp-prestige-card is-seal">
+                <div className="cp-dossier-col is-accred">
                   <button
                     type="button"
-                    className="cp-seal-pedestal"
+                    className="cp-dossier-seal"
                     onClick={() => setLightboxIdx(recognitionIndex)}
                     aria-label={`Enlarge ${college.recognition.title} seal`}
                   >
                     <img src={college.recognition.badge} alt={`${college.recognition.title} seal`} />
                   </button>
-                  <div className="cp-prestige-copy">
-                    <span className="cp-prestige-kicker">Program Recognition</span>
+                  <div className="cp-dossier-copy">
+                    <span className="cp-dossier-kicker">Program Recognition</span>
                     <strong>{college.recognition.title}</strong>
                     <small>{college.recognition.body}</small>
                   </div>
@@ -283,16 +283,16 @@ function CollegeDetail({ college }) {
               )}
 
               {office && (
-                <div className="cp-prestige-card is-office">
-                  <div className="cp-prestige-copy">
-                    <span className="cp-prestige-kicker">College Office</span>
+                <div className="cp-dossier-col is-office">
+                  <div className="cp-dossier-copy">
+                    <span className="cp-dossier-kicker">College Office</span>
                     <strong>{office.title}</strong>
-                    <div className="cp-prestige-meta">
+                    <div className="cp-dossier-meta">
                       <span><Icon name="pin" size={15} />{office.location}</span>
                       <span><Icon name="phone" size={15} /><PhoneLinks phone={office.phone} /></span>
                     </div>
-                    <a className="cp-prestige-link" href={`#directory/${college.officeIndex}`}>
-                      Office Directory <Icon size={15} />
+                    <a className="cp-dossier-link" href={`#directory/${college.officeIndex}`}>
+                      View in Office Directory <Icon size={15} />
                     </a>
                   </div>
                 </div>
