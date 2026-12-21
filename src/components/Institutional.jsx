@@ -5,6 +5,29 @@ import { Icon, Lightbox, PageBanner, Reveal, SlidingTabs } from './UI.jsx'
 import LinkageMap from './LinkageMap.jsx'
 import VisionMission from './VisionMission.jsx'
 
+const PREP_STAGES = [
+  {
+    roman: 'I',
+    steps: [
+      { idx: 0, title: 'Syllabus & Course Rationale' },
+      { idx: 1, title: 'Expectations & Student Responsibilities' },
+    ],
+  },
+  {
+    roman: 'II',
+    steps: [
+      { idx: 2, title: 'Community Partner in Class' },
+    ],
+  },
+  {
+    roman: 'III',
+    steps: [
+      { idx: 3, title: 'Partner Site Orientation' },
+      { idx: 4, title: 'Cultural Competency' },
+    ],
+  },
+]
+
 function BlendedLeader({ leader, onOpen }) {
   return (
     <figure className="inst-blended-leader">
@@ -262,26 +285,34 @@ export function CommunityDevelopment() {
         </div>
       </div>
 
-      <div className="inst-block inst-block-tight">
-        <div className="about-section-head is-wide-caption">
+      <div className="inst-block prep-triptych-block">
+        <div className="prep-triptych-intro">
           <h2>Preparing Students for Service-Learning Projects</h2>
           <p>{communityData.serviceLearningIntro}</p>
         </div>
-        <ol className="prep-staircase" aria-label="Service-learning preparation phases">
-          {communityData.preparationStrategies.map((x, i) => (
-            <li className={`stair-step step-${i + 1}`} key={i}>
-              <div className="stair-riser" aria-hidden="true">
-                <span className="stair-badge">Phase {i + 1}</span>
-              </div>
-              <div className="stair-tread">
-                <p>{x}</p>
-              </div>
-            </li>
+
+        <div className="prep-triptych" aria-label="Service-learning preparation stages">
+          {PREP_STAGES.map((stage) => (
+            <section className="prep-stage" key={stage.roman} aria-label={`Stage ${stage.roman}`}>
+              <span className="prep-stage-watermark" aria-hidden="true">{stage.roman}</span>
+              <ul className="prep-stage-steps">
+                {stage.steps.map(({ idx, title }) => {
+                  const text = communityData.preparationStrategies[idx]
+                  if (!text) return null
+                  return (
+                    <li className="prep-stage-item" key={idx}>
+                      <h3>{title}</h3>
+                      <p>{text}</p>
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
           ))}
-        </ol>
+        </div>
       </div>
 
-      <div className="inst-band inst-band-pine inst-block-flush">
+      <div className="inst-band inst-band-pine inst-block-flush no-seal-watermark">
         <div className="four-cs-head">
           <span className="four-cs-eyebrow">Service-Learning Framework</span>
           <h2>The 4 <span>C’s</span> of Reflection</h2>

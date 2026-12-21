@@ -17,6 +17,7 @@ const paths = {
   hall:'m2 8 10-6 10 6H2Zm2 11h16M2 22h20M6 11v5m4-5v5m4-5v5m4-5v5',
   chat:'M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4v-4a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2ZM7 9h10M7 13h6',
   check:'m4 12 5 5L20 6', plus:'M4 12h16M12 4v16',
+  copy:'M9 9h10v12H9zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1',
   zoomIn:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm10 2-4.35-4.35M11 8v6M8 11h6',
   zoomOut:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm10 2-4.35-4.35M8 11h6',
   expand:'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',
@@ -207,6 +208,11 @@ export function Reveal({ as: Tag = 'div', className = '', delay = 0, style, chil
 
 export function SlidingTabs({ tabs, active, onChange, label, className = '', style }) {
   const ref = useIndicator(active, '.is-active')
+  const focusTab = (el) => {
+    if (!el) return
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('still')
+    el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', inline: 'nearest', block: 'nearest' })
+  }
   const onKeyDown = (e) => {
     const idx = tabs.findIndex((t) => t.id === active)
     if (idx < 0) return
@@ -218,11 +224,13 @@ export function SlidingTabs({ tabs, active, onChange, label, className = '', sty
     if (next >= 0) {
       e.preventDefault()
       onChange(tabs[next].id)
-      ref.current?.children[next]?.focus()
+      const el = ref.current?.children[next]
+      el?.focus()
+      focusTab(el)
     }
   }
   return (
-    <div ref={ref} className={`cp-tabs${className ? ` ${className}` : ''}`} role="tablist" aria-label={label} style={style} onKeyDown={onKeyDown}>
+    <div ref={ref} className={`cp-tabs h-scroll-lock${className ? ` ${className}` : ''}`} role="tablist" aria-label={label} style={style} onKeyDown={onKeyDown}>
       {tabs.map((t) => (
         <button
           key={t.id}
@@ -231,7 +239,10 @@ export function SlidingTabs({ tabs, active, onChange, label, className = '', sty
           aria-selected={active === t.id}
           tabIndex={active === t.id ? 0 : -1}
           className={`cp-tab${active === t.id ? ' is-active' : ''}`}
-          onClick={() => onChange(t.id)}
+          onClick={(e) => {
+            onChange(t.id)
+            focusTab(e.currentTarget)
+          }}
         >
           {t.label}
         </button>

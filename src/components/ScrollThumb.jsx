@@ -2,6 +2,31 @@ import { useEffect, useRef } from 'react'
 
 const MIN = 48
 
+function luminance(r, g, b) {
+  return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
+}
+
+function isDarkSurface(node) {
+  const cs = getComputedStyle(node)
+  if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.1) {
+    return false
+  }
+  const c = cs.backgroundColor.match(/[\d.]+/g)
+  if (c && c.length >= 3 && (c[3] === undefined || +c[3] >= 0.5)) {
+    return luminance(+c[0], +c[1], +c[2]) < 0.42
+  }
+  const bgImg = cs.backgroundImage
+  if (bgImg && bgImg.includes('gradient(')) {
+    const stops = [...bgImg.matchAll(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/g)]
+    const opaque = stops.filter((m) => m[4] === undefined || +m[4] >= 0.85)
+    if (opaque.length > 0) {
+      const avg = opaque.reduce((sum, m) => sum + luminance(+m[1], +m[2], +m[3]), 0) / opaque.length
+      return avg < 0.42
+    }
+  }
+  return false
+}
+
 export default function ScrollThumb() {
   const zone = useRef(null)
   const thumb = useRef(null)
@@ -10,12 +35,13 @@ export default function ScrollThumb() {
     const el = zone.current
     const th = thumb.current
     const ink = th.querySelector('.scroll-thumb-ink')
-    const header = document.querySelector('.mast')
     let raf = 0
+    let refreshRaf = 0
     let dark = []
     let drag = null
 
     const metrics = () => {
+      const header = document.querySelector('.mast')
       const top = header ? header.getBoundingClientRect().bottom : 0
       const footer = document.querySelector('footer')
       const footerTop = footer ? footer.getBoundingClientRect().top : window.innerHeight
@@ -27,30 +53,34 @@ export default function ScrollThumb() {
       return { top: Math.max(0, top), trackH, scrollable, thumbH }
     }
 
-    const isDark = (el) => {
-      const c = getComputedStyle(el).backgroundColor.match(/[\d.]+/g)
-      if (!c || c.length < 3 || (c[3] !== undefined && +c[3] < 0.5)) return false
-      return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255 < 0.4
-    }
     const findDark = () => {
       dark.forEach((d) => d.band.remove())
-      const wide = window.innerWidth * 0.9
-      dark = [...document.querySelectorAll('main *, footer, .hero')]
-        .filter((el) => el.offsetWidth >= wide && el.offsetHeight > 40 && isDark(el))
-        .map((el) => {
+      const thumbX = window.innerWidth - 8
+      const candidates = [...document.querySelectorAll('main *, footer, .hero')].filter((node) => {
+        if (node.offsetHeight < 24 || node.offsetWidth < 40) return false
+        const r = node.getBoundingClientRect()
+        if (r.left > thumbX || r.right < thumbX) return false
+        return isDarkSurface(node)
+      })
+      const kept = candidates.filter((node) => !candidates.some((other) => other !== node && other.contains(node)))
+      dark = kept.map((node) => {
         const band = document.createElement('div')
         ink.appendChild(band)
-        return { el, band }
+        return { el: node, band }
       })
     }
 
     const paintBands = (thumbTop, thumbH) => {
-      for (const { el, band } of dark) {
-        const r = el.getBoundingClientRect()
+      for (const { el: node, band } of dark) {
+        if (!node.isConnected) { band.style.display = 'none'; continue }
+        const r = node.getBoundingClientRect()
         const a = Math.max(r.top, thumbTop)
         const b = Math.min(r.bottom, thumbTop + thumbH)
         band.style.display = b > a ? '' : 'none'
-        if (b > a) { band.style.top = `${a - thumbTop}px`; band.style.height = `${b - a}px` }
+        if (b > a) {
+          band.style.top = `${a - thumbTop}px`
+          band.style.height = `${b - a}px`
+        }
       }
     }
 
@@ -66,7 +96,16 @@ export default function ScrollThumb() {
       th.style.transform = `translateY(${y}px)`
       paintBands(m.top + y, m.thumbH)
     }
+
     const schedule = () => { if (!raf) raf = requestAnimationFrame(draw) }
+    const scheduleRefresh = () => {
+      if (refreshRaf) return
+      refreshRaf = requestAnimationFrame(() => {
+        refreshRaf = 0
+        findDark()
+        draw()
+      })
+    }
 
     const onDown = (e) => {
       e.preventDefault()
@@ -91,19 +130,34 @@ export default function ScrollThumb() {
     findDark()
     draw()
     window.addEventListener('scroll', schedule, { passive: true })
-    window.addEventListener('resize', schedule)
-    const ro = new ResizeObserver(() => { findDark(); schedule() })
+    window.addEventListener('resize', scheduleRefresh)
+    window.addEventListener('hashchange', scheduleRefresh)
+    window.addEventListener('load', scheduleRefresh)
+    const ro = new ResizeObserver(scheduleRefresh)
     ro.observe(document.body)
+    const mainEl = document.getElementById('main')
+    const mo = new MutationObserver(scheduleRefresh)
+    if (mainEl) {
+      mo.observe(mainEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] })
+    }
+    const htmlMo = new MutationObserver(scheduleRefresh)
+    htmlMo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+
     th.addEventListener('pointerdown', onDown)
     th.addEventListener('pointermove', onMove)
     th.addEventListener('pointerup', onUp)
     th.addEventListener('pointercancel', onUp)
     return () => {
       cancelAnimationFrame(raf)
+      cancelAnimationFrame(refreshRaf)
       dark.forEach((d) => d.band.remove())
       window.removeEventListener('scroll', schedule)
-      window.removeEventListener('resize', schedule)
+      window.removeEventListener('resize', scheduleRefresh)
+      window.removeEventListener('hashchange', scheduleRefresh)
+      window.removeEventListener('load', scheduleRefresh)
       ro.disconnect()
+      mo.disconnect()
+      htmlMo.disconnect()
       th.removeEventListener('pointerdown', onDown)
       th.removeEventListener('pointermove', onMove)
       th.removeEventListener('pointerup', onUp)

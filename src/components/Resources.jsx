@@ -13,17 +13,6 @@ function PhoneLinks({ phone, iconSize = 18 }) {
     : <span key={n}>{n}</span>)}</div></div>
 }
 
-const SERVICE_META = [
-  { icon: 'list', tone: 'emerald' },
-  { icon: 'wallet', tone: 'gold' },
-  { icon: 'cap', tone: 'sage' },
-  { icon: 'book', tone: 'forest' },
-  { icon: 'chat', tone: 'emerald' },
-  { icon: 'pin', tone: 'gold' },
-  { icon: 'calendar', tone: 'forest' },
-  { icon: 'hall', tone: 'sage' },
-]
-
 const BUILDING_FILTERS = ['All Buildings', 'Annex Building', 'Noli-Fili Building', 'ABE Building', 'Other Buildings']
 
 function officeBuilding(loc) {
@@ -31,6 +20,28 @@ function officeBuilding(loc) {
   if (/Noli-Fili Building/i.test(loc)) return 'Noli-Fili Building'
   if (/ABE Building/i.test(loc)) return 'ABE Building'
   return 'Other Buildings'
+}
+
+function floorRank(loc) {
+  if (/ground floor/i.test(loc)) return 0
+  if (/1st floor/i.test(loc)) return 1
+  if (/2nd floor/i.test(loc)) return 2
+  if (/3rd floor/i.test(loc)) return 3
+  if (/4th floor/i.test(loc)) return 4
+  return 5
+}
+
+function floorBadge(loc, bldgGroup) {
+  const m = loc.match(/^(Ground floor|1st floor|2nd floor|3rd floor|4th floor)/i)
+  if (bldgGroup !== 'Other Buildings') {
+    if (!m) return loc
+    return m[1].replace(/floor/i, 'Floor')
+  }
+  if (/Acatour/i.test(loc)) return 'Acatour Cafe'
+  if (/Main Building/i.test(loc)) return 'Main Bldg, 1st Fl.'
+  if (/Physical Education/i.test(loc)) return 'New PE Bldg, Ground'
+  if (/High School/i.test(loc)) return 'HS & Elem, Ground'
+  return loc
 }
 
 function CopyNumber({ text }) {
@@ -50,27 +61,36 @@ function CopyNumber({ text }) {
     timer.current = setTimeout(() => setDone(false), 2000)
   }
   return <span className="copy-wrap">
-    <button type="button" className={`copy-mini${done ? ' is-done' : ''}`} onClick={copy} aria-label={`Copy number ${text}`}>
-      <Icon name={done ? 'check' : 'list'} size={14} /><span>{done ? 'Copied' : 'Copy'}</span>
+    <button
+      type="button"
+      className={`dir-copy-btn${done ? ' is-done' : ''}`}
+      onClick={copy}
+      aria-label={`Copy number ${text}`}
+      title={done ? 'Copied' : `Copy ${text}`}
+    >
+      <Icon name={done ? 'check' : 'copy'} size={14} />
+      <span className="dir-copy-label">{done ? 'Copied' : 'Copy'}</span>
     </button>
     <span className="sr-only" role="status" aria-live="polite">{done ? `Copied ${text}` : ''}</span>
   </span>
 }
 
-function OfficeRow({ o }) {
+function OfficeRow({ o, bldgGroup }) {
   const numbers = o.phone.split(' / ')
   const showTopic = o.topic && o.topic.trim().toLowerCase() !== o.title.trim().toLowerCase()
+  const floorText = floorBadge(o.location, bldgGroup)
+  const showSubLoc = bldgGroup === 'Other Buildings'
   return (
-    <li className="dir-row">
-      <div className="dir-row-name">
+    <li className="dir-ledger-row">
+      <div className="dir-ledger-floor">
+        <span>{floorText}</span>
+      </div>
+      <div className="dir-ledger-office">
         <strong>{o.title}</strong>
-        {showTopic && <span>{o.topic}</span>}
+        {showTopic && <span className="dir-ledger-topic">{o.topic}</span>}
+        {showSubLoc && <span className="dir-ledger-subloc">{o.location}</span>}
       </div>
-      <div className="dir-row-loc">
-        <Icon name="pin" size={15} />
-        <span>{o.location}</span>
-      </div>
-      <ul className="dir-row-phones">
+      <ul className="dir-ledger-phones">
         {numbers.map(n => (
           <li key={n}>
             {n.length === 9 ? <a href={'tel:+632' + n.replaceAll('-', '')}>(02) {n}</a> : <span>{n}</span>}
@@ -85,11 +105,11 @@ function OfficeRow({ o }) {
 const OFFICE_SUGGESTIONS = ['Registrar', 'Clinic', 'Library']
 
 const BUILDING_META = [
-  { name: 'All Buildings', note: 'Every department & desk' },
-  { name: 'Annex Building', note: 'Registrar, Accounting, Library, Engineering, Alumni' },
-  { name: 'Noli-Fili Building', note: 'Student Affairs, Guidance, Graduate, CBA, Educ, Crim' },
-  { name: 'ABE Building', note: 'Computer Science & IT, College of Law' },
-  { name: 'Other Buildings', note: 'Clinic, HRM / Acatour, Basic Ed, Athletics' },
+  { name: 'All Buildings', floors: 'Full campus directory' },
+  { name: 'Annex Building', floors: 'Ground to 3rd Floor' },
+  { name: 'Noli-Fili Building', floors: 'Ground to 4th Floor' },
+  { name: 'ABE Building', floors: '2nd & 3rd Floor' },
+  { name: 'Other Buildings', floors: 'Main, New PE, HS & Acatour' },
 ]
 
 export function Directory({ detail }) {
@@ -116,119 +136,293 @@ export function Directory({ detail }) {
 
   return <section className="page inst-has-hero">
     <PageBanner title="Office Directory" eyebrow="Campus Wayfinder" image="photos/c-main.webp" compact />
-    {office ? <a className="text-btn" href="#directory" onClick={reset}><Icon name="left" /> All Offices</a> : (
-      <div className="dir-board-head">
-        <div className="dir-desk-bar">
-          <Field label="Search offices" value={q} setValue={setQ} placeholder="Search office, department, or service…" />
-          <div className="dir-desk-utilities">
-            <a className="dir-trunk-pill" href="tel:+63287355085">
-              <Icon name="phone" size={15} />
-              <span>Trunkline: <strong>(02) 8735-5085</strong></span>
-            </a>
-            <button type="button" className="dir-map-trigger" onClick={() => setMapOpen(true)}>
-              <Icon name="pin" size={15} />
-              <span>Official Campus Map</span>
-            </button>
+    {office ? (
+      <div className="dir-single-wrap">
+        <a className="text-btn" href="#directory" onClick={reset}><Icon name="left" /> All Offices</a>
+        <div className="dir-single-plaque">
+          <span className="dir-single-wing">{officeBuilding(office.location)}</span>
+          <h2>{office.title}</h2>
+          {office.topic && office.topic.toLowerCase() !== office.title.toLowerCase() && <p className="dir-single-topic">{office.topic}</p>}
+          <dl className="dir-single-specs">
+            <div>
+              <dt>Location</dt>
+              <dd>{office.location}</dd>
+            </div>
+            <div>
+              <dt>Direct Line</dt>
+              <dd>
+                <ul className="dir-ledger-phones is-inline">
+                  {office.phone.split(' / ').map(n => (
+                    <li key={n}>
+                      {n.length === 9 ? <a href={'tel:+632' + n.replaceAll('-', '')}>(02) {n}</a> : <span>{n}</span>}
+                      <CopyNumber text={n.length === 9 ? '(02) ' + n : n} />
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    ) : (
+      <div className="dir-lobby">
+        <aside className="dir-rail" aria-label="Campus map and building filter">
+          <button
+            type="button"
+            className="dir-rail-map"
+            onClick={() => setMapOpen(true)}
+            aria-label="Open Official Campus Map"
+          >
+            <img src={`${import.meta.env.BASE_URL}photos/about/campus-map.jpg`} alt="Sampaloc campus building layout" loading="lazy" />
+            <span className="dir-rail-map-scrim" aria-hidden="true" />
+            <span className="dir-rail-map-cap">
+              <strong>Official Campus Map</strong>
+              <span>Expand map</span>
+            </span>
+          </button>
+
+          <div className="dir-rail-wings">
+            <span className="dir-rail-label" id="dir-wing-heading">Campus Buildings</span>
+            <div className="dir-wing-list" role="group" aria-labelledby="dir-wing-heading">
+              {BUILDING_META.map((b) => {
+                const n = countIn(b.name)
+                const active = bldg === b.name
+                return (
+                  <button
+                    key={b.name}
+                    type="button"
+                    className={`dir-wing-btn${active ? ' is-on' : ''}`}
+                    aria-pressed={active}
+                    onClick={() => setBldg(b.name)}
+                  >
+                    <span className="dir-wing-copy">
+                      <strong>{b.name}</strong>
+                      <small>{b.floors}</small>
+                    </span>
+                    <span className="dir-wing-count">{n}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          <div className="dir-rail-switchboard">
+            <span className="dir-rail-label">Main Trunkline</span>
+            <a className="dir-rail-trunk" href="tel:+63287355085">(02) 8735-5085</a>
+            <p>For seven-digit local numbers, call the trunkline and ask to be connected to the office.</p>
+            <a href="#contact" className="dir-rail-directions">Campus Directions <Icon size={15} /></a>
+          </div>
+        </aside>
+
+        <div className="dir-board">
+          <div className="dir-board-toolbar">
+            <Field label="Search offices" value={q} setValue={setQ} placeholder="Search office, floor, building, or service…" />
+            <FilterStatus shown={rows.length} total={offices.length} noun="offices" />
+          </div>
+
+          {!rows.length
+            ? <EmptyState
+                message={q ? `No office matches “${q}”${bldg !== 'All Buildings' ? ' in ' + bldg : ''}.` : `No offices are listed in ${bldg}.`}
+                suggestions={OFFICE_SUGGESTIONS}
+                onPick={(t) => { setQ(t); setBldg('All Buildings') }}
+                onClear={reset}
+                clearLabel="Clear search and filters"
+              />
+            : <div className="dir-ledger-groups" aria-label="Offices">
+                {BUILDING_FILTERS.slice(1).map((groupName) => {
+                  const groupRows = rows
+                    .filter(o => officeBuilding(o.location) === groupName)
+                    .sort((a, b) => floorRank(a.location) - floorRank(b.location))
+                  if (!groupRows.length) return null
+                  const meta = BUILDING_META.find(m => m.name === groupName)
+                  return (
+                    <section className="dir-ledger-section" key={groupName} aria-label={groupName}>
+                      <header className="dir-ledger-head">
+                        <div>
+                          <h2>{groupName}</h2>
+                          {meta && <small>{meta.floors}</small>}
+                        </div>
+                        <span className="dir-ledger-total">{groupRows.length} {groupRows.length === 1 ? 'office' : 'offices'}</span>
+                      </header>
+                      <ul className="dir-ledger-list">
+                        {groupRows.map(o => <OfficeRow key={o.title} o={o} bldgGroup={groupName} />)}
+                      </ul>
+                    </section>
+                  )
+                })}
+              </div>}
+
+          <div className="dir-mobile-switchboard">
+            <p>For seven-digit local numbers, call <a href="tel:+63287355085">(02) 8735-5085</a> and ask to be connected to the office.</p>
+            <a href="#contact" className="btn btn-solid">Campus Directions <Icon /></a>
           </div>
         </div>
-
-        <div className="dir-bldg-deck" role="group" aria-label="Filter by campus building">
-          {BUILDING_META.map((b) => {
-            const n = countIn(b.name)
-            const active = bldg === b.name
-            return (
-              <button
-                key={b.name}
-                type="button"
-                className={`dir-bldg-tile${active ? ' is-on' : ''}`}
-                aria-pressed={active}
-                onClick={() => setBldg(b.name)}
-              >
-                <span className="dir-bldg-top">
-                  <strong>{b.name}</strong>
-                  <span className="dir-bldg-count">{n}</span>
-                </span>
-                <small>{b.note}</small>
-              </button>
-            )
-          })}
-        </div>
-        <FilterStatus shown={rows.length} total={offices.length} noun="offices" />
       </div>
     )}
-    {!rows.length
-      ? <EmptyState
-          message={q ? `No office matches “${q}”${bldg !== 'All Buildings' ? ' in ' + bldg : ''}.` : `No offices are listed in ${bldg}.`}
-          suggestions={OFFICE_SUGGESTIONS}
-          onPick={(t) => { setQ(t); setBldg('All Buildings') }}
-          onClear={reset}
-          clearLabel="Clear search and filters"
-        />
-      : <div className="dir-archive" aria-label="Offices">
-          {BUILDING_FILTERS.slice(1).map((groupName) => {
-            const groupRows = rows.filter(o => officeBuilding(o.location) === groupName)
-            if (!groupRows.length) return null
-            return (
-              <section className="dir-group" key={groupName} aria-label={groupName}>
-                <div className="dir-group-head">
-                  <h2>{groupName}</h2>
-                  <span>{groupRows.length} {groupRows.length === 1 ? 'office' : 'offices'}</span>
-                </div>
-                <ul className="dir-archive-list">
-                  {groupRows.map(o => <OfficeRow key={o.title} o={o} />)}
-                </ul>
-              </section>
-            )
-          })}
-        </div>}
-    <p className="hint">For seven-digit local numbers, call <a href="tel:+63287355085">(02) 8735-5085</a> and ask to be connected to the office.</p>
-    <a href="#contact" className="btn btn-solid">Campus Directions <Icon /></a>
+    {office && (
+      <>
+        <p className="hint">For seven-digit local numbers, call <a href="tel:+63287355085">(02) 8735-5085</a> and ask to be connected to the office.</p>
+        <a href="#contact" className="btn btn-solid">Campus Directions <Icon /></a>
+      </>
+    )}
     {mapOpen && <Lightbox photos={mapPhoto} index={0} onChange={() => {}} onClose={() => setMapOpen(false)} />}
   </section>
 }
 
+const SERVICE_CHAPTERS = [
+  {
+    id: 'academics',
+    title: 'Enrollment & Academics',
+    note: 'Transcripts, scholarships, tuition assessments, clearances, and library access in the Annex Building.',
+    officeIndices: [0, 1, 13],
+    tone: 'paper',
+  },
+  {
+    id: 'wellbeing',
+    title: 'Well-being & Guidance',
+    note: 'Counseling, psychological testing, career placement, and on-campus medical and dental care.',
+    officeIndices: [14, 15],
+    tone: 'parchment',
+  },
+  {
+    id: 'campus-life',
+    title: 'Student Life, Sports & Alumni',
+    note: 'Recognized student organizations, physical education, varsity athletics, and the UM Alumni Association.',
+    officeIndices: [2, 16, 17],
+    tone: 'paper',
+  },
+]
+
 export function Services() {
   const [q, setQ] = useState('')
-  const items = studentServices
-    .map((s, i) => ({ ...s, office: offices[s.officeIndex], visual: SERVICE_META[i % SERVICE_META.length] }))
-    .filter(s => matches(q, s.office.title, s.tag, s.summary, s.office.location, s.office.topic))
-  return <section className="page inst-has-hero">
+  const [chapter, setChapter] = useState('all')
+  const enriched = studentServices.map((s) => ({
+    ...s,
+    office: offices[s.officeIndex],
+    chapterId: SERVICE_CHAPTERS.find(c => c.officeIndices.includes(s.officeIndex))?.id || 'campus-life',
+  }))
+  const matchedByQuery = enriched.filter(s => matches(q, s.office.title, s.tag, s.summary, s.office.location, s.office.topic))
+  const items = chapter === 'all' ? matchedByQuery : matchedByQuery.filter(s => s.chapterId === chapter)
+
+  const visibleChapters = SERVICE_CHAPTERS
+    .filter(c => chapter === 'all' || c.id === chapter)
+    .map(c => ({
+      ...c,
+      entries: items.filter(s => s.chapterId === c.id),
+    }))
+    .filter(c => c.entries.length > 0)
+
+  const reset = () => { setQ(''); setChapter('all') }
+
+  return <section className="page inst-page inst-has-hero svc-handbook-page">
     <PageBanner title="Student Services" eyebrow="Campus Support & Offices" image="photos/c-library.webp" compact>
       <p className="tab-hero-lede">Records, health, library, guidance, and student life support across campus.</p>
     </PageBanner>
-    <div className="split finder">
-      <Field label="Filter student services" value={q} setValue={setQ} placeholder="Filter: library, tuition, clinic, guidance…" />
-      <a href="#students" className="text-btn">Student Life &amp; Programs <Icon /></a>
+
+    <div className="svc-controls">
+      <div className="svc-controls-top">
+        <Field label="Filter student services" value={q} setValue={setQ} placeholder="Filter: library, tuition, clinic, guidance…" />
+        <a href="#students" className="text-btn">Student Life &amp; Programs <Icon /></a>
+      </div>
+      <div className="svc-chapter-bar">
+        <div className="svc-chapter-tabs h-scroll-lock" role="group" aria-label="Filter services by category">
+          <button
+            type="button"
+            className={`svc-chapter-tab${chapter === 'all' ? ' is-on' : ''}`}
+            aria-pressed={chapter === 'all'}
+            onClick={() => setChapter('all')}
+          >
+            All Services <span>{matchedByQuery.length}</span>
+          </button>
+          {SERVICE_CHAPTERS.map(c => {
+            const count = matchedByQuery.filter(s => s.chapterId === c.id).length
+            const active = chapter === c.id
+            return (
+              <button
+                key={c.id}
+                type="button"
+                className={`svc-chapter-tab${active ? ' is-on' : ''}`}
+                aria-pressed={active}
+                onClick={() => setChapter(c.id)}
+              >
+                {c.title} <span>{count}</span>
+              </button>
+            )
+          })}
+        </div>
+        <FilterStatus shown={items.length} total={studentServices.length} noun="services" />
+      </div>
     </div>
-    <FilterStatus shown={items.length} total={studentServices.length} noun="services" />
+
     {!items.length && <EmptyState
       message={`No student service matches “${q}”.`}
       suggestions={['Library', 'Clinic', 'Guidance']}
-      onPick={setQ}
-      onClear={() => setQ('')}
+      onPick={(term) => { setQ(term); setChapter('all') }}
+      onClear={reset}
       clearLabel="Clear filter"
     />}
-    {items.length > 0 && (
-      <ol className="svc-unified-grid" aria-label="Student services">
-        {items.map((s) => (
-          <li className="svc-unified-card" key={s.office.title}>
-            <div className="svc-u-top">
-              <span className="svc-u-tag">{s.tag}</span>
-              <a className="svc-u-link" href={`#directory/${s.officeIndex}`}>
-                Directory <Icon size={14} />
-              </a>
-            </div>
-            <h2>{s.office.title}</h2>
-            <p className="svc-u-summary">{s.summary}</p>
-            <div className="svc-u-meta">
-              <span><Icon name="pin" size={14} />{s.office.location}</span>
-              <span><Icon name="calendar" size={14} />{s.hours}</span>
-              <PhoneLinks phone={s.office.phone} iconSize={14} />
-            </div>
-          </li>
-        ))}
-      </ol>
-    )}
+
+    {visibleChapters.map((ch) => (
+      <div
+        key={ch.id}
+        className={`svc-chapter${ch.tone === 'parchment' ? ' is-parchment' : ''}`}
+        aria-label={ch.title}
+      >
+        <div className="svc-chapter-grid">
+          <header className="svc-chapter-lead">
+            <h2>{ch.title}</h2>
+            <span className="svc-chapter-rule" aria-hidden="true" />
+            <p>{ch.note}</p>
+          </header>
+
+          <ul className="svc-ledger" aria-label={`${ch.title} offices`}>
+            {ch.entries.map((s) => (
+              <li className="svc-entry" key={s.office.title}>
+                <div className="svc-entry-head">
+                  <div className="svc-entry-title">
+                    <h3>{s.office.title}</h3>
+                    <span className="svc-entry-rubric">{s.tag}</span>
+                  </div>
+                  <a
+                    className="svc-entry-dir"
+                    href={`#directory/${s.officeIndex}`}
+                    aria-label={`View ${s.office.title} in Office Directory`}
+                  >
+                    Directory record
+                  </a>
+                </div>
+
+                <p className="svc-entry-desc">{s.summary}</p>
+
+                <dl className="svc-entry-specs">
+                  <div>
+                    <dt>Location</dt>
+                    <dd>{s.office.location}</dd>
+                  </div>
+                  <div>
+                    <dt>Hours</dt>
+                    <dd>{s.hours}</dd>
+                  </div>
+                  <div>
+                    <dt>Direct Line</dt>
+                    <dd className="svc-entry-phone">
+                      {s.office.phone.split(' / ').map((n, idx, arr) => (
+                        <span key={n}>
+                          {n.length === 9
+                            ? <a href={'tel:+632' + n.replaceAll('-', '')}>(02) {n}</a>
+                            : n}
+                          {idx < arr.length - 1 ? ' / ' : ''}
+                        </span>
+                      ))}
+                    </dd>
+                  </div>
+                </dl>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    ))}
   </section>
 }
 

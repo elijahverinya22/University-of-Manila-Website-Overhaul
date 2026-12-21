@@ -1127,13 +1127,18 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
 
 .cp-tabs {
   display:flex;gap:4px 28px;border-bottom:1px solid var(--line);margin-bottom:32px;
-  overflow-x:auto;scrollbar-width:none;
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+  touch-action:pan-x pinch-zoom;
+  overscroll-behavior-x:contain;overscroll-behavior-y:none;
+  -webkit-overflow-scrolling:touch;
 }
 .cp-tabs::-webkit-scrollbar {display:none}
 .cp-tab {
   min-height:48px;padding:0 2px 12px;border:0;border-bottom:3px solid transparent;
   background:none;color:var(--dim);font:650 1.02rem/1.2 var(--f-sans);
-  white-space:nowrap;cursor:pointer;margin-bottom:-1px;flex:none;
+  white-space:nowrap;cursor:pointer;margin-bottom:0;flex:none;
+  touch-action:pan-x pinch-zoom;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
   transition:color .18s,border-color .18s;
 }
 @media(hover:hover) and (pointer:fine){.cp-tab:hover {color:var(--green)}}
