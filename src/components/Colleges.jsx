@@ -412,7 +412,7 @@ function CollegeDetail({ college }) {
                   <ol className="cp-rule-grid">
                     {group.items.map((item, i) => (
                       <li className="cp-rule-item" key={i}>
-                        <span className="cp-rule-num">{String(i + 1).padStart(2, '0')}</span>
+                        <span className="cp-rule-num">{i + 1}</span>
                         <p>{item}</p>
                       </li>
                     ))}
@@ -474,7 +474,7 @@ function CollegeDetail({ college }) {
                   <div className="cp-rule-grid">
                     {unit.peo.map((p, i) => (
                       <article className="cp-peo-item" key={p.title}>
-                        <span className="cp-rule-num">{String(i + 1).padStart(2, '0')}</span>
+                        <span className="cp-rule-num">{i + 1}</span>
                         <div>
                           <h3>{p.title}</h3>
                           <p>{p.description}</p>
@@ -492,7 +492,7 @@ function CollegeDetail({ college }) {
                   <ol className="cp-rule-grid">
                     {unit.pilo.map((item, i) => (
                       <li className="cp-rule-item" key={i}>
-                        <span className="cp-rule-num">{String(i + 1).padStart(2, '0')}</span>
+                        <span className="cp-rule-num">{i + 1}</span>
                         <p>{item}</p>
                       </li>
                     ))}

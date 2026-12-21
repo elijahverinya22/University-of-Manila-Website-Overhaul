@@ -23,7 +23,7 @@ function ProgramRow({ deg, index }) {
   return (
     <li className="pex-band-row">
       <div className="pex-band-idx">
-        <span className="pex-band-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+        <span className="pex-band-num" aria-hidden="true">{index + 1}</span>
       </div>
 
       <div className="pex-band-main">

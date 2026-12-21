@@ -169,8 +169,8 @@ export default function Ideals() {
           <ol className="pillar-grid" aria-label="Institutional Objectives">
             {aboutUsData.objectives.map((o, i) => (
               <li className={`pillar-card tone-${i}`} key={i}>
-                <span className="pillar-ghost" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                <span className="pillar-tag" aria-hidden="true">Objective {String(i + 1).padStart(2, '0')}</span>
+                <span className="pillar-ghost" aria-hidden="true">{i + 1}</span>
+                <span className="pillar-tag" aria-hidden="true">Objective {i + 1}</span>
                 <p>{o}</p>
               </li>
             ))}

@@ -192,7 +192,7 @@ export default function AdmissionsHelper({initial,tuitionOnly}){
           <h3 className="sch-subhead">Criteria</h3>
           <ol className="cp-rule-grid">
             {scholarshipsOverview.termScholarships.criteria.map((c,i)=><li className="cp-rule-item" key={i}>
-              <span className="cp-rule-num">{String(i+1).padStart(2,'0')}</span>
+              <span className="cp-rule-num">{i+1}</span>
               <p>{c}</p>
             </li>)}
           </ol>

@@ -75,9 +75,9 @@ export function Research() {
                     const num = k + 1
                     return (
                       <li className="research-folio-slip" key={num}>
-                        <span className="research-folio-num" aria-hidden="true">{String(num).padStart(2, '0')}</span>
+                        <span className="research-folio-num" aria-hidden="true">{num}</span>
                         <div className="research-folio-body">
-                          <span className="research-folio-tag">Mandate {String(num).padStart(2, '0')}</span>
+                          <span className="research-folio-tag">Mandate {num}</span>
                           <p>{g}</p>
                         </div>
                       </li>
@@ -89,9 +89,9 @@ export function Research() {
                     const num = half + k + 1
                     return (
                       <li className="research-folio-slip is-alt" key={num}>
-                        <span className="research-folio-num" aria-hidden="true">{String(num).padStart(2, '0')}</span>
+                        <span className="research-folio-num" aria-hidden="true">{num}</span>
                         <div className="research-folio-body">
-                          <span className="research-folio-tag">Mandate {String(num).padStart(2, '0')}</span>
+                          <span className="research-folio-tag">Mandate {num}</span>
                           <p>{g}</p>
                         </div>
                       </li>
@@ -254,7 +254,7 @@ export function CommunityDevelopment() {
           <ol className="benefits-compact-grid" aria-label="Benefits of Outreach and Engagement">
             {communityData.benefits.map((b, i) => (
               <li className="benefits-compact-item" key={b}>
-                <span className="benefits-compact-idx" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <span className="benefits-compact-idx" aria-hidden="true">{i + 1}</span>
                 <p>{b}</p>
               </li>
             ))}
@@ -290,7 +290,7 @@ export function CommunityDevelopment() {
           {communityData.fourCs.map((c, idx) => (
             <article className="four-c-pillar" key={c.title}>
               <span className="four-c-ghost" aria-hidden="true">{c.letter}</span>
-              <span className="four-c-index" aria-hidden="true">0{idx + 1}</span>
+              <span className="four-c-index" aria-hidden="true">{idx + 1}</span>
               <h3 className="four-c-word">
                 <span className="four-c-initial">{c.letter}</span>
                 <span className="four-c-rest">{c.title.slice(1)}</span>

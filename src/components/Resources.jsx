@@ -6,7 +6,6 @@ import {
 } from '../data/explore.js'
 import { contact } from '../data/content.js'
 import { EmptyState, Field, FilterStatus, Icon, Lightbox, PageBanner, PageTitle } from './UI.jsx'
-import CampusMap from './CampusMap.jsx'
 
 function PhoneLinks({ phone, iconSize = 18 }) {
   return <div className="numbers"><Icon name="phone" size={iconSize} /><div className="number-list">{phone.split(' / ').map(n => n.length === 9
@@ -85,11 +84,18 @@ function OfficeRow({ o }) {
 
 const OFFICE_SUGGESTIONS = ['Registrar', 'Clinic', 'Library']
 
+const BUILDING_META = [
+  { name: 'All Buildings', note: 'Every department & desk' },
+  { name: 'Annex Building', note: 'Registrar, Accounting, Library, Engineering, Alumni' },
+  { name: 'Noli-Fili Building', note: 'Student Affairs, Guidance, Graduate, CBA, Educ, Crim' },
+  { name: 'ABE Building', note: 'Computer Science & IT, College of Law' },
+  { name: 'Other Buildings', note: 'Clinic, HRM / Acatour, Basic Ed, Athletics' },
+]
+
 export function Directory({ detail }) {
   const [q, setQ] = useState('')
   const [bldg, setBldg] = useState('All Buildings')
   const [mapOpen, setMapOpen] = useState(false)
-  const filters = useIndicator(bldg)
   const office = /^\d+$/.test(detail) ? offices[detail] : undefined
   const baseRows = office
     ? [office]
@@ -98,38 +104,57 @@ export function Directory({ detail }) {
     ? baseRows
     : baseRows.filter(o => officeBuilding(o.location) === bldg)
   const reset = () => { setQ(''); setBldg('All Buildings') }
+  const countIn = (name) => name === 'All Buildings'
+    ? baseRows.length
+    : baseRows.filter(o => officeBuilding(o.location) === name).length
 
   const mapPhoto = [{
     src: `${import.meta.env.BASE_URL}photos/about/campus-map.jpg`,
-    title: 'University of Manila: Campus Map. Click to zoom.',
+    title: 'University of Manila: Official Campus Map. Click to zoom.',
     alt: 'University of Manila Campus Map showing building locations',
   }]
 
   return <section className="page inst-has-hero">
     <PageBanner title="Office Directory" eyebrow="Campus Wayfinder" image="photos/c-main.webp" compact />
     {office ? <a className="text-btn" href="#directory" onClick={reset}><Icon name="left" /> All Offices</a> : (
-      <>
-        <CampusMap
-          activeFilter={bldg}
-          onSelectFilter={setBldg}
-          onOpenOriginal={() => setMapOpen(true)}
-        />
-        <div className="dir-wayfinder-controls is-full">
-          <Field label="Search offices" value={q} setValue={setQ} placeholder="Registrar, tuition, library…" />
-          <div ref={filters} className="chips" role="group" aria-label="Filter by campus building">
-            {BUILDING_FILTERS.map(b => (
-              <button
-                key={b}
-                type="button"
-                className={'chip ' + (bldg === b ? 'is-on' : '')}
-                aria-pressed={bldg === b}
-                onClick={() => setBldg(b)}
-              >{b}</button>
-            ))}
+      <div className="dir-board-head">
+        <div className="dir-desk-bar">
+          <Field label="Search offices" value={q} setValue={setQ} placeholder="Search office, department, or service…" />
+          <div className="dir-desk-utilities">
+            <a className="dir-trunk-pill" href="tel:+63287355085">
+              <Icon name="phone" size={15} />
+              <span>Trunkline: <strong>(02) 8735-5085</strong></span>
+            </a>
+            <button type="button" className="dir-map-trigger" onClick={() => setMapOpen(true)}>
+              <Icon name="pin" size={15} />
+              <span>Official Campus Map</span>
+            </button>
           </div>
-          <FilterStatus shown={rows.length} total={offices.length} noun="offices" />
         </div>
-      </>
+
+        <div className="dir-bldg-deck" role="group" aria-label="Filter by campus building">
+          {BUILDING_META.map((b) => {
+            const n = countIn(b.name)
+            const active = bldg === b.name
+            return (
+              <button
+                key={b.name}
+                type="button"
+                className={`dir-bldg-tile${active ? ' is-on' : ''}`}
+                aria-pressed={active}
+                onClick={() => setBldg(b.name)}
+              >
+                <span className="dir-bldg-top">
+                  <strong>{b.name}</strong>
+                  <span className="dir-bldg-count">{n}</span>
+                </span>
+                <small>{b.note}</small>
+              </button>
+            )
+          })}
+        </div>
+        <FilterStatus shown={rows.length} total={offices.length} noun="offices" />
+      </div>
     )}
     {!rows.length
       ? <EmptyState
@@ -189,7 +214,7 @@ export function Services() {
           <li className={`svc-desk-card${idx % 2 === 1 ? ' is-warm' : ''}`} key={s.office.title}>
             <div className="svc-desk-main">
               <div className="svc-desk-top">
-                <span className="svc-desk-num" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
+                <span className="svc-desk-num" aria-hidden="true">{idx + 1}</span>
                 <span className="svc-desk-pill">{s.tag}</span>
               </div>
               <h2>{s.office.title}</h2>

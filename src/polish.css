@@ -2052,7 +2052,7 @@ html.still .cp-top-banner-btn img {transform:none!important}
 .cp-rule-item,.cp-peo-item {
   position:relative;overflow:hidden;
   display:block;
-  padding:24px 26px 24px 76px;
+  padding:24px 26px 24px 68px;
   border-radius:14px;
   background:#fff;
   border:1px solid color-mix(in srgb,var(--green) 14%,var(--line));
@@ -2062,12 +2062,12 @@ html.still .cp-top-banner-btn img {transform:none!important}
 .cp-peo-item .cp-rule-num,
 .cp-rule-item:nth-child(3n+2) .cp-rule-num,
 .cp-rule-item:nth-child(3n+3) .cp-rule-num {
-  position:absolute;left:8px;top:50%;transform:translateY(-50%);
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);
   width:auto;min-width:0;height:auto;padding:0;border:0;border-radius:0;
   background:transparent!important;
-  font:700 clamp(4.2rem,5.4vw,5.4rem)/.84 var(--f-serif);
+  font:700 clamp(4.6rem,5.8vw,5.8rem)/.82 var(--f-serif);
   color:rgba(218,168,38,.24)!important;
-  letter-spacing:-.05em;pointer-events:none;user-select:none;z-index:0;
+  letter-spacing:-.04em;pointer-events:none;user-select:none;z-index:0;
 }
 .cp-rule-item > p,.cp-peo-item > div {position:relative;z-index:1}
 .cp-peo-item h3 {margin:0 0 6px;font:700 1.15rem/1.28 var(--f-serif);color:var(--green)}
@@ -2148,3 +2148,59 @@ html.still .cp-top-banner-btn img {transform:none!important}
   }
   .cmap-corner-rooms {max-height:220px}
 }
+
+
+/* ============ Office Directory — Authentic Building Quick-Directory Board + Switchboard Bar ============ */
+.dir-board-head {display:flex;flex-direction:column;gap:18px;margin-bottom:14px}
+.dir-desk-bar {
+  display:flex;align-items:center;justify-content:space-between;gap:14px 20px;flex-wrap:wrap;
+}
+.dir-desk-bar .field,.dir-desk-bar .search {flex:1 1 360px;max-width:520px;width:100%;margin:0}
+.dir-desk-utilities {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dir-trunk-pill {
+  display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;
+  background:var(--parchment);border:1px solid color-mix(in srgb,var(--green) 18%,var(--line));
+  color:var(--ink);font:500 .9rem/1 var(--f-sans);text-decoration:none;
+}
+.dir-trunk-pill svg {color:var(--green-bright)}
+.dir-trunk-pill strong {color:var(--green);font-weight:700;font-variant-numeric:tabular-nums}
+.dir-map-trigger {
+  display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;
+  background:var(--green);color:var(--paper);border:0;
+  font:650 .9rem/1 var(--f-sans);cursor:pointer;
+  transition:background-color .16s var(--ease-out);
+}
+.dir-map-trigger svg {color:var(--accent)}
+@media(hover:hover) and (pointer:fine){
+  .dir-map-trigger:hover {background:var(--green-2)}
+}
+
+.dir-bldg-deck {
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;
+}
+.dir-bldg-tile {
+  display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;
+  padding:15px 16px;border-radius:14px;cursor:pointer;
+  background:#fff;border:1.5px solid var(--line);color:var(--ink);
+  transition:border-color .16s var(--ease-out),background-color .16s var(--ease-out),color .16s var(--ease-out);
+}
+.dir-bldg-top {
+  width:100%;display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+}
+.dir-bldg-tile strong {font:700 .96rem/1.25 var(--f-serif);color:var(--green)}
+.dir-bldg-count {
+  font:700 .78rem/1 var(--f-sans);padding:4px 8px;border-radius:999px;
+  background:var(--sage);color:var(--green);font-variant-numeric:tabular-nums;flex:none;
+}
+.dir-bldg-tile small {font:400 .8rem/1.38 var(--f-sans);color:var(--muted)}
+@media(hover:hover) and (pointer:fine){
+  .dir-bldg-tile:hover:not(.is-on) {border-color:color-mix(in srgb,var(--green) 48%,var(--line));background:var(--paper)}
+}
+.dir-bldg-tile.is-on {
+  background:var(--green);border-color:var(--green);color:var(--paper);
+}
+.dir-bldg-tile.is-on strong {color:#fff}
+.dir-bldg-tile.is-on .dir-bldg-count {background:var(--accent);color:var(--green-deep)}
+.dir-bldg-tile.is-on small {color:rgba(250,249,246,.8)}
+@media(max-width:1080px){.dir-bldg-deck {grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.dir-bldg-deck {grid-template-columns:repeat(2,minmax(0,1fr))}}
