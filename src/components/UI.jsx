@@ -123,6 +123,28 @@ export function PageTitle({ title, children }) {
   return <div className="page-title"><h1 className="display">{title}</h1>{children && <p className="lede">{children}</p>}</div>
 }
 
+export function PageBanner({ title, image, eyebrow, children, compact = false, className = '' }) {
+  return (
+    <header className={`tab-hero${compact ? ' is-compact' : ''}${className ? ` ${className}` : ''}`}>
+      {image && (
+        <img
+          className="tab-hero-bg"
+          src={`${import.meta.env.BASE_URL}${image}`}
+          alt=""
+          aria-hidden="true"
+          fetchPriority="high"
+        />
+      )}
+      <span className="tab-hero-scrim" aria-hidden="true" />
+      <div className="tab-hero-inner">
+        {eyebrow && <span className="tab-hero-eyebrow">{eyebrow}</span>}
+        <h1 className="display">{title}</h1>
+        {children && <div className="tab-hero-extra">{children}</div>}
+      </div>
+    </header>
+  )
+}
+
 export function Field({ label, value, setValue, placeholder, focus }) {
   return <label className="find-field">
     <Icon name="search" size={23}/><span className="sr-only">{label}</span>

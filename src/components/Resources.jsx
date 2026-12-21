@@ -5,7 +5,7 @@ import {
   offices, matches, studentServices, studentPrograms, campusEvents, alumniData,
 } from '../data/explore.js'
 import { contact } from '../data/content.js'
-import { EmptyState, Field, FilterStatus, Icon, Lightbox, PageTitle } from './UI.jsx'
+import { EmptyState, Field, FilterStatus, Icon, Lightbox, PageBanner, PageTitle } from './UI.jsx'
 
 function PhoneLinks({ phone, iconSize = 18 }) {
   return <div className="numbers"><Icon name="phone" size={iconSize} /><div className="number-list">{phone.split(' / ').map(n => n.length === 9
@@ -104,8 +104,8 @@ export function Directory({ detail }) {
     alt: 'University of Manila Campus Map showing building locations',
   }]
 
-  return <section className="page">
-    <PageTitle title="Office Directory" />
+  return <section className="page inst-has-hero">
+    <PageBanner title="Office Directory" eyebrow="Campus Wayfinder" image="photos/c-main.webp" compact />
     {office ? <a className="text-btn" href="#directory" onClick={reset}><Icon name="left" /> All Offices</a> : (
       <div className="dir-wayfinder-head">
         <div className="dir-wayfinder-controls">
@@ -166,18 +166,10 @@ export function Services() {
   const items = studentServices
     .map((s, i) => ({ ...s, office: offices[s.officeIndex], visual: SERVICE_META[i % SERVICE_META.length] }))
     .filter(s => matches(q, s.office.title, s.tag, s.summary, s.office.location, s.office.topic))
-  return <section className="page">
-    <PageTitle title="Student Services" />
-    <div className="svc-visual-strip" aria-label="Campus support spaces">
-      <figure className="svc-visual-tile">
-        <img src={`${import.meta.env.BASE_URL}photos/c-library.webp`} alt="Students reading inside the University of Manila Library" loading="lazy" />
-        <figcaption>Library &amp; Study Spaces</figcaption>
-      </figure>
-      <figure className="svc-visual-tile">
-        <img src={`${import.meta.env.BASE_URL}photos/c-main.webp`} alt="University of Manila Main Building courtyard" loading="lazy" />
-        <figcaption>Main Campus &amp; Student Offices</figcaption>
-      </figure>
-    </div>
+  return <section className="page inst-has-hero">
+    <PageBanner title="Student Services" eyebrow="Campus Support & Offices" image="photos/c-library.webp" compact>
+      <p className="tab-hero-lede">Records, health, library, guidance, and student life support across campus.</p>
+    </PageBanner>
     <div className="split finder">
       <Field label="Filter student services" value={q} setValue={setQ} placeholder="Filter: library, tuition, clinic, guidance…" />
       <a href="#students" className="text-btn">Student Life &amp; Programs <Icon /></a>
@@ -191,35 +183,27 @@ export function Services() {
       clearLabel="Clear filter"
     />}
     {items.length > 0 && (
-      <div className="svc-card-grid" aria-label="Student services">
-        {items.map((s) => (
-          <article className="svc-card" key={s.office.title}>
-            <div className="svc-card-head">
-              <span className="svc-card-icon" aria-hidden="true">
-                <Icon name={s.visual.icon} size={19} />
-              </span>
+      <ol className="svc-editorial-list" aria-label="Student services">
+        {items.map((s, idx) => (
+          <li className="svc-editorial-row" key={s.office.title}>
+            <div className="svc-ed-left">
+              <span className="svc-ed-num" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
               <div>
-                <span className="svc-card-tag">{s.tag}</span>
+                <span className="svc-ed-tag">{s.tag}</span>
                 <h2>{s.office.title}</h2>
               </div>
             </div>
-            <p className="svc-card-summary">{s.summary}</p>
-            <dl className="service-meta">
-              <div><dt>Location</dt><dd><Icon name="pin" size={15} /><span>{s.office.location}</span></dd></div>
-              <div><dt>Hours</dt><dd>{s.hours}</dd></div>
-              <div><dt>Contact</dt><dd><PhoneLinks phone={s.office.phone} iconSize={15} /></dd></div>
-            </dl>
-            <div className="svc-card-foot">
-              <a className="cp-inline-link" href={`#directory/${s.officeIndex}`}>View in Office Directory <Icon size={15} /></a>
+            <p className="svc-ed-summary">{s.summary}</p>
+            <div className="svc-ed-meta">
+              <span><Icon name="pin" size={14} />{s.office.location}</span>
+              <span><Icon name="calendar" size={14} />{s.hours}</span>
+              <PhoneLinks phone={s.office.phone} iconSize={14} />
+              <a className="svc-ed-link" href={`#directory/${s.officeIndex}`}>Directory <Icon size={14} /></a>
             </div>
-          </article>
+          </li>
         ))}
-      </div>
+      </ol>
     )}
-    <div className="actions">
-      <a className="btn btn-solid" href="#students">Students <Icon /></a>
-      <a className="btn btn-ghost" href="#directory">Full Office Directory</a>
-    </div>
   </section>
 }
 
@@ -343,42 +327,38 @@ function EventCard({ event, onOpen }) {
       </div>
 
       <div className="slife-feature-body">
-        <div className="slife-feature-head">
-          <div>
-            <span className="slife-feature-cat">{LIFE_GROUPS[event.id] || 'Campus Life'}</span>
-            <h3>{event.title}</h3>
-          </div>
-          {total > 1 && (
-            <div className="slife-feature-controls">
-              <div className="event-thumbs" role="group" aria-label={`${event.title}: choose a photo`}>
-                {event.photos.map((ph, idx) => (
-                  <button
-                    key={ph.src}
-                    type="button"
-                    className="event-thumb"
-                    ref={(el) => { thumbRefs.current[idx] = el }}
-                    aria-label={`Show photo ${idx + 1} of ${total}`}
-                    aria-current={idx === index ? 'true' : undefined}
-                    onClick={() => transitionTo(idx)}
-                  >
-                    <img src={ph.src} alt="" loading="lazy" />
-                  </button>
-                ))}
-              </div>
-              <button
-                type="button"
-                className="event-pause"
-                aria-pressed={paused}
-                onClick={() => setPaused((p) => !p)}
-              >
-                {paused ? 'Play' : 'Pause'}
-              </button>
-            </div>
-          )}
-        </div>
+        <span className="slife-feature-cat">{LIFE_GROUPS[event.id] || 'Campus Life'}</span>
+        <h3>{event.title}</h3>
         <div className="slife-feature-copy">
           {event.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
         </div>
+        {total > 1 && (
+          <div className="slife-feature-controls">
+            <div className="event-thumbs" role="group" aria-label={`${event.title}: choose a photo`}>
+              {event.photos.map((ph, idx) => (
+                <button
+                  key={ph.src}
+                  type="button"
+                  className="event-thumb"
+                  ref={(el) => { thumbRefs.current[idx] = el }}
+                  aria-label={`Show photo ${idx + 1} of ${total}`}
+                  aria-current={idx === index ? 'true' : undefined}
+                  onClick={() => transitionTo(idx)}
+                >
+                  <img src={ph.src} alt="" loading="lazy" />
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="event-pause"
+              aria-pressed={paused}
+              onClick={() => setPaused((p) => !p)}
+            >
+              {paused ? 'Play' : 'Pause'}
+            </button>
+          </div>
+        )}
       </div>
     </article>
   )
@@ -458,14 +438,8 @@ function StudentLifeShowcase({ onOpen }) {
 
 export function CurrentStudents() {
   const [lightbox, setLightbox] = useState(null)
-  return <section className="page inst-page students-page">
-    <PageTitle title="Students" />
-    <div className="actions students-top-actions">
-      <a className="btn btn-solid" href="#services">All Student Services <Icon /></a>
-      <button type="button" className="btn btn-ghost" onClick={() => document.getElementById('campus-events')?.scrollIntoView({ behavior: 'smooth' })}>Campus Events</button>
-      <a className="btn btn-ghost" href="#events">Academic Calendar</a>
-      <a className="btn btn-ghost" href="#tuition">Tuition &amp; Aid</a>
-    </div>
+  return <section className="page inst-page students-page inst-has-hero">
+    <PageBanner title="Students" eyebrow="Campus Life & Community" image="photos/c-festival.webp" compact />
 
     <div className="section-block students-life-section" id="campus-events">
       <div className="events-heading is-centered">
@@ -475,7 +449,7 @@ export function CurrentStudents() {
       <StudentLifeShowcase onOpen={(photos, index) => setLightbox({ photos, index })} />
     </div>
 
-    <div className="inst-band inst-band-green students-dev-band" style={{ marginTop: 56 }}>
+    <div className="inst-band inst-band-green students-dev-band" style={{ marginTop: 48 }}>
       <div className="about-section-head about-head-light">
         <h2>Student Development Programs</h2>
       </div>
@@ -487,17 +461,6 @@ export function CurrentStudents() {
             <p>{p.body}</p>
           </article>
         ))}
-      </div>
-    </div>
-
-    <div className="section-block callout-bar" style={{ marginTop: 48 }}>
-      <div>
-        <h2>Need Help with Records, Health, or Guidance?</h2>
-        <p>Every student service office, floor location, and phone line is listed in full — no digging required.</p>
-      </div>
-      <div className="actions" style={{ marginTop: 0 }}>
-        <a className="btn btn-solid" href="#services">Open Student Services <Icon /></a>
-        <a className="btn btn-ghost" href="#directory">Office Directory</a>
       </div>
     </div>
 
@@ -566,8 +529,10 @@ export function Alumni() {
     setDone(null)
   }
 
-  return <section className="page inst-page">
-    <PageTitle title="Alumni & UMAA">{alumniData.intro}</PageTitle>
+  return <section className="page inst-page inst-has-hero">
+    <PageBanner title="Alumni & UMAA" eyebrow="Once a UManian, Always a UManian" image="photos/c-commencement.webp" compact>
+      <p className="tab-hero-lede">{alumniData.intro}</p>
+    </PageBanner>
 
     <div className="alumni-photo-strip" aria-label="UM graduates and milestones">
       <figure className="svc-visual-tile">
@@ -606,19 +571,6 @@ export function Alumni() {
 
     <div className="details-grid alumni-layout">
       <div className="alumni-left-col">
-        <figure className="alumni-founder-showcase">
-          <img
-            src={`${import.meta.env.BASE_URL}photos/mariano-statue.webp`}
-            alt="Bronze statue of Dr. Mariano V. de los Santos with the University of Manila seal"
-            width="280"
-            height="345"
-            loading="lazy"
-          />
-          <figcaption>
-            <strong>Dr. Mariano V. de los Santos</strong>
-            <span>Founder · Patria, Scientia et Virtus</span>
-          </figcaption>
-        </figure>
         <aside className="alumni-office-card" aria-label="Alumni Affairs Office">
           <span className="alumni-office-kicker">Campus Office</span>
           <h3>Alumni Affairs Office</h3>

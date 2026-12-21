@@ -3,7 +3,7 @@ import { applicantTypes, admissionSteps, scholarships, tuitionRange } from '../d
 import { catalog, additionalGrants, admissionPolicies } from '../data/explore.js'
 import { scholarshipsOverview } from '../data/scholarships.js'
 import { useSaved } from '../hooks/useSaved.js'
-import { Icon, PageTitle, Modal, Reveal, SlidingTabs, useTween } from './UI.jsx'
+import { Icon, PageBanner, Modal, Reveal, SlidingTabs, useTween } from './UI.jsx'
 import { useMotion } from '../hooks/useMotion.js'
 
 const steps=['Applicant','Checklist','Tuition & Aid','Review']
@@ -109,25 +109,36 @@ export default function AdmissionsHelper({initial,tuitionOnly}){
   },[initial,setSaved])
   const [schTab,setSchTab]=useState('new-student')
   const aid=<Aid matches={matches} toggle={id=>patch({perks:toggle(perks,id)})} summary={!tuitionOnly&&step===3}/>
-  if(tuitionOnly)return <section className="page scholarships-page inst-page">
-    <div className="sch-hero">
-      <div className="sch-hero-copy">
-        <PageTitle title="Tuition & Scholarships" />
-        <p className="sch-intro">{scholarshipsOverview.intro}</p>
-        <div className="actions" style={{marginTop:22}}>
-          <a className="btn btn-solid" href="#admissions">Open Admission Planner <Icon/></a>
-          <a className="btn btn-ghost" href="#directory/0">Registrar &amp; Scholarships Office</a>
+  if(tuitionOnly)return <section className="page scholarships-page inst-page inst-has-hero">
+    <header className="inst-cinema-hero sch-cinema-hero">
+      <img
+        className="inst-cinema-bg"
+        src={`${import.meta.env.BASE_URL}photos/c-memorial-hall.webp`}
+        alt=""
+        aria-hidden="true"
+        fetchPriority="high"
+      />
+      <span className="inst-cinema-scrim" aria-hidden="true" />
+      <div className="sch-hero">
+        <div className="sch-hero-copy">
+          <span className="tab-hero-eyebrow">Affordable Quality Education</span>
+          <h1 className="display">Tuition &amp; Scholarships</h1>
+          <p className="sch-intro">{scholarshipsOverview.intro}</p>
+          <div className="actions" style={{marginTop:22}}>
+            <a className="btn btn-solid hero-cta-primary" href="#admissions">Open Admission Planner <Icon/></a>
+            <a className="btn btn-ghost light" href="#directory/0">Registrar &amp; Scholarships Office</a>
+          </div>
         </div>
+        <aside className="cost cost-showcase">
+          <div className="eyebrow">Tuition per semester</div><strong>{range(0)}</strong>
+          <p>Approximate range for many programs, with flexible payment options and over 100 years of educational excellence.</p>
+          <div className="cost-links">
+            <button type="button" className="link-inline" onClick={()=>document.getElementById('scholarship-estimator')?.scrollIntoView({behavior:'smooth'})}>Check Your Possible Discounts <Icon size={16}/></button>
+            <a href="#directory/1">Ask Accounting <Icon size={16}/></a>
+          </div>
+        </aside>
       </div>
-      <aside className="cost cost-showcase">
-        <div className="eyebrow">Tuition per semester</div><strong>{range(0)}</strong>
-        <p>Approximate range for many programs, with flexible payment options and over 100 years of educational excellence.</p>
-        <div className="cost-links">
-          <button type="button" className="link-inline" onClick={()=>document.getElementById('scholarship-estimator')?.scrollIntoView({behavior:'smooth'})}>Check Your Possible Discounts <Icon size={16}/></button>
-          <a href="#directory/1">Ask Accounting <Icon size={16}/></a>
-        </div>
-      </aside>
-    </div>
+    </header>
 
     <div className="sch-programs-section">
       <SlidingTabs
@@ -264,8 +275,10 @@ export default function AdmissionsHelper({initial,tuitionOnly}){
     {type.notes.map(n=><p key={n} className="note">{n}</p>)}
     {done.length===type.requirements.length && <p className="celebrate" role="status"><Icon name="check"/> Checklist complete. Bring your documents to the Admissions Office to proceed with enrollment.</p>}
   </div>
-  return <section className="page planner">
-    <div ref={heading} tabIndex={-1}><PageTitle title="Admission Planner" /></div>
+  return <section className="page planner inst-has-hero">
+    <div ref={heading} tabIndex={-1}>
+      <PageBanner title="Admission Planner" eyebrow="Enrollment Guide" image="photos/facade.webp" compact />
+    </div>
     <div className="split save-status"><span role="status">{persisted?'Progress saved on this device':'Storage unavailable. Print your checklist before leaving.'}<span className={'saved-tick'+(tick?' is-on':'')} aria-hidden="true"><Icon name="check" size={15}/> Saved</span></span>
       <button className="text-btn" onClick={()=>setReset(true)}>Reset Plan</button></div>
     <nav className="planner-nav" aria-label="Planning steps" style={{'--step':(step+1)/steps.length}}>

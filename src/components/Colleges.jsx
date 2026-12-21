@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { colleges } from '../data/colleges.js'
 import { offices } from '../data/explore.js'
 import { useIndicator } from '../hooks/useMotion.js'
-import { FilterStatus, Icon, Lightbox, PageTitle, SlidingTabs } from './UI.jsx'
+import { FilterStatus, Icon, Lightbox, PageBanner, SlidingTabs } from './UI.jsx'
 import ProgramExplorer from './ProgramExplorer.jsx'
 
 function initials(name) {
@@ -551,8 +551,13 @@ export default function Colleges({ college }) {
   const visibleColleges = level === 'All' ? colleges : colleges.filter((c) => c.level === level)
 
   return (
-    <section className="page">
-      <PageTitle title="Colleges & Schools" />
+    <section className="page inst-has-hero">
+      <PageBanner
+        title="Colleges & Schools"
+        eyebrow="Academic Units · Est. 1913"
+        image="photos/c-main.webp"
+        compact
+      />
       <div className="split finder">
         <div ref={filters} className="chips" role="group" aria-label="Filter colleges by level">
           {levels.map((lv) => (

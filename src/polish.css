@@ -795,34 +795,35 @@ main :is(.inst-monograph,.cp-prose,.event-copy) p {text-align:left}
   .dir-row-phones li {justify-content:flex-start;gap:14px}
 }
 
-/* ============ Students Page — Exhibition Theater + Vertical Scrollable Photo Reel ============ */
-.students-top-actions {margin-top:0;margin-bottom:24px}
-.students-life-section {padding-top:28px;border-top:1px solid var(--line)}
-.slife-bar {justify-content:center;margin-bottom:22px}
+/* ============ #1 UManian's Life — Compact Side-by-Side Theater + Vertical Photo Reel ============ */
+.students-life-section {padding-top:24px;border-top:0}
+.slife-bar {justify-content:center;margin-bottom:20px}
 .slife-theater {
-  display:grid;grid-template-columns:minmax(0,1fr) 310px;
-  gap:20px;align-items:stretch;
+  display:grid;grid-template-columns:minmax(0,1fr) 295px;
+  gap:18px;align-items:stretch;
 }
 .slife-feature-card {
   background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;
-  display:flex;flex-direction:column;box-shadow:0 20px 44px -32px rgba(7,34,24,.45);
+  display:grid;grid-template-columns:minmax(0,1.22fr) minmax(240px,.88fr);
+  align-items:stretch;min-height:385px;
+  box-shadow:0 20px 44px -32px rgba(7,34,24,.45);
 }
 .slife-cinema-stage {
-  position:relative;height:clamp(240px,35vh,350px);background:#050e0a;overflow:hidden;
+  position:relative;aspect-ratio:4/3;min-height:340px;height:100%;background:#050e0a;overflow:hidden;
 }
 .slife-cinema-frame {
   position:relative;display:block;width:100%;height:100%;padding:0;border:0;
   background:#050e0a;cursor:zoom-in;overflow:hidden;
 }
 .slife-cinema-img {
-  display:block;width:100%;height:100%;object-fit:cover;transform-origin:center center;
+  display:block;width:100%;height:100%;object-fit:cover;object-position:center 22%;transform-origin:center 30%;
 }
 .slife-cinema-img.is-kenburns {
   animation:um-kenburns 3.2s ease-out forwards;
 }
 @keyframes um-kenburns {
   from {transform:scale(1)}
-  to {transform:scale(1.11)}
+  to {transform:scale(1.09)}
 }
 .slife-cinema-curtain {
   position:absolute;inset:0;background:#040a07;opacity:0;pointer-events:none;z-index:2;
@@ -831,13 +832,13 @@ main :is(.inst-monograph,.cp-prose,.event-copy) p {text-align:left}
 .slife-cinema-curtain.is-dip {opacity:1}
 .slife-cinema-vignette {
   position:absolute;inset:0;pointer-events:none;z-index:1;
-  background:linear-gradient(180deg,rgba(4,12,8,.28) 0%,transparent 26%,transparent 72%,rgba(4,12,8,.46) 100%);
+  background:linear-gradient(180deg,rgba(4,12,8,.24) 0%,transparent 26%,transparent 76%,rgba(4,12,8,.42) 100%);
 }
 .slife-cinema-counter {
-  position:absolute;top:14px;left:16px;z-index:3;pointer-events:none;
-  padding:5px 11px;border-radius:999px;
-  background:rgba(7,24,17,.74);border:1px solid rgba(250,249,246,.22);
-  color:#fff;font:700 .76rem/1 var(--f-sans);letter-spacing:.08em;font-variant-numeric:tabular-nums;
+  position:absolute;top:12px;left:14px;z-index:3;pointer-events:none;
+  padding:5px 10px;border-radius:999px;
+  background:rgba(7,24,17,.76);border:1px solid rgba(250,249,246,.22);
+  color:#fff;font:700 .74rem/1 var(--f-sans);letter-spacing:.08em;font-variant-numeric:tabular-nums;
 }
 .slife-cinema-stage .photo-cue {z-index:3}
 .slife-cinema-stage .event-slide-arrow {z-index:4}
@@ -857,28 +858,30 @@ main :is(.inst-monograph,.cp-prose,.event-copy) p {text-align:left}
   to {transform:scaleX(1)}
 }
 .slife-feature-body {
-  padding:clamp(16px,2vw,22px) clamp(18px,2.2vw,26px);display:flex;flex-direction:column;gap:10px;
-}
-.slife-feature-head {
-  display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding:clamp(18px,2.2vw,26px);display:flex;flex-direction:column;justify-content:center;gap:12px;
 }
 .slife-feature-cat {
-  display:block;font:700 .74rem/1 var(--f-sans);letter-spacing:.11em;text-transform:uppercase;
-  color:var(--green-bright);margin-bottom:6px;
+  display:block;font:700 .72rem/1 var(--f-sans);letter-spacing:.11em;text-transform:uppercase;
+  color:var(--green-bright);
 }
-.slife-feature-head h3 {
-  margin:0;font:700 clamp(1.45rem,2.1vw,1.9rem)/1.18 var(--f-serif);color:var(--green);
+.slife-feature-body h3 {
+  margin:0;font:700 clamp(1.35rem,1.9vw,1.72rem)/1.18 var(--f-serif);color:var(--green);
 }
-.slife-feature-controls {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.slife-feature-controls {display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px;padding-top:12px;border-top:1px solid var(--line)}
 .slife-feature-controls .event-thumbs {margin:0;justify-content:flex-start}
-.slife-feature-copy p {margin:0;font-size:1rem;line-height:1.64;color:var(--ink);max-width:72ch}
-.slife-feature-copy p + p {margin-top:10px}
+.slife-feature-copy p {margin:0;font-size:.95rem;line-height:1.6;color:var(--ink)}
+.slife-feature-copy p + p {margin-top:8px}
 
 /* Vertical scrollable photo reel right beside the showcase stage. */
 .slife-vreel-wrap {
-  background:var(--green-deep);border-radius:18px;padding:14px;
-  display:flex;flex-direction:column;gap:12px;
-  max-height:545px;overflow:hidden;
+  background:var(--green-deep);border-radius:18px;padding:12px;
+  display:flex;flex-direction:column;gap:10px;
+  max-height:435px;overflow:hidden;
+}
+@media(max-width:1120px){
+  .slife-feature-card {grid-template-columns:1fr}
+  .slife-cinema-stage {aspect-ratio:16/10;min-height:0;height:auto}
+  .slife-vreel-wrap {max-height:560px}
 }
 .slife-vreel-head {
   display:flex;align-items:baseline;justify-content:space-between;padding:4px 6px 8px;
@@ -997,43 +1000,254 @@ html.still .cp-top-banner {transform:none!important;opacity:1!important}
   font:italic 400 .9rem/1.4 var(--f-serif);color:var(--muted);
 }
 
-/* ============ #3 Research — Broken-Line Dotted Map (Goals of the Center, Zero Boxes) ============ */
-.goals-dotted-map {display:grid;gap:clamp(36px,4.5vw,56px);margin-top:clamp(24px,3vw,36px)}
-.goals-dotted-row {
-  list-style:none;margin:0;padding:0;
+/* ============ #2 Unbox Acrostic Statement below BUILDERS (and all similar colleges) ============ */
+.cp-acrostic-statement {
+  background:transparent!important;border:0!important;border-radius:0!important;
+  padding:12px 0 0!important;margin:8px 0 0;box-shadow:none!important;
+  font:italic 400 1.02rem/1.6 var(--f-serif);color:var(--muted);max-width:34ch;
+}
+
+/* ============ #6 & #7 Atmospheric Photo-Backed Tab Greeting Heroes ============ */
+.page.inst-has-hero {padding-top:0}
+.tab-hero {
+  position:relative;overflow:hidden;background:#071b13;color:var(--paper);
+  margin-inline:calc(var(--pad) * -1);
+  padding:clamp(42px,5.2vw,76px) var(--pad);
+  margin-bottom:clamp(28px,3.6vw,44px);
+}
+.tab-hero.is-compact {padding-block:clamp(34px,4vw,56px)}
+.tab-hero-bg {
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%;
+  filter:brightness(.35) saturate(.75);z-index:0;pointer-events:none;
+}
+.tab-hero-scrim {
+  position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(108deg,rgba(5,20,14,.92) 0%,rgba(7,28,20,.78) 54%,rgba(5,18,13,.88) 100%);
+}
+.tab-hero-inner {position:relative;z-index:2;max-width:960px}
+.tab-hero-eyebrow {
+  display:inline-flex;align-items:center;gap:10px;margin-bottom:12px;
+  font:700 .74rem/1 var(--f-sans);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+}
+.tab-hero-eyebrow::before {content:"";width:30px;height:2px;background:var(--accent)}
+.tab-hero h1.display {color:#fff;margin:0;text-shadow:0 2px 24px rgba(0,0,0,.35)}
+.tab-hero-extra {margin-top:16px}
+.page .tab-hero-lede,.tab-hero-lede {
+  margin:0;font:italic 400 clamp(1.06rem,1.45vw,1.24rem)/1.55 var(--f-serif);
+  color:rgba(250,249,246,.9);max-width:58ch;
+}
+.linkages-hero-intro {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 36px;margin-top:18px;
+}
+.page .linkages-hero-intro p,.linkages-hero-intro p {
+  margin:0;font-size:.98rem;line-height:1.64;color:rgba(250,249,246,.9);
+}
+@media(max-width:820px){.linkages-hero-intro {grid-template-columns:1fr}}
+
+/* Full-bleed darkened cinema hero for Research, Community Development & Tuition */
+.inst-cinema-hero {
+  position:relative;overflow:hidden;background:#061710;color:var(--paper);
+  margin-inline:calc(var(--pad) * -1);
+  padding:clamp(40px,5vw,72px) var(--pad);
+  margin-bottom:clamp(28px,3.6vw,44px);
+}
+.inst-cinema-bg {
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%;
+  filter:brightness(.26) saturate(.68);z-index:0;pointer-events:none;
+}
+.inst-cinema-scrim {
+  position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:
+    radial-gradient(circle at 82% 45%,rgba(13,59,42,.25),rgba(4,16,11,.9) 68%),
+    linear-gradient(105deg,rgba(4,16,11,.94) 0%,rgba(6,24,17,.82) 56%,rgba(4,14,10,.92) 100%);
+}
+.inst-cinema-grid {
+  position:relative;z-index:2;
+  display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,360px);
+  gap:clamp(28px,4.5vw,60px);align-items:center;
+}
+.inst-cinema-copy h1.display {color:#fff;margin:0 0 22px;text-shadow:0 2px 24px rgba(0,0,0,.35)}
+.inst-cinema-prose {display:grid;gap:14px;max-width:64ch}
+.page .inst-cinema-prose p,.inst-cinema-prose p {
+  margin:0;font-size:1.02rem;line-height:1.7;color:rgba(250,249,246,.92);
+}
+.inst-cinema-prose p:first-child::first-letter {
+  float:left;font:700 3.2rem/.82 var(--f-display);color:var(--accent);
+  padding:4px 10px 0 0;
+}
+.inst-blended-leader {margin:0;position:relative;z-index:2;align-self:start;padding-top:clamp(12px,2vw,28px)}
+.inst-blended-btn {
+  display:flex;flex-direction:column;align-items:center;width:100%;
+  padding:0;border:0;background:transparent;cursor:zoom-in;text-align:center;
+}
+.inst-blended-media {
+  position:relative;width:100%;max-width:340px;aspect-ratio:4/4.6;overflow:hidden;
+  -webkit-mask-image:radial-gradient(ellipse 47% 47% at 50% 44%,#000 0%,#000 40%,rgba(0,0,0,.62) 66%,rgba(0,0,0,.18) 84%,transparent 100%);
+  mask-image:radial-gradient(ellipse 47% 47% at 50% 44%,#000 0%,#000 40%,rgba(0,0,0,.62) 66%,rgba(0,0,0,.18) 84%,transparent 100%);
+}
+.inst-blended-media img {
+  display:block;width:100%;height:100%;object-fit:cover;object-position:center 18%;
+  mix-blend-mode:lighten;opacity:.95;filter:contrast(1.06) brightness(.96);
+}
+.inst-blended-fade {
+  position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,transparent 62%,rgba(5,18,13,.9) 100%);
+}
+.inst-blended-caption {
+  margin-top:-12px;position:relative;z-index:2;max-width:32ch;
+  display:flex;flex-direction:column;gap:4px;
+}
+.inst-blended-caption strong {font:700 1.28rem/1.2 var(--f-serif);color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.inst-blended-caption small {font:600 .86rem/1.35 var(--f-sans);color:var(--accent);letter-spacing:.02em}
+.sch-cinema-hero .sch-hero {position:relative;z-index:2;margin:0}
+.sch-cinema-hero h1.display {color:#fff;margin:0 0 16px}
+.page .sch-cinema-hero .sch-intro,.sch-cinema-hero .sch-intro {color:rgba(250,249,246,.9)}
+@media(max-width:920px){
+  .inst-cinema-grid {grid-template-columns:1fr}
+  .inst-blended-media {max-width:260px}
+}
+
+/* ============ #4 Student Services — Clean Editorial Service Ledger (Non-Slop) ============ */
+.svc-editorial-list {
+  list-style:none;margin:20px 0 40px;padding:0;
+  border-top:2px solid var(--green);
+}
+.svc-editorial-row {
+  display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,1.45fr) minmax(240px,.95fr);
+  gap:16px clamp(20px,3vw,40px);align-items:start;
+  padding:clamp(20px,2.4vw,28px) 4px;border-bottom:1px solid var(--line);
+}
+.svc-ed-left {display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:baseline}
+.svc-ed-num {font:700 1.3rem/1 var(--f-display);color:var(--gold-deep);font-variant-numeric:lining-nums}
+.svc-ed-tag {
+  display:block;font:700 .72rem/1 var(--f-sans);letter-spacing:.11em;text-transform:uppercase;
+  color:var(--green-bright);margin-bottom:5px;
+}
+.svc-ed-left h2 {margin:0;font:700 1.24rem/1.24 var(--f-serif);color:var(--green)}
+.svc-ed-summary {margin:0;font-size:.98rem;line-height:1.62;color:var(--ink)}
+.svc-ed-meta {display:flex;flex-direction:column;gap:7px;font-size:.9rem;color:var(--ink)}
+.svc-ed-meta > span {display:inline-flex;align-items:center;gap:7px}
+.svc-ed-meta .numbers {display:flex;align-items:flex-start;gap:7px;margin:0}
+.svc-ed-meta .numbers svg {margin-top:2px}
+.svc-ed-meta .number-list {display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.svc-ed-meta .number-list a {color:var(--ink);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--green) 26%,transparent)}
+.svc-ed-meta svg {color:var(--green-bright);flex:none}
+.svc-ed-link {
+  margin-top:4px;align-self:flex-start;display:inline-flex;align-items:center;gap:5px;
+  font:650 .86rem/1.2 var(--f-sans);color:var(--green);text-decoration:none;
+  border-bottom:1px solid color-mix(in srgb,var(--green) 35%,transparent);padding-bottom:2px;
+}
+@media(hover:hover) and (pointer:fine){.svc-ed-link:hover {border-bottom-color:var(--green)}}
+@media(max-width:960px){.svc-editorial-row {grid-template-columns:1fr;gap:12px}}
+
+/* ============ #3 Research — Staggered Editorial Folio (Goals of the Center) ============ */
+.research-folio {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:clamp(22px,3.2vw,42px);align-items:start;margin-top:clamp(20px,2.5vw,32px);
+}
+.research-folio-col {list-style:none;margin:0;padding:0;display:grid;gap:24px}
+.research-folio-col.is-offset {margin-top:44px}
+.research-folio-slip {
+  position:relative;display:grid;grid-template-columns:72px minmax(0,1fr);gap:18px;align-items:start;
+  padding:24px 26px;background:#fff;
+  border:1px solid var(--line);border-radius:4px 22px 4px 22px;
+  box-shadow:0 16px 36px -30px rgba(7,34,24,.45);
+}
+.research-folio-slip.is-alt {
+  background:var(--parchment);border-radius:22px 4px 22px 4px;
+}
+.research-folio-num {
+  font:700 clamp(2.8rem,4vw,3.8rem)/.85 var(--f-display);color:var(--green);
+  font-variant-numeric:lining-nums;letter-spacing:-.04em;
+}
+.research-folio-slip.is-alt .research-folio-num {color:var(--gold-deep)}
+.research-folio-body {display:flex;flex-direction:column;gap:6px;min-width:0}
+.research-folio-tag {
+  font:700 .7rem/1 var(--f-sans);letter-spacing:.12em;text-transform:uppercase;color:var(--green-bright);
+}
+.research-folio-slip p {margin:0;font-size:1rem;line-height:1.62;color:var(--ink)}
+@media(max-width:820px){
+  .research-folio {grid-template-columns:1fr;gap:18px}
+  .research-folio-col.is-offset {margin-top:0}
+  .research-folio-slip {grid-template-columns:54px minmax(0,1fr);padding:20px}
+}
+
+/* ============ #8 & Sketch #9 CESDEV Objectives — Giant Gold Number Intersecting Box Left Wall ============ */
+.obj-sketch-grid {
+  list-style:none;margin:clamp(28px,3.5vw,44px) 0 0;padding:0 0 0 28px;
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:clamp(24px,3.2vw,44px);position:relative;
+  gap:clamp(42px,4.8vw,68px);align-items:stretch;
 }
-.goals-dotted-row::before {
-  content:"";position:absolute;top:21px;left:0;right:0;height:0;
-  border-top:2px dashed color-mix(in srgb,var(--green) 42%,transparent);
-  pointer-events:none;
+.obj-sketch-card {
+  position:relative;background:var(--paper);
+  border:3px solid var(--green);border-left:0;
+  padding:28px 26px 28px 54px;
+  display:flex;align-items:center;min-height:185px;
 }
-.goals-dotted-node {
-  position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;
+/* Small top-left and bottom-left corner returns so the border visibly breaks around the giant numeral, matching the sketch! */
+.obj-sketch-card::before,.obj-sketch-card::after {
+  content:"";position:absolute;left:0;width:3px;background:var(--green);
 }
-.goals-node-dot {
-  width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+.obj-sketch-card::before {top:-3px;height:18px}
+.obj-sketch-card::after {bottom:-3px;height:18px}
+.obj-sketch-num {
+  position:absolute;left:-34px;top:50%;transform:translateY(-50%);z-index:2;
+  font:700 clamp(7.2rem,9.5vw,9.4rem)/.76 var(--f-display);
+  color:#d9a628;font-variant-numeric:lining-nums;user-select:none;pointer-events:none;
+  text-shadow:
+    -4px 0 0 var(--paper),
+    4px 0 0 var(--paper),
+    0 -4px 0 var(--paper),
+    0 4px 0 var(--paper),
+    0 6px 16px rgba(7,34,24,.12);
+}
+.obj-sketch-card p {
+  margin:0;font:500 1.02rem/1.64 var(--f-sans);color:var(--ink);position:relative;z-index:1;
+}
+@media(max-width:980px){
+  .obj-sketch-grid {grid-template-columns:1fr;gap:34px;padding-left:34px}
+}
+
+/* ============ #9 (Image 10) Service-Learning Preparation — 5-Step Architectural Staircase ============ */
+.prep-staircase {
+  list-style:none;margin:clamp(24px,3vw,36px) 0 48px;padding:0;
+  display:flex;flex-direction:column;gap:0;
+}
+.stair-step {
+  position:relative;display:grid;grid-template-columns:116px minmax(0,1fr);
+  width:min(640px,100%);
+  background:#fff;border:1.5px solid color-mix(in srgb,var(--green) 24%,var(--line));
+  border-radius:12px;overflow:hidden;
+  box-shadow:0 14px 30px -24px rgba(7,34,24,.45);
+  margin-top:-1px;
+}
+.stair-step.step-1 {margin-left:0%}
+.stair-step.step-2 {margin-left:9%}
+.stair-step.step-3 {margin-left:18%}
+.stair-step.step-4 {margin-left:27%}
+.stair-step.step-5 {margin-left:36%}
+.stair-riser {
   background:var(--green);color:var(--accent);
-  font:700 1.25rem/1 var(--f-display);font-variant-numeric:lining-nums;
-  box-shadow:0 0 0 6px var(--paper),0 0 0 8px color-mix(in srgb,var(--accent) 55%,transparent);
+  display:flex;align-items:center;justify-content:center;padding:18px 14px;
+  border-right:3px solid var(--accent);
 }
-.goals-node-stem {
-  width:0;height:20px;margin-left:20px;
-  border-left:2px dashed color-mix(in srgb,var(--green) 32%,transparent);
+.stair-badge {
+  font:700 .78rem/1.1 var(--f-sans);letter-spacing:.12em;text-transform:uppercase;text-align:center;
 }
-.goals-dotted-node p {
-  margin:0;padding-top:4px;
-  font:500 1.02rem/1.62 var(--f-sans);color:var(--ink);max-width:34ch;text-wrap:pretty;
+.stair-tread {padding:18px 22px;display:flex;align-items:center}
+.stair-tread p {margin:0;font-size:.98rem;line-height:1.58;color:var(--ink)}
+@media(max-width:1080px){
+  .stair-step {width:min(580px,100%)}
+  .stair-step.step-2 {margin-left:5%}
+  .stair-step.step-3 {margin-left:10%}
+  .stair-step.step-4 {margin-left:15%}
+  .stair-step.step-5 {margin-left:20%}
 }
-@media(max-width:860px){
-  .goals-dotted-map {gap:20px}
-  .goals-dotted-row {grid-template-columns:1fr;gap:22px;padding-left:20px}
-  .goals-dotted-row::before {top:0;bottom:0;left:20px;right:auto;border-top:0;border-left:2px dashed color-mix(in srgb,var(--green) 38%,transparent)}
-  .goals-dotted-node {flex-direction:row;align-items:flex-start;gap:16px;margin-left:-21px}
-  .goals-node-dot {flex:none}
-  .goals-node-stem {display:none}
-  .goals-dotted-node p {padding-top:6px;max-width:none}
+@media(max-width:740px){
+  .prep-staircase {gap:10px}
+  .stair-step,.stair-step.step-2,.stair-step.step-3,.stair-step.step-4,.stair-step.step-5 {
+    width:100%;margin-left:0;margin-top:0;grid-template-columns:88px minmax(0,1fr);
+  }
 }
 
 /* ============ About Us — Institutional Objectives (2x2 Sculpted Pillar Tiles) ============ */

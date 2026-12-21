@@ -1,23 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
 import { researchData, communityData, linkagesData } from '../data/institutional.js'
 import { useMotion } from '../hooks/useMotion.js'
-import { Icon, Lightbox, PageTitle, Reveal, SlidingTabs } from './UI.jsx'
+import { Icon, Lightbox, PageBanner, Reveal, SlidingTabs } from './UI.jsx'
 import LinkageMap from './LinkageMap.jsx'
 import VisionMission from './VisionMission.jsx'
 
-function LeaderFeature({ leader, onOpen }) {
+function BlendedLeader({ leader, onOpen }) {
   return (
-    <figure className="cp-portrait-frame inst-leader-frame">
+    <figure className="inst-blended-leader">
       <button
         type="button"
-        className="cp-portrait-btn"
+        className="inst-blended-btn"
         onClick={onOpen}
         aria-label={`Enlarge portrait of ${leader.name}`}
       >
-        <img src={leader.photo} alt={leader.name} />
-        <span className="cp-portrait-scrim" aria-hidden="true" />
-        <span className="photo-cue cp-portrait-cue" aria-hidden="true"><Icon name="expand" size={16} /></span>
-        <span className="cp-portrait-caption">
+        <div className="inst-blended-media">
+          <img src={leader.photo} alt={leader.name} />
+          <span className="inst-blended-fade" aria-hidden="true" />
+        </div>
+        <span className="inst-blended-caption">
           <strong>{leader.name}</strong>
           <small>{leader.role}</small>
         </span>
@@ -31,16 +32,27 @@ export function Research() {
   const dir = researchData.director
 
   return (
-    <section className="page inst-page">
-      <div className="inst-hero-split">
-        <div className="inst-hero-copy">
-          <PageTitle title="Research" />
-          <div className="cp-prose cp-prose-card inst-monograph">
-            {researchData.about.map((para, i) => <p key={i}>{para}</p>)}
+    <section className="page inst-page inst-has-hero">
+      <header className="inst-cinema-hero">
+        <img
+          className="inst-cinema-bg"
+          src={`${import.meta.env.BASE_URL}photos/c-library.webp`}
+          alt=""
+          aria-hidden="true"
+          fetchPriority="high"
+        />
+        <span className="inst-cinema-scrim" aria-hidden="true" />
+        <div className="inst-cinema-grid">
+          <div className="inst-cinema-copy">
+            <span className="tab-hero-eyebrow">Research &amp; Development Center</span>
+            <h1 className="display">Research</h1>
+            <div className="inst-cinema-prose">
+              {researchData.about.map((para, i) => <p key={i}>{para}</p>)}
+            </div>
           </div>
+          <BlendedLeader leader={dir} onOpen={() => setLightboxOpen(true)} />
         </div>
-        <LeaderFeature leader={dir} onOpen={() => setLightboxOpen(true)} />
-      </div>
+      </header>
 
       <div className="inst-band inst-band-green">
         <Reveal><VisionMission tone="dark" name="Research" vision={researchData.vision} mission={researchData.mission} /></Reveal>
@@ -51,21 +63,35 @@ export function Research() {
           <h2>Goals of the Center</h2>
           <p>{researchData.goalsIntro}</p>
         </div>
-        <div className="goals-dotted-map" aria-label="Goals of the Research and Development Center">
-          {[researchData.goals.slice(0, 3), researchData.goals.slice(3)].map((row, rowIdx) => (
-            <ol className="goals-dotted-row" key={rowIdx} start={rowIdx * 3 + 1}>
-              {row.map((g, i) => {
-                const num = rowIdx * 3 + i + 1
-                return (
-                  <li className="goals-dotted-node" key={num}>
-                    <span className="goals-node-dot" aria-hidden="true">{num}</span>
-                    <span className="goals-node-stem" aria-hidden="true" />
+        <div className="research-folio" aria-label="Goals of the Research and Development Center">
+          <ol className="research-folio-col">
+            {researchData.goals.filter((_, i) => i % 2 === 0).map((g, k) => {
+              const num = k * 2 + 1
+              return (
+                <li className="research-folio-slip" key={num}>
+                  <span className="research-folio-num" aria-hidden="true">{String(num).padStart(2, '0')}</span>
+                  <div className="research-folio-body">
+                    <span className="research-folio-tag">Mandate {String(num).padStart(2, '0')}</span>
                     <p>{g}</p>
-                  </li>
-                )
-              })}
-            </ol>
-          ))}
+                  </div>
+                </li>
+              )
+            })}
+          </ol>
+          <ol className="research-folio-col is-offset" start={2}>
+            {researchData.goals.filter((_, i) => i % 2 === 1).map((g, k) => {
+              const num = k * 2 + 2
+              return (
+                <li className="research-folio-slip is-alt" key={num}>
+                  <span className="research-folio-num" aria-hidden="true">{String(num).padStart(2, '0')}</span>
+                  <div className="research-folio-body">
+                    <span className="research-folio-tag">Mandate {String(num).padStart(2, '0')}</span>
+                    <p>{g}</p>
+                  </div>
+                </li>
+              )
+            })}
+          </ol>
         </div>
       </div>
 
@@ -118,14 +144,25 @@ export function CommunityDevelopment() {
   }
 
   return (
-    <section className="page inst-page">
-      <div className="inst-hero-split">
-        <div className="inst-hero-copy">
-          <PageTitle title="Community Development" />
-          <VisionMission name="CESDEV" vision={communityData.vision} mission={communityData.mission} />
+    <section className="page inst-page inst-has-hero">
+      <header className="inst-cinema-hero">
+        <img
+          className="inst-cinema-bg"
+          src={`${import.meta.env.BASE_URL}photos/events/blood1.jpg`}
+          alt=""
+          aria-hidden="true"
+          fetchPriority="high"
+        />
+        <span className="inst-cinema-scrim" aria-hidden="true" />
+        <div className="inst-cinema-grid">
+          <div className="inst-cinema-copy">
+            <span className="tab-hero-eyebrow">Community Extension Services &amp; Development</span>
+            <h1 className="display">Community Development</h1>
+            <VisionMission tone="dark" name="CESDEV" vision={communityData.vision} mission={communityData.mission} />
+          </div>
+          <BlendedLeader leader={dir} onOpen={() => setLightboxIdx(0)} />
         </div>
-        <LeaderFeature leader={dir} onOpen={() => setLightboxIdx(0)} />
-      </div>
+      </header>
 
       <div className="inst-band inst-band-green">
         <div className="about-section-head about-head-light">
@@ -186,23 +223,11 @@ export function CommunityDevelopment() {
         <div className="about-section-head">
           <h2>CESDEV Objectives</h2>
         </div>
-        <ol className="obj-monument-grid" aria-label="CESDEV Objectives">
+        <ol className="obj-sketch-grid" aria-label="CESDEV Objectives">
           {communityData.objectives.map((o, i) => (
-            <li className="obj-monument" key={i}>
-              <span className="obj-monument-num" aria-hidden="true">{i + 1}</span>
-              <div className="obj-monument-box">
-                <p>{o}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-
-        <h3 className="sch-subhead" style={{ marginTop: 56 }}>Attaining Excellence in Community Service</h3>
-        <ol className="step-ribbon" aria-label="Attaining Excellence in Community Service">
-          {communityData.excellencePillars.map((x, i) => (
-            <li className="step-ribbon-item" key={i}>
-              <span className="step-ribbon-dot" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-              <p>{x}</p>
+            <li className="obj-sketch-card" key={i}>
+              <span className="obj-sketch-num" aria-hidden="true">{i + 1}</span>
+              <p>{o}</p>
             </li>
           ))}
         </ol>
@@ -228,24 +253,22 @@ export function CommunityDevelopment() {
       </div>
 
       <div className="inst-block">
-        <div className="prep-journey">
-          <div className="prep-journey-lead">
-            <h2>Preparing Students for Service-Learning Projects</h2>
-            <span className="about-obj-rule" aria-hidden="true" />
-            <p>{communityData.serviceLearningIntro}</p>
-          </div>
-          <ol className="prep-spine" aria-label="Service-learning preparation phases">
-            {communityData.preparationStrategies.map((x, i) => (
-              <li className="prep-step" key={i}>
-                <span className="prep-step-node" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                <div className="prep-step-copy">
-                  <span className="prep-step-label">Phase {i + 1}</span>
-                  <p>{x}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+        <div className="about-section-head">
+          <h2>Preparing Students for Service-Learning Projects</h2>
+          <p>{communityData.serviceLearningIntro}</p>
         </div>
+        <ol className="prep-staircase" aria-label="Service-learning preparation phases">
+          {communityData.preparationStrategies.map((x, i) => (
+            <li className={`stair-step step-${i + 1}`} key={i}>
+              <div className="stair-riser" aria-hidden="true">
+                <span className="stair-badge">Phase {i + 1}</span>
+              </div>
+              <div className="stair-tread">
+                <p>{x}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
 
         <div className="inst-reflect-panel">
           <div className="inst-reflect-head">
@@ -349,12 +372,16 @@ export function Linkages() {
   ]
 
   return (
-    <section className="page inst-page">
-      <PageTitle title="Linkages" />
-
-      <div className="cp-prose cp-prose-card is-two-col inst-monograph-top" style={{ marginBottom: 40 }}>
-        {linkagesData.intro.map((para, i) => <p key={i}>{para}</p>)}
-      </div>
+    <section className="page inst-page inst-has-hero">
+      <PageBanner
+        title="Linkages"
+        eyebrow="Global & Industry Partnerships"
+        image="photos/c-quadrangle.webp"
+      >
+        <div className="linkages-hero-intro">
+          {linkagesData.intro.map((para, i) => <p key={i}>{para}</p>)}
+        </div>
+      </PageBanner>
 
       <SlidingTabs
         tabs={tabs}

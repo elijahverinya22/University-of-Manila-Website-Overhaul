@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { university, whyUM, seal } from '../data/content.js'
+import { university, seal } from '../data/content.js'
 import { aboutUsData } from '../data/institutional.js'
 import { useInView } from '../hooks/useInView.js'
 import { useScrollHighlight } from '../hooks/useScrollHighlight.js'
@@ -147,23 +147,6 @@ export default function Ideals() {
             )
           })}
         </div>
-
-        <div className="why-detail">
-          <div className="direct-grid is-dark cols-4" aria-label="Why the University of Manila">
-            {whyUM.map((w, i) => (
-              <article className="direct-card" key={w.title}>
-                <span className="direct-card-meta">0{i + 1}</span>
-                <h3>{w.title}</h3>
-                <p>{w.text}</p>
-              </article>
-            ))}
-            <article className="direct-card">
-              <span className="direct-card-meta">0{whyUM.length + 1}</span>
-              <h3>Accredited</h3>
-              <p>{university.accreditation.join(' and ')}</p>
-            </article>
-          </div>
-        </div>
       </section>
 
       <section className="about-band about-band-paper" id="about-objectives" aria-labelledby="about-obj-title">
@@ -266,24 +249,6 @@ export default function Ideals() {
               </div>
             </div>
           ))}
-        </div>
-
-        <div className="about-contact-banner">
-          <div>
-            <h3>The University of Manila</h3>
-          </div>
-          <div className="about-contact-items">
-            <div className="cp-office-row"><Icon name="pin" size={18} /><span>{aboutUsData.contact.address}</span></div>
-            <div className="cp-office-row">
-              <Icon name="phone" size={18} />
-              <div className="cp-phones">
-                {aboutUsData.contact.phones.map((p) => (
-                  <a key={p} href={`tel:${p.replace(/[^\d+]/g, '')}`}>{p}</a>
-                ))}
-              </div>
-            </div>
-            <a className="cp-inline-link" href={`mailto:${aboutUsData.contact.email}`}>{aboutUsData.contact.email} <Icon size={15} /></a>
-          </div>
         </div>
       </section>
 
