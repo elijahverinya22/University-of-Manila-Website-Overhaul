@@ -32,23 +32,11 @@ export default function Ideals() {
   const [ref, inView] = useInView()
   const ledeRef = useScrollHighlight()
 
-  const lightboxPhotos = [
-    ...aboutUsData.featuredLeaders.map((l) => ({
-      src: l.photo,
-      title: `${l.name} — ${l.role}`,
-      alt: `${l.name}, ${l.role}`,
-    })),
-    {
-      src: aboutUsData.qualityPolicyImage,
-      title: 'University of Manila — Quality Policy',
-      alt: 'University of Manila Quality Policy, the official policy document',
-    },
-    {
-      src: aboutUsData.campusMapImage,
-      title: 'University of Manila — Campus Map',
-      alt: 'University of Manila Campus Map: Main Building, Annex Building, Noli-Fili Building, ABE Building and campus facilities',
-    },
-  ]
+  const lightboxPhotos = aboutUsData.featuredLeaders.map((l) => ({
+    src: l.photo,
+    title: `${l.name} — ${l.role}`,
+    alt: `${l.name}, ${l.role}`,
+  }))
 
   const adminTabs = aboutUsData.administrationGroups.map((g) => ({
     id: g.id,
@@ -77,7 +65,6 @@ export default function Ideals() {
               <button type="button" onClick={() => jumpTo('ideals')}>Vision &amp; Mission (ACE)</button>
               <button type="button" onClick={() => jumpTo('about-objectives')}>Objectives</button>
               <button type="button" onClick={() => jumpTo('about-values')}>Core Values</button>
-              <button type="button" onClick={() => jumpTo('about-policy')}>Quality Policy &amp; Map</button>
               <button type="button" onClick={() => jumpTo('about-admin')}>Administration</button>
             </div>
           </div>
@@ -197,26 +184,6 @@ export default function Ideals() {
             </article>
           ))}
         </div>
-      </section>
-
-      <section className="about-band about-band-parchment" id="about-policy" aria-label="Quality Policy and Campus Map">
-        <Reveal className="about-media-grid reveal-stagger">
-          <figure className="about-doc-card about-folio-frame">
-            <button type="button" className="about-doc-btn is-portrait" onClick={() => setLightboxIdx(2)} aria-label="Enlarge the official University of Manila Quality Policy document">
-              <span className="about-folio-mat">
-                <img src={aboutUsData.qualityPolicyImage} alt="University of Manila Quality Policy" loading="lazy" />
-              </span>
-              <span className="photo-cue" aria-hidden="true"><Icon name="expand" size={16} /></span>
-            </button>
-          </figure>
-
-          <figure className="about-doc-card about-folio-frame is-wide">
-            <button type="button" className="about-doc-btn is-landscape" onClick={() => setLightboxIdx(3)} aria-label="Enlarge the campus map showing the Main, Annex, Noli-Fili and ABE buildings and campus facilities">
-              <img src={aboutUsData.campusMapImage} alt="University of Manila Campus Map" loading="lazy" />
-              <span className="photo-cue" aria-hidden="true"><Icon name="expand" size={16} /></span>
-            </button>
-          </figure>
-        </Reveal>
       </section>
 
       <section className="about-band about-band-paper about-admin-band" id="about-admin" aria-labelledby="about-admin-title">

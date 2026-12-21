@@ -30,7 +30,7 @@ export default function Header({page,settings,setSettings}) {
   const [menu,setMenu] = useState(false)
   const [drop,setDrop] = useState('')
   const [modal,setModal] = useState('')
-  const nav = useIndicator(drop || page, drop ? '.nav-group:has([aria-expanded=true])' : '.nav-group:has(.active)')
+  const nav = useIndicator(drop, drop ? '.nav-group:has([aria-expanded=true])' : '.nav-group:is(:hover)')
   const bar = useRef(null)
   const toggle = useRef(null)
   const closeTimer = useRef(null)

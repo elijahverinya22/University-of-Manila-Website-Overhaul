@@ -378,9 +378,9 @@ h2.display {font-size:var(--h2)}
 .sch-discount-rate {font-family:var(--f-display)}
 main :is(.about-section-head,.about-seal-lead,.cp-programs-head,.cp-prose-col,.events-heading)>h2,
 main :is(.inst-block,.inst-band,.about-band)>h2 {font-family:var(--f-display);font-size:var(--h2);line-height:1.08;letter-spacing:-.012em}
-main :is(.events-heading,.about-admin-head) {text-align:left;margin-inline:0}
+main .about-admin-head {text-align:left;margin-inline:0}
 main .about-admin-head h2 {white-space:normal}
-main .events-heading {margin-bottom:var(--sp-head)}
+main .events-heading.is-centered {text-align:center;margin-inline:auto;margin-bottom:24px}
 
 .chip {transition:background-color .18s var(--ease-out),color .18s var(--ease-out),border-color .18s var(--ease-out),transform 140ms var(--ease-out)}
 .chip:active {transform:scale(.97)}
@@ -441,25 +441,7 @@ main .events-heading {margin-bottom:var(--sp-head)}
 @media(prefers-reduced-motion:reduce){.tab-pane,.swap-pane {transition:none}}
 html.still .tab-pane,html.still .swap-pane {transition:none}
 
-.events {background:var(--green-deep);--c-admissions:#e2b94a;--c-academics:#e8f0ea;--c-campus:#f5e6b3;--c-holiday:#faf9f6}
-.events .chip {border-color:rgba(250,249,246,.45)}
-.events .chip.is-on {background:var(--accent);color:var(--green-deep);border-color:var(--accent);border-bottom-width:1.5px}
-.events .chip-admissions.is-on,.events .chip-academics.is-on,.events .chip-campus.is-on,.events .chip-holiday.is-on {border-bottom:1.5px solid var(--accent)}
-.cat-shape {display:inline-block;width:10px;height:10px;margin-right:8px;background:currentColor;flex:none;vertical-align:baseline}
-.shape-admissions {border-radius:50%}
-.shape-academics {border-radius:1px}
-.shape-campus {width:9px;height:9px;transform:rotate(45deg);border-radius:1px}
-.shape-holiday {clip-path:polygon(50% 0,100% 100%,0 100%)}
-.chip .cat-shape {color:var(--accent)}
-.chip.is-on .cat-shape {color:var(--green-deep)}
-.agenda-cat {display:flex;align-items:center}
-.agenda-item .cat-shape {color:var(--cat)}
-.events .cal-marks {min-height:9px;gap:4px;align-items:center}
-.events .cal-mark {width:8px;height:8px;border-radius:0}
-.events .mark-admissions {border-radius:50%}
-.events .mark-campus {transform:rotate(45deg);width:7px;height:7px}
-.events .mark-holiday {clip-path:polygon(50% 0,100% 100%,0 100%)}
-.events .cal-day.is-selected .cal-mark {background:var(--green)}
+/* Restore original Events Calendar palette from index.css (no green/shape override). */
 
 .sch-recognition-grid>*,.sch-hero>*,.aid>* {min-width:0}
 .sch-recognition p {overflow-wrap:anywhere}
@@ -656,45 +638,182 @@ main :is(.inst-monograph,.cp-prose,.event-copy) p {text-align:left}
 .jcard-static-body p {margin:0;font-size:.98rem;line-height:1.6;color:var(--muted)}
 .jcard-static-body .cp-inline-link {margin-top:auto;align-self:flex-start}
 
-/* Direct Programs Offered cards on College Detail (all programs & majors visible immediately). */
+/* Direct Programs Offered cards on College Detail (refined editorial prospectus, no redundant year line). */
 .pex-grid {
   display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));
   gap:clamp(18px,2.2vw,26px);
 }
 .pex-card {
-  background:#fff;border:1px solid var(--line);border-radius:16px;
-  padding:clamp(22px,2.6vw,32px);display:flex;flex-direction:column;
-}
-.pex-card h3 {
-  margin:0;font:700 clamp(1.3rem,1.9vw,1.62rem)/1.22 var(--f-serif);color:var(--green);
-}
-.pex-card .pex-go {margin-top:auto;padding-top:0;align-self:flex-start}
-.pex-card .pex-majors + .pex-go,.pex-card .pex-years + .pex-go,.pex-card .pex-note + .pex-go,.pex-card .pex-meta + .pex-go {margin-top:22px}
-
-/* Office Directory — scannable multi-column cards (building, floor, direct tel + Copy button visible). */
-.dir-card-grid {
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));
-  gap:16px;margin:20px 0 28px;
-}
-.dir-card {
   background:#fff;border:1px solid var(--line);border-radius:14px;
-  padding:20px 22px;display:flex;flex-direction:column;gap:12px;
+  padding:clamp(22px,2.6vw,30px);display:flex;flex-direction:column;gap:14px;
 }
-.dir-card-top {display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.dir-card-bldg {
-  font:700 .72rem/1 var(--f-sans);letter-spacing:.08em;text-transform:uppercase;
-  padding:5px 10px;border-radius:999px;background:var(--sage);color:var(--green);white-space:nowrap;
+.pex-card-head {
+  display:flex;align-items:flex-start;justify-content:space-between;gap:14px;
 }
-.dir-card h2 {margin:0;font:700 1.15rem/1.28 var(--f-serif);color:var(--green)}
-.dir-card-topic {margin:0;font-size:.92rem;line-height:1.45;color:var(--muted)}
-.dir-card-loc {
-  display:flex;align-items:center;gap:8px;font-size:.94rem;color:var(--ink);
-  padding-top:10px;border-top:1px solid var(--line);
+.pex-card-head h3 {
+  margin:0;font:700 clamp(1.22rem,1.7vw,1.5rem)/1.22 var(--f-serif);color:var(--green);
 }
-.dir-card-loc svg {color:var(--green-bright);flex:none}
-.dir-card .dir-numbers {gap:8px}
-.dir-card .dir-numbers li {justify-content:space-between;gap:8px}
-.dir-card .copy-btn {min-height:32px;padding:0 12px;font-size:.82rem}
+.pex-card-head .pex-unit {display:block;margin-bottom:6px}
+.pex-card-head .pex-pill {flex:none;margin-top:2px}
+.pex-card .pex-note {margin:0}
+.pex-card .pex-majors {margin-top:4px;padding-top:16px}
+.pex-link {
+  margin-top:auto;padding:12px 0 0;border:0;background:transparent;cursor:pointer;
+  align-self:flex-start;display:inline-flex;align-items:center;gap:6px;
+  font:650 .92rem/1.2 var(--f-sans);color:var(--green);
+  text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--green) 35%,transparent);
+  text-underline-offset:4px;transition:color .16s var(--ease-out),text-decoration-color .16s var(--ease-out);
+}
+@media(hover:hover) and (pointer:fine){.pex-link:hover {color:var(--green-bright);text-decoration-color:currentColor}}
+.pex-link:focus-visible {outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+
+/* College Detail — unified hairline-ruled editorial dossier strip (replaces boxed pastel cards). */
+.cp-dossier {
+  display:grid;grid-template-columns:minmax(0,1fr);
+  margin-top:8px;padding:18px 0 22px;
+  border-bottom:1px solid var(--line);
+}
+.cp-dossier.is-split {grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}
+.cp-dossier-item {display:flex;align-items:flex-start;gap:18px;min-width:0}
+.cp-dossier.is-split .cp-dossier-office {
+  padding-left:clamp(20px,2.4vw,32px);
+  margin-left:clamp(20px,2.4vw,32px);
+  border-left:1px solid var(--line);
+}
+.cp-dossier-body {display:flex;flex-direction:column;gap:5px;min-width:0}
+.cp-dossier-kicker {
+  font:700 .72rem/1 var(--f-sans);letter-spacing:.12em;text-transform:uppercase;color:var(--green-bright);
+}
+.cp-dossier-body strong {
+  font:700 clamp(1.08rem,1.35vw,1.22rem)/1.28 var(--f-serif);color:var(--green);
+}
+.cp-dossier-body small {font-size:.88rem;line-height:1.45;color:var(--muted)}
+.cp-dossier-meta {
+  display:flex;flex-direction:column;gap:4px;margin-top:4px;font-size:.93rem;color:var(--ink);
+}
+.cp-dossier-meta > span {display:inline-flex;align-items:center;gap:7px}
+.cp-dossier-meta svg {color:var(--green-bright);flex:none}
+.cp-dossier-office .cp-inline-link {margin-top:6px;align-self:flex-start}
+@media(max-width:760px){
+  .cp-dossier.is-split {grid-template-columns:1fr;gap:18px}
+  .cp-dossier.is-split .cp-dossier-office {
+    padding-left:0;margin-left:0;border-left:0;padding-top:18px;border-top:1px solid var(--line);
+  }
+}
+
+/* Office Directory — calm building-grouped archival rows (low visual noise, zero card wall). */
+.dir-archive {display:grid;gap:36px;margin:24px 0 32px}
+.dir-group {padding:0}
+.dir-group-head {
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  padding-bottom:10px;border-bottom:2px solid var(--green);margin-bottom:0;
+}
+.dir-group-head h2 {margin:0;font:700 clamp(1.2rem,1.7vw,1.45rem)/1.2 var(--f-serif);color:var(--green)}
+.dir-group-head span {font:600 .84rem/1 var(--f-sans);color:var(--muted)}
+.dir-archive-list {list-style:none;margin:0;padding:0}
+.dir-row {
+  display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(220px,.95fr);
+  gap:10px 24px;align-items:center;
+  padding:15px 4px;border-bottom:1px solid var(--line);
+}
+.dir-row-name {display:flex;flex-direction:column;gap:3px;min-width:0}
+.dir-row-name strong {font:700 1.04rem/1.3 var(--f-serif);color:var(--green)}
+.dir-row-name span {font-size:.88rem;line-height:1.4;color:var(--muted)}
+.dir-row-loc {display:flex;align-items:center;gap:7px;font-size:.92rem;color:var(--ink)}
+.dir-row-loc svg {color:var(--green-bright);flex:none}
+.dir-row-phones {
+  list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;
+}
+.dir-row-phones li {
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font:600 .94rem/1.3 var(--f-sans);color:var(--green);font-variant-numeric:lining-nums tabular-nums;
+}
+.dir-row-phones a {text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--green) 30%,transparent)}
+.dir-row-phones a:hover {border-bottom-color:var(--green)}
+.copy-mini {
+  display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:6px;
+  border:1px solid transparent;background:transparent;color:var(--muted);
+  font:600 .8rem/1 var(--f-sans);cursor:pointer;
+  transition:background-color .15s var(--ease-out),color .15s var(--ease-out);
+}
+@media(hover:hover) and (pointer:fine){.copy-mini:hover {background:var(--sage);color:var(--green)}}
+.copy-mini.is-done {background:var(--green);color:var(--paper)}
+.copy-mini:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:860px){
+  .dir-row {grid-template-columns:1fr;gap:8px;padding:16px 0}
+  .dir-row-phones li {justify-content:flex-start;gap:14px}
+}
+
+/* Students Page — tightened spacing, centered UManian's Life, cinematic fade-to-black slideshow, scalable event index. */
+.students-top-actions {margin-top:0;margin-bottom:24px}
+.students-life-section {padding-top:28px;border-top:1px solid var(--line)}
+.slife-bar {justify-content:center;margin-bottom:20px}
+.event-cinema-stage {
+  position:relative;aspect-ratio:16/10;background:#07130e;overflow:hidden;border-radius:12px;
+}
+.event-cinema-slide {
+  position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:#07130e;
+  opacity:0;pointer-events:none;cursor:zoom-in;
+  transition:opacity .75s ease-in-out;
+}
+.event-cinema-slide img {
+  display:block;width:100%;height:100%;object-fit:cover;
+  transform:scale(1);transition:transform 4.6s ease-out;
+}
+.event-cinema-slide.is-active {opacity:1;pointer-events:auto;z-index:1}
+.event-cinema-slide.is-active img {transform:scale(1.06)}
+@media(prefers-reduced-motion:reduce){
+  .event-cinema-slide,.event-cinema-slide img {transition:none;transform:none}
+}
+html.still .event-cinema-slide,html.still .event-cinema-slide img {transition:none;transform:none}
+
+.slife-index {
+  list-style:none;margin:20px 0 0;padding:0;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:10px;
+}
+.slife-index-btn {
+  display:flex;align-items:center;gap:10px;width:100%;padding:8px;border-radius:12px;
+  border:1px solid var(--line);background:#fff;text-align:left;cursor:pointer;
+  transition:border-color .16s var(--ease-out),background-color .16s var(--ease-out);
+}
+.slife-index-btn img {
+  width:52px;height:40px;object-fit:cover;border-radius:7px;flex:none;display:block;
+}
+.slife-index-copy {display:flex;flex-direction:column;gap:2px;min-width:0}
+.slife-index-copy strong {
+  font:650 .88rem/1.25 var(--f-sans);color:var(--green);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.slife-index-copy small {font-size:.76rem;color:var(--muted)}
+@media(hover:hover) and (pointer:fine){
+  .slife-index-btn:hover:not(.is-active) {border-color:var(--green);background:var(--green-tint)}
+}
+.slife-index-btn.is-active {background:var(--green);border-color:var(--green)}
+.slife-index-btn.is-active .slife-index-copy strong {color:var(--paper)}
+.slife-index-btn.is-active .slife-index-copy small {color:var(--accent)}
+.slife-index-btn:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+
+/* Alumni Page — redesigned cohesive left column paired with the registration panel. */
+.alumni-layout {margin-top:44px;align-items:start}
+.alumni-left-col {display:flex;flex-direction:column;gap:28px}
+.alumni-objectives-block h2 {margin:0 0 14px;font:700 clamp(1.35rem,2vw,1.65rem)/1.2 var(--f-serif);color:var(--green)}
+.alumni-office-card {
+  background:var(--green);color:var(--paper);border-radius:16px;
+  padding:clamp(22px,2.6vw,30px);display:flex;flex-direction:column;gap:10px;
+}
+.alumni-office-kicker {
+  font:700 .72rem/1 var(--f-sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);
+}
+.alumni-office-card h3 {margin:0;font:700 1.3rem/1.25 var(--f-serif);color:#fff}
+.alumni-office-card p {margin:0;font-size:.95rem;line-height:1.55;color:rgba(250,249,246,.84)}
+.alumni-office-meta {
+  margin-top:8px;padding-top:14px;border-top:1px solid rgba(250,249,246,.18);
+  display:flex;flex-direction:column;gap:8px;font-size:.94rem;color:var(--paper);
+}
+.alumni-office-meta > div {display:flex;align-items:center;gap:8px}
+.alumni-office-meta svg {color:var(--accent);flex:none}
+.alumni-office-card .numbers {color:var(--paper)}
+.alumni-office-card a {color:var(--paper)}
 
 /* Student Services — distinct 2-column horizontal editorial cards (different from Directory). */
 .svc-card-grid {

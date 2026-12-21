@@ -241,39 +241,43 @@ function CollegeDetail({ college }) {
             </div>
           </div>
 
-          <div className="cp-facts">
-            {college.recognition && (
-              <div className="cp-fact cp-fact-card">
-                <button
-                  type="button"
-                  className="cp-badge-btn"
-                  onClick={() => setLightboxIdx(recognitionIndex)}
-                  aria-label={`Enlarge ${college.recognition.title} seal`}
-                >
-                  <img src={college.recognition.badge} alt={`${college.recognition.title} seal`} />
-                </button>
-                <div className="cp-fact-body">
-                  <span className="cp-fact-label">Program Recognition</span>
-                  <strong>{college.recognition.title}</strong>
-                  <small>{college.recognition.body}</small>
+          {(college.recognition || office) && (
+            <div className={`cp-dossier${college.recognition && office ? ' is-split' : ''}`}>
+              {college.recognition && (
+                <div className="cp-dossier-item cp-dossier-recog">
+                  <button
+                    type="button"
+                    className="cp-badge-btn"
+                    onClick={() => setLightboxIdx(recognitionIndex)}
+                    aria-label={`Enlarge ${college.recognition.title} seal`}
+                  >
+                    <img src={college.recognition.badge} alt={`${college.recognition.title} seal`} />
+                  </button>
+                  <div className="cp-dossier-body">
+                    <span className="cp-dossier-kicker">Program Recognition</span>
+                    <strong>{college.recognition.title}</strong>
+                    <small>{college.recognition.body}</small>
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {office && (
-              <div className="cp-fact cp-fact-card cp-fact-office">
-                <div className="cp-fact-body">
-                  <span className="cp-fact-label">College Office</span>
-                  <strong>{office.title}</strong>
-                  <div className="cp-office-row"><Icon name="pin" size={18} /><span>{office.location}</span></div>
-                  <div className="cp-office-row"><Icon name="phone" size={18} /><PhoneLinks phone={office.phone} /></div>
-                  <a className="cp-inline-link" href={`#directory/${college.officeIndex}`}>
-                    Office Directory <Icon size={16} />
-                  </a>
+              {office && (
+                <div className="cp-dossier-item cp-dossier-office">
+                  <div className="cp-dossier-body">
+                    <span className="cp-dossier-kicker">College Office</span>
+                    <strong>{office.title}</strong>
+                    <div className="cp-dossier-meta">
+                      <span><Icon name="pin" size={15} />{office.location}</span>
+                      <span><Icon name="phone" size={15} /><PhoneLinks phone={office.phone} /></span>
+                    </div>
+                    <a className="cp-inline-link" href={`#directory/${college.officeIndex}`}>
+                      Office Directory <Icon size={15} />
+                    </a>
+                  </div>
                 </div>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          )}
         </div>
 
         <div className={`cp-hero-leaders count-${Math.min(leaderCount, 3)}`} aria-label="Academic leadership">

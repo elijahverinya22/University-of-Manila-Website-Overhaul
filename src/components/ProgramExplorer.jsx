@@ -22,20 +22,15 @@ function ProgramCard({ deg, onExplore, canExplore }) {
 
   return (
     <article className="pex-card">
-      <h3>{deg.name}</h3>
-      {(deg.unitTitle || len) && (
-        <p className="pex-meta">
-          {len && <span className="pex-pill">{len}</span>}
+      <div className="pex-card-head">
+        <div>
           {deg.unitTitle && <span className="pex-unit">{deg.unitTitle}</span>}
-        </p>
-      )}
-      {note && <p className="pex-note">{note}</p>}
+          <h3>{deg.name}</h3>
+        </div>
+        {len && <span className="pex-pill">{len}</span>}
+      </div>
 
-      {deg.years?.length > 0 && (
-        <ol className="pex-years" aria-label="Years of study">
-          {deg.years.map((y, i) => <li key={y}><span>{i + 1}</span>{y}</li>)}
-        </ol>
-      )}
+      {note && <p className="pex-note">{note}</p>}
 
       {majors.length > 0 && (
         <div className="pex-majors">
@@ -58,9 +53,8 @@ function ProgramCard({ deg, onExplore, canExplore }) {
       )}
 
       {canExplore && (
-        <button type="button" className="pex-go" onClick={onExplore}>
-          See objectives and outcomes
-          <Icon name="down" size={16} />
+        <button type="button" className="pex-link" onClick={onExplore}>
+          Objectives &amp; Outcomes <Icon name="down" size={15} />
         </button>
       )}
     </article>

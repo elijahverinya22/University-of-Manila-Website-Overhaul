@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react'
-import { useIndicator } from '../hooks/useMotion.js'
+import { useEffect, useRef, useState } from 'react'
+import { useIndicator, useMotion } from '../hooks/useMotion.js'
 import { useSaved } from '../hooks/useSaved.js'
 import {
   offices, matches, studentServices, studentPrograms, campusEvents, alumniData,
@@ -51,28 +51,27 @@ function CopyNumber({ text }) {
     timer.current = setTimeout(() => setDone(false), 2000)
   }
   return <span className="copy-wrap">
-    <button type="button" className={`copy-btn${done ? ' is-done' : ''}`} onClick={copy} aria-label={`Copy number ${text}`}>
-      <Icon name={done ? 'check' : 'list'} size={15} />{done ? 'Copied' : 'Copy number'}
+    <button type="button" className={`copy-mini${done ? ' is-done' : ''}`} onClick={copy} aria-label={`Copy number ${text}`}>
+      <Icon name={done ? 'check' : 'list'} size={14} /><span>{done ? 'Copied' : 'Copy'}</span>
     </button>
     <span className="sr-only" role="status" aria-live="polite">{done ? `Copied ${text}` : ''}</span>
   </span>
 }
 
-function OfficeCard({ o }) {
+function OfficeRow({ o }) {
   const numbers = o.phone.split(' / ')
   const showTopic = o.topic && o.topic.trim().toLowerCase() !== o.title.trim().toLowerCase()
   return (
-    <article className="dir-card">
-      <div className="dir-card-top">
-        <h2>{o.title}</h2>
-        <span className="dir-card-bldg">{officeBuilding(o.location)}</span>
+    <li className="dir-row">
+      <div className="dir-row-name">
+        <strong>{o.title}</strong>
+        {showTopic && <span>{o.topic}</span>}
       </div>
-      {showTopic && <p className="dir-card-topic">{o.topic}</p>}
-      <div className="dir-card-loc">
-        <Icon name="pin" size={16} />
+      <div className="dir-row-loc">
+        <Icon name="pin" size={15} />
         <span>{o.location}</span>
       </div>
-      <ul className="dir-numbers">
+      <ul className="dir-row-phones">
         {numbers.map(n => (
           <li key={n}>
             {n.length === 9 ? <a href={'tel:+632' + n.replaceAll('-', '')}>(02) {n}</a> : <span>{n}</span>}
@@ -80,7 +79,7 @@ function OfficeCard({ o }) {
           </li>
         ))}
       </ul>
-    </article>
+    </li>
   )
 }
 
@@ -140,8 +139,22 @@ export function Directory({ detail }) {
           onClear={reset}
           clearLabel="Clear search and filters"
         />
-      : <div className="dir-card-grid" aria-label="Offices">
-          {rows.map(o => <OfficeCard key={o.title} o={o} />)}
+      : <div className="dir-archive" aria-label="Offices">
+          {BUILDING_FILTERS.slice(1).map((groupName) => {
+            const groupRows = rows.filter(o => officeBuilding(o.location) === groupName)
+            if (!groupRows.length) return null
+            return (
+              <section className="dir-group" key={groupName} aria-label={groupName}>
+                <div className="dir-group-head">
+                  <h2>{groupName}</h2>
+                  <span>{groupRows.length} {groupRows.length === 1 ? 'office' : 'offices'}</span>
+                </div>
+                <ul className="dir-archive-list">
+                  {groupRows.map(o => <OfficeRow key={o.title} o={o} />)}
+                </ul>
+              </section>
+            )
+          })}
         </div>}
     <p className="hint">For seven-digit local numbers, call <a href="tel:+63287355085">(02) 8735-5085</a> and ask to be connected to the office.</p>
     <a href="#contact" className="btn btn-solid">Campus Directions <Icon /></a>
@@ -212,10 +225,25 @@ export function Services() {
 }
 
 function EventCard({ event, onOpen }) {
+  const mode = useMotion()
   const [index, setIndex] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const [hovered, setHovered] = useState(false)
   const thumbRefs = useRef([])
   const total = event.photos.length
   const go = (next) => setIndex((next + total) % total)
+
+  useEffect(() => {
+    setIndex(0)
+    setPaused(false)
+  }, [event.id])
+
+  useEffect(() => {
+    if (total < 2 || paused || hovered || mode === 'still') return
+    const timer = setInterval(() => setIndex((i) => (i + 1) % total), 4500)
+    return () => clearInterval(timer)
+  }, [total, paused, hovered, mode, event.id])
+
   const onKey = (e) => {
     const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
     if (!d || total < 2) return
@@ -226,23 +254,32 @@ function EventCard({ event, onOpen }) {
   }
 
   return (
-    <article className="event-card" id={event.id} onKeyDown={onKey}>
+    <article
+      className="event-card event-cinema-card"
+      id={event.id}
+      onKeyDown={onKey}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
       <div className="event-media">
-        <div className="event-viewport">
-          <div className="event-track" style={{ transform: `translateX(-${index * 100}%)` }}>
-            {event.photos.map((ph, idx) => (
+        <div className="event-viewport event-cinema-stage">
+          {event.photos.map((ph, idx) => {
+            const active = idx === index
+            return (
               <button
                 key={ph.src}
                 type="button"
-                className="event-slide"
+                className={`event-cinema-slide${active ? ' is-active' : ''}`}
                 onClick={() => onOpen(idx)}
+                tabIndex={active ? 0 : -1}
+                aria-hidden={!active}
                 aria-label={`Open ${ph.title} (${idx + 1} of ${total})`}
               >
-                <img src={ph.src} alt={ph.alt} loading={idx === 0 ? 'lazy' : 'eager'} decoding="async" />
+                <img src={ph.src} alt={ph.alt} loading={idx === 0 ? 'eager' : 'lazy'} decoding="async" />
                 <span className="photo-cue" aria-hidden="true"><Icon name="expand" size={16} /></span>
               </button>
-            ))}
-          </div>
+            )
+          })}
           {total > 1 && (
             <>
               <button
@@ -265,25 +302,31 @@ function EventCard({ event, onOpen }) {
           )}
         </div>
         {total > 1 && (
-          <>
-            <div className="event-dots-row">
-              <div className="event-thumbs" role="group" aria-label={`${event.title}: choose a photo (left and right arrow keys also work)`}>
-                {event.photos.map((ph, idx) => (
-                  <button
-                    key={ph.src}
-                    type="button"
-                    className="event-thumb"
-                    ref={(el) => { thumbRefs.current[idx] = el }}
-                    aria-label={`Show photo ${idx + 1} of ${total}`}
-                    aria-current={idx === index ? 'true' : undefined}
-                    onClick={() => go(idx)}
-                  >
-                    <img src={ph.src} alt="" loading="lazy" />
-                  </button>
-                ))}
-              </div>
+          <div className="event-dots-row">
+            <div className="event-thumbs" role="group" aria-label={`${event.title}: choose a photo`}>
+              {event.photos.map((ph, idx) => (
+                <button
+                  key={ph.src}
+                  type="button"
+                  className="event-thumb"
+                  ref={(el) => { thumbRefs.current[idx] = el }}
+                  aria-label={`Show photo ${idx + 1} of ${total}`}
+                  aria-current={idx === index ? 'true' : undefined}
+                  onClick={() => go(idx)}
+                >
+                  <img src={ph.src} alt="" loading="lazy" />
+                </button>
+              ))}
             </div>
-          </>
+            <button
+              type="button"
+              className="event-pause"
+              aria-pressed={paused}
+              onClick={() => setPaused((p) => !p)}
+            >
+              {paused ? 'Play' : 'Pause'}
+            </button>
+          </div>
         )}
       </div>
 
@@ -328,41 +371,48 @@ function StudentLifeShowcase({ onOpen }) {
         </div>
         <FilterStatus shown={shown.length} total={campusEvents.length} noun="moments" />
       </div>
-      <ul className="slife-rail">
+
+      <div className="slife-stage">
+        <EventCard key={event.id} event={event} onOpen={(i) => onOpen(event.photos, i)} />
+      </div>
+
+      <ul className="slife-index" aria-label="Select campus moment">
         {shown.map((e) => (
           <li key={e.id}>
-            <button type="button" className={`slife-tile${e.id === event.id ? ' is-active' : ''}`} aria-pressed={e.id === event.id} onClick={() => setSel(e.id)}>
-              <img src={e.photos[0].src} alt="" loading="lazy" width="320" height="240" />
-              <span className="slife-tile-scrim" aria-hidden="true" />
-              <span className="slife-tile-text">
-                <small>{e.photos.length} photos</small>
+            <button
+              type="button"
+              className={`slife-index-btn${e.id === event.id ? ' is-active' : ''}`}
+              aria-pressed={e.id === event.id}
+              onClick={() => setSel(e.id)}
+            >
+              <img src={e.photos[0].src} alt="" loading="lazy" width="64" height="48" />
+              <span className="slife-index-copy">
                 <strong>{e.title}</strong>
+                <small>{e.photos.length} photos</small>
               </span>
             </button>
           </li>
         ))}
       </ul>
-      <div className="slife-stage">
-        <EventCard key={event.id} event={event} onOpen={(i) => onOpen(event.photos, i)} />
-      </div>
     </div>
   )
 }
 
 export function CurrentStudents() {
   const [lightbox, setLightbox] = useState(null)
-  return <section className="page inst-page">
+  return <section className="page inst-page students-page">
     <PageTitle title="Students" />
-    <div className="actions" style={{ marginTop: 0, marginBottom: 40 }}>
+    <div className="actions students-top-actions">
       <a className="btn btn-solid" href="#services">All Student Services <Icon /></a>
       <button type="button" className="btn btn-ghost" onClick={() => document.getElementById('campus-events')?.scrollIntoView({ behavior: 'smooth' })}>Campus Events</button>
       <a className="btn btn-ghost" href="#events">Academic Calendar</a>
       <a className="btn btn-ghost" href="#tuition">Tuition &amp; Aid</a>
     </div>
 
-    <div className="section-block" id="campus-events">
-      <div className="events-heading">
+    <div className="section-block students-life-section" id="campus-events">
+      <div className="events-heading is-centered">
         <h2>UManian’s Life</h2>
+        <span className="heading-rule" aria-hidden="true" />
       </div>
       <StudentLifeShowcase onOpen={(photos, index) => setLightbox({ photos, index })} />
     </div>
@@ -473,27 +523,32 @@ export function Alumni() {
     </div>
 
     <div className="inst-band inst-band-green alumni-metrics-band">
-      <div className="direct-grid is-dark cols-3" aria-label="Alumni highlights">
+      <div className="alumni-metrics is-dark" aria-label="Alumni highlights">
         {alumniData.highlights.map(h => (
-          <article className="direct-card" key={h.label}>
-            <span className="direct-card-meta">{h.label}</span>
-            <strong className="direct-card-stat">{h.value}</strong>
+          <div className="alumni-metric" key={h.label}>
+            <span className="eyebrow">{h.label}</span>
+            <strong>{h.value}</strong>
             <p>{h.detail}</p>
-          </article>
+          </div>
         ))}
       </div>
     </div>
 
-    <div className="details-grid alumni-layout" style={{ marginTop: 48 }}>
-      <div>
-        <h2>UMAA Objectives</h2>
-        <FocusList ordered items={alumniData.objectives.map((o) => ({ text: o }))} />
-        <div className="office office-plaque" style={{ marginTop: 28 }}>
-          <h2>Alumni Affairs Office</h2>
-          <p>Membership records, alumni activities, and graduate tracer coordination.</p>
-          <div><Icon name="pin" size={18} />{alumniOffice.location}</div>
-          <PhoneLinks phone={alumniOffice.phone} />
+    <div className="details-grid alumni-layout">
+      <div className="alumni-left-col">
+        <div className="alumni-objectives-block">
+          <h2>UMAA Objectives</h2>
+          <FocusList ordered items={alumniData.objectives.map((o) => ({ text: o }))} />
         </div>
+        <aside className="alumni-office-card" aria-label="Alumni Affairs Office">
+          <span className="alumni-office-kicker">Campus Office</span>
+          <h3>Alumni Affairs Office</h3>
+          <p>Membership records, alumni activities, and graduate tracer coordination.</p>
+          <div className="alumni-office-meta">
+            <div><Icon name="pin" size={16} /><span>{alumniOffice.location}</span></div>
+            <PhoneLinks phone={alumniOffice.phone} iconSize={16} />
+          </div>
+        </aside>
       </div>
 
       <div className="alumni-panel">

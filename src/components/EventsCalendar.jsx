@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
 import { events, eventCategories } from '../data/content.js'
 import { useNow, splitDuration } from '../hooks/useCountdown.js'
-import { EmptyState, FilterStatus } from './UI.jsx'
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
+// Parse 'YYYY-MM-DD' as a local date (new Date('YYYY-MM-DD') would be UTC).
 const parse = (s) => {
   const [y, m, d] = s.split('-').map(Number)
   return new Date(y, m - 1, d)
@@ -33,6 +33,7 @@ export default function EventsCalendar() {
   const toggleCat = (c) =>
     setCats((cur) => (cur.includes(c) ? cur.filter((x) => x !== c) : [...cur, c]))
 
+  // Build a 6-row month grid starting on Sunday.
   const days = useMemo(() => {
     const first = new Date(cursor.getFullYear(), cursor.getMonth(), 1)
     const start = new Date(first)
@@ -70,12 +71,11 @@ export default function EventsCalendar() {
               className={`chip chip-${c.toLowerCase()}${cats.includes(c) ? ' is-on' : ''}`}
               onClick={() => toggleCat(c)}
             >
-              <i className={`cat-shape shape-${c.toLowerCase()}`} aria-hidden="true" />{c}
+              {c}
             </button>
           ))}
         </div>
       </div>
-      <FilterStatus className="on-dark" shown={visible.length} total={withDates.length} noun="events on the calendar" />
 
       {next ? (
         <div className="countdown" aria-label={`Next: ${next.title} in ${left.days} days`}>
@@ -93,11 +93,7 @@ export default function EventsCalendar() {
           </div>
         </div>
       ) : (
-        <EmptyState
-          message={cats.length ? 'No upcoming events in the selected categories.' : 'No category is selected, so no events are shown.'}
-          onClear={() => setCats(eventCategories)}
-          clearLabel="Show all categories"
-        />
+        <p className="empty light">No upcoming events in the selected categories.</p>
       )}
 
       <div className="cal-wrap">
@@ -147,7 +143,7 @@ export default function EventsCalendar() {
                   {e.end && ` – ${fmt(e.finish, { month: 'short', day: 'numeric' })}`}
                 </span>
                 <strong>{e.title}</strong>
-                <span className="agenda-cat"><i className={`cat-shape shape-${e.cat.toLowerCase()}`} aria-hidden="true" />{e.cat}</span>
+                <span className="agenda-cat">{e.cat}</span>
               </li>
             ))}
           </ul>
