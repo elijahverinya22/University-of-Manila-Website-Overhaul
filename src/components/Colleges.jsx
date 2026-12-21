@@ -96,14 +96,12 @@ function CollegeDetail({ college }) {
   const [tab, setTab] = useState('overview')
   const [lightboxIdx, setLightboxIdx] = useState(null)
   const [activeAttr, setActiveAttr] = useState(0)
-  const [bannerClosed, setBannerClosed] = useState(false)
 
   useEffect(() => {
     setUnitIdx(0)
     setTab('overview')
     setLightboxIdx(null)
     setActiveAttr(0)
-    setBannerClosed(false)
   }, [college.slug])
 
   useEffect(() => {
@@ -111,13 +109,16 @@ function CollegeDetail({ college }) {
   }, [unitIdx])
 
   const workspaceRef = useRef(null)
+  const bannerImgRef = useRef(null)
 
   useEffect(() => {
+    const img = bannerImgRef.current
+    if (!img) return
     let raf = 0
     const sync = () => {
       raf = 0
-      const y = window.scrollY
-      setBannerClosed((prev) => (prev ? y > 8 : y > 44))
+      const y = Math.max(0, Math.min(window.scrollY, 460))
+      img.style.transform = `translate3d(0, ${(y * 0.36).toFixed(1)}px, 0)`
     }
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(sync) }
     sync()
@@ -125,6 +126,7 @@ function CollegeDetail({ college }) {
     return () => {
       cancelAnimationFrame(raf)
       window.removeEventListener('scroll', onScroll)
+      img.style.transform = ''
     }
   }, [college.slug])
   const exploreProgram = (idx) => {
@@ -220,16 +222,15 @@ function CollegeDetail({ college }) {
 
   return (
     <div className="cp-page-wrap">
-      <div className={`cp-top-banner${bannerClosed ? ' is-closed' : ''}`}>
+      <div className="cp-top-banner">
         <div className="cp-top-banner-clip">
           <button
             type="button"
             className={`cp-top-banner-btn${isOfficialBanner ? '' : ' is-photo'}`}
             onClick={() => setLightboxIdx(bannerIndex)}
             aria-label={`Enlarge ${college.name} official banner`}
-            tabIndex={bannerClosed ? -1 : 0}
           >
-            <img src={college.banner} alt={`${college.name} official banner`} fetchPriority="high" />
+            <img ref={bannerImgRef} src={college.banner} alt={`${college.name} official banner`} fetchPriority="high" />
             <span className="cp-top-banner-scrim" aria-hidden="true" />
             <span className="photo-cue" aria-hidden="true"><Icon name="expand" size={16} /></span>
           </button>

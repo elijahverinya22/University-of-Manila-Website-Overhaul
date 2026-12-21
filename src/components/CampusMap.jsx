@@ -5,11 +5,11 @@ const CAMPUS_BUILDINGS = [
   {
     id: 1,
     shortLabel: 'Main & Annex',
-    name: 'Main & Annex Building',
+    name: '1. Main & Annex Building',
     filterGroup: 'Annex Building',
     street: 'De Los Santos St. cor. Legarda St.',
-    badgePos: { x: 468, y: 386 },
-    labelPos: { x: 526, y: 374, anchor: 'start' },
+    badgePos: { x: 718, y: 400 },
+    labelPos: { x: 778, y: 388, anchor: 'start' },
     rooms: [
       'Accounting Department',
       'Admissions Office',
@@ -32,11 +32,11 @@ const CAMPUS_BUILDINGS = [
   {
     id: 2,
     shortLabel: 'Noli-Fili Bldg.',
-    name: 'Noli-Fili Building',
+    name: '2. Noli-Fili Building',
     filterGroup: 'Noli-Fili Building',
     street: 'Gastambide St. cor. San Anton St.',
-    badgePos: { x: 306, y: 214 },
-    labelPos: { x: 242, y: 214, anchor: 'end' },
+    badgePos: { x: 556, y: 226 },
+    labelPos: { x: 492, y: 226, anchor: 'end' },
     rooms: [
       'Auditorium & Conference Room',
       'Center for Institutional & Social Responsibilities',
@@ -56,11 +56,11 @@ const CAMPUS_BUILDINGS = [
   {
     id: 3,
     shortLabel: 'Elem & HS Bldg.',
-    name: 'Elementary & High School / Doña Patricia Santos Bldg.',
+    name: '3. Elem & High School / Doña Patricia Santos',
     filterGroup: 'Other Buildings',
     street: 'Dalupan St. cor. Jaimedelarosa St.',
-    badgePos: { x: 266, y: 102 },
-    labelPos: { x: 196, y: 98, anchor: 'end' },
+    badgePos: { x: 516, y: 112 },
+    labelPos: { x: 446, y: 108, anchor: 'end' },
     rooms: [
       'Principal Office',
       'Gymnasium',
@@ -72,11 +72,11 @@ const CAMPUS_BUILDINGS = [
   {
     id: 4,
     shortLabel: 'ILS / VDS (ABE)',
-    name: 'International Language School / VDS (ABE) Bldg.',
+    name: '4. Int’l Language School / VDS (ABE) Bldg.',
     filterGroup: 'ABE Building',
     street: 'De Los Santos St. (North Wing)',
-    badgePos: { x: 374, y: 104 },
-    labelPos: { x: 432, y: 104, anchor: 'start' },
+    badgePos: { x: 624, y: 114 },
+    labelPos: { x: 682, y: 114, anchor: 'start' },
     rooms: [
       'Computer Science & IT',
       'College of Law',
@@ -89,11 +89,11 @@ const CAMPUS_BUILDINGS = [
   {
     id: 5,
     shortLabel: 'Ramona Bldg.',
-    name: 'Ramona De Los Santos Building',
+    name: '5. Ramona De Los Santos Building',
     filterGroup: 'Other Buildings',
     street: 'De Los Santos St. south of San Anton St.',
-    badgePos: { x: 444, y: 300 },
-    labelPos: { x: 504, y: 298, anchor: 'start' },
+    badgePos: { x: 694, y: 312 },
+    labelPos: { x: 754, y: 310, anchor: 'start' },
     rooms: [
       'Acatour Cafe & Restaurant',
       'Botanical Garden',
@@ -111,9 +111,12 @@ export default function CampusMap({ activeFilter, onSelectFilter, onOpenOriginal
   const [pan, setPan] = useState({ x: 0, y: 0 })
   const dragRef = useRef(null)
 
+  const active = CAMPUS_BUILDINGS.find((b) => b.id === selectedId) || CAMPUS_BUILDINGS[0]
+  const isFiltered = activeFilter === active.filterGroup
+
   const clampPan = (nx, ny, z) => {
-    const maxX = ((z - 1) * 340) / z
-    const maxY = ((z - 1) * 255) / z
+    const maxX = ((z - 1) * 480) / z
+    const maxY = ((z - 1) * 270) / z
     return {
       x: Math.max(-maxX, Math.min(maxX, nx)),
       y: Math.max(-maxY, Math.min(maxY, ny)),
@@ -127,7 +130,7 @@ export default function CampusMap({ activeFilter, onSelectFilter, onOpenOriginal
   }
 
   const onPointerDown = (e) => {
-    if (zoom <= 1 || e.target.closest('[role="button"], .cmap-pin-group')) return
+    if (zoom <= 1 || e.target.closest('[role="button"], .cmap-pin-group, .cmap-corner-card')) return
     e.currentTarget.setPointerCapture(e.pointerId)
     dragRef.current = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y }
   }
@@ -155,370 +158,373 @@ export default function CampusMap({ activeFilter, onSelectFilter, onOpenOriginal
   }
 
   return (
-    <section className="cmap-shell" aria-label="The University of Manila Map">
-      <div className="cmap-stage">
-        <div className="cmap-stage-head">
-          <h2>The University of Manila Map</h2>
-          <div className="cmap-tools" role="group" aria-label="Map zoom controls">
-            <button
-              type="button"
-              className="cmap-tool-btn"
-              onClick={() => updateZoom(zoom - 0.35)}
-              disabled={zoom <= MIN_ZOOM}
-              aria-label="Zoom out"
-              title="Zoom out"
-            >
-              −
-            </button>
-            <button
-              type="button"
-              className="cmap-tool-pct"
-              onClick={() => updateZoom(1)}
-              aria-label="Reset map zoom"
-              title="Reset zoom"
-            >
-              {Math.round(zoom * 100)}%
-            </button>
-            <button
-              type="button"
-              className="cmap-tool-btn"
-              onClick={() => updateZoom(zoom + 0.35)}
-              disabled={zoom >= MAX_ZOOM}
-              aria-label="Zoom in"
-              title="Zoom in"
-            >
-              +
-            </button>
-            <button
-              type="button"
-              className="cmap-tool-btn is-expand"
-              onClick={onOpenOriginal}
-              aria-label="Open original print map"
-              title="Open original print map"
-            >
-              <Icon name="expand" size={14} />
-            </button>
-          </div>
-        </div>
-
-        <div
-          className={`cmap-svg-wrap${zoom > 1 ? ' is-zoomed' : ''}`}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
-          onDoubleClick={() => updateZoom(zoom > 1 ? 1 : 1.7)}
-        >
-          <svg
-            viewBox="0 0 680 510"
-            className="cmap-svg"
-            role="img"
-            aria-label="Map of the University of Manila showing all five campus buildings along De Los Santos, Gastambide, Dalupan, San Anton, Jaimedelarosa, and Legarda streets"
+    <section className="cmap-unified" aria-label="The University of Manila Map">
+      <div className="cmap-stage-head">
+        <h2>The University of Manila Map</h2>
+        <div className="cmap-tools" role="group" aria-label="Map zoom controls">
+          <button
+            type="button"
+            className="cmap-tool-btn"
+            onClick={() => updateZoom(zoom - 0.35)}
+            disabled={zoom <= MIN_ZOOM}
+            aria-label="Zoom out"
+            title="Zoom out"
           >
-            <defs>
-              <pattern id="cmap-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-                <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(13,59,42,0.045)" strokeWidth="1" />
-              </pattern>
-              <clipPath id="cmap-seal-clip">
-                <circle cx="622" cy="54" r="34" />
-              </clipPath>
-            </defs>
-
-            {/* Parchment base */}
-            <rect width="680" height="510" fill="#f5f3ec" rx="12" />
-            <rect width="680" height="510" fill="url(#cmap-grid)" rx="12" />
-
-            {/* Zoomable & Pannable Campus Layer */}
-            <g
-              className="cmap-viewport"
-              transform={`translate(340 255) scale(${zoom}) translate(${-340 + pan.x} ${-255 + pan.y})`}
-            >
-              {/* Streets — clean non-overlapping corridors */}
-              <g stroke="#d4dce1" strokeLinecap="square" fill="none">
-                {/* Jaimedelarosa St. (top) */}
-                <path d="M 164 42 L 480 28" strokeWidth="14" />
-                {/* Dalupan / Gastambide St. (west north-south corridor) */}
-                <path d="M 196 36 L 358 480" strokeWidth="15" />
-                {/* De Los Santos St. (central campus corridor, strictly parallel +112px east) */}
-                <path d="M 308 32 L 470 476" strokeWidth="15" />
-                {/* San Anton St. (east-west cross street) */}
-                <path d="M 276 266 L 520 226" strokeWidth="14" />
-                {/* Legarda St. (bottom diagonal avenue) */}
-                <path d="M 328 498 L 598 390" strokeWidth="22" />
-              </g>
-
-              {/* Dashed street centerlines */}
-              <g stroke="#ffffff" strokeWidth="1.2" strokeDasharray="5 5" opacity="0.72" fill="none">
-                <path d="M 164 42 L 480 28" />
-                <path d="M 196 36 L 358 480" />
-                <path d="M 308 32 L 470 476" />
-                <path d="M 276 266 L 520 226" />
-                <path d="M 328 498 L 598 390" />
-              </g>
-
-              {/* Surrounding neutral city blocks — all strictly set back >= 8px from every road curb */}
-              <g fill="#d1cfc6" opacity="0.82">
-                {/* West-central column filler blocks */}
-                <polygon points="216,54 242,53 250,76 224,78" />
-                <polygon points="227,86 253,84 261,108 235,110" />
-                <polygon points="256,154 328,144 337,170 265,180" />
-                <polygon points="296,278 366,266 394,344 324,356" />
-                <polygon points="329,366 398,354 414,400 345,412" />
-                <polygon points="349,422 418,410 434,452 365,464" />
-                {/* East column filler blocks */}
-                <polygon points="330,48 378,45 388,74 340,77" />
-                <polygon points="359,134 414,126 428,166 373,174" />
-                <polygon points="378,184 432,176 444,212 390,220" />
-                <polygon points="402,254 456,245 464,268 410,277" />
-                <polygon points="429,330 484,320 491,341 436,351" />
-                {/* South of Legarda */}
-                <polygon points="462,462 518,440 530,468 474,490" />
-              </g>
-
-              {/* 5 Interactive University of Manila Buildings — mathematically clear of every street */}
-              {/* Bldg 3: Elementary & High School / Doña Patricia Santos Memorial Bldg. */}
-              <g
-                role="button"
-                tabIndex={0}
-                aria-label="Select Building 3: Elementary and High School Building"
-                aria-pressed={selectedId === 3}
-                className={`cmap-bldg${selectedId === 3 ? ' is-selected' : ''}`}
-                onClick={() => pickBuilding(CAMPUS_BUILDINGS[2])}
-                onKeyDown={(e) => onKeyPick(e, CAMPUS_BUILDINGS[2])}
-              >
-                <polygon points="254,53 295,51 324,132 252,143 243,118 273,113" />
-              </g>
-
-              {/* Bldg 4: International Language School / Virgilio Delos Santos (ABE) Bldg. */}
-              <g
-                role="button"
-                tabIndex={0}
-                aria-label="Select Building 4: International Language School / ABE Building"
-                aria-pressed={selectedId === 4}
-                className={`cmap-bldg${selectedId === 4 ? ' is-selected' : ''}`}
-                onClick={() => pickBuilding(CAMPUS_BUILDINGS[3])}
-                onKeyDown={(e) => onKeyPick(e, CAMPUS_BUILDINGS[3])}
-              >
-                <polygon points="343,88 398,80 410,116 355,124" />
-              </g>
-
-              {/* Bldg 2: Noli-Fili Building (strictly north of San Anton St., east of Gastambide, west of De Los Santos) */}
-              <g
-                role="button"
-                tabIndex={0}
-                aria-label="Select Building 2: Noli-Fili Building"
-                aria-pressed={selectedId === 2}
-                className={`cmap-bldg${selectedId === 2 ? ' is-selected' : ''}`}
-                onClick={() => pickBuilding(CAMPUS_BUILDINGS[1])}
-                onKeyDown={(e) => onKeyPick(e, CAMPUS_BUILDINGS[1])}
-              >
-                <polygon points="270,192 342,181 360,234 288,246" />
-              </g>
-
-              {/* Bldg 5: Ramona De Los Santos Building (strictly east of De Los Santos, south of San Anton) */}
-              <g
-                role="button"
-                tabIndex={0}
-                aria-label="Select Building 5: Ramona De Los Santos Building"
-                aria-pressed={selectedId === 5}
-                className={`cmap-bldg${selectedId === 5 ? ' is-selected' : ''}`}
-                onClick={() => pickBuilding(CAMPUS_BUILDINGS[4])}
-                onKeyDown={(e) => onKeyPick(e, CAMPUS_BUILDINGS[4])}
-              >
-                <polygon points="414,286 472,276 483,310 425,320" />
-                <polygon points="442,290 462,286 467,301 447,305" fill="#f5f3ec" opacity="0.88" />
-              </g>
-
-              {/* Bldg 1: Main & Annex Building (strictly east of De Los Santos, north of Legarda St.) */}
-              <g
-                role="button"
-                tabIndex={0}
-                aria-label="Select Building 1: Main and Annex Building"
-                aria-pressed={selectedId === 1}
-                className={`cmap-bldg${selectedId === 1 ? ' is-selected' : ''}`}
-                onClick={() => pickBuilding(CAMPUS_BUILDINGS[0])}
-                onKeyDown={(e) => onKeyPick(e, CAMPUS_BUILDINGS[0])}
-              >
-                <polygon points="440,360 490,350 512,406 462,426" />
-                {/* Inner quadrangle court */}
-                <polygon points="462,374 484,369 494,394 472,401" fill="#e8f0ea" opacity="0.52" />
-              </g>
-
-              {/* Street labels — cleanly centered along roads */}
-              <g className="cmap-street-labels">
-                <text x="322" y="21" textAnchor="middle">JAIMEDELAROSA ST.</text>
-                <text x="210" y="102" transform="rotate(70 210 102)" textAnchor="middle">DALUPAN ST.</text>
-                <text x="264" y="246" transform="rotate(70 264 246)" textAnchor="middle">GASTAMBIDE ST.</text>
-                <text x="320" y="400" transform="rotate(70 320 400)" textAnchor="middle">GASTAMBIDE ST.</text>
-                <text x="348" y="140" transform="rotate(70 348 140)" textAnchor="middle">DE LOS SANTOS ST.</text>
-                <text x="415" y="340" transform="rotate(70 415 340)" textAnchor="middle">DE LOS SANTOS ST.</text>
-                <text x="336" y="261" transform="rotate(-9.5 336 261)" textAnchor="middle">SAN ANTON ST.</text>
-                <text x="478" y="238" transform="rotate(-9.5 478 238)" textAnchor="middle">SAN ANTON ST.</text>
-                <text x="454" y="452" transform="rotate(-22 454 452)" textAnchor="middle">LEGARDA ST.</text>
-              </g>
-
-              {/* Landmarks */}
-              <g className="cmap-landmark" aria-hidden="true">
-                {/* Mary Chiles General Hospital */}
-                <circle cx="72" cy="186" r="11" fill="#b83b32" />
-                <rect x="69.5" y="180" width="5" height="12" fill="#fff" rx="1" />
-                <rect x="66" y="183.5" width="12" height="5" fill="#fff" rx="1" />
-                <text x="72" y="212" textAnchor="middle" className="cmap-lm-title">MARY CHILES</text>
-                <text x="72" y="225" textAnchor="middle" className="cmap-lm-sub">GENERAL HOSPITAL</text>
-
-                {/* LRT-2 Legarda Station */}
-                <rect x="572" y="432" width="26" height="24" rx="6" fill="#0d3b2a" />
-                <rect x="578" y="437" width="14" height="9" rx="2" fill="#e2b94a" />
-                <circle cx="581" cy="451" r="2" fill="#fff" />
-                <circle cx="589" cy="451" r="2" fill="#fff" />
-                <text x="585" y="472" textAnchor="middle" className="cmap-lm-title">LRT-2 LEGARDA</text>
-                <text x="585" y="485" textAnchor="middle" className="cmap-lm-sub">STATION</text>
-              </g>
-
-              {/* Building numbered pins & readable callout pills */}
-              {CAMPUS_BUILDINGS.map((b) => {
-                const isSel = selectedId === b.id
-                const lx = b.labelPos.x
-                const ly = b.labelPos.y
-                const isEnd = b.labelPos.anchor === 'end'
-                return (
-                  <g
-                    key={b.id}
-                    className={`cmap-pin-group${isSel ? ' is-selected' : ''}`}
-                    onClick={() => pickBuilding(b)}
-                    style={{ cursor: 'pointer' }}
-                  >
-                    <line
-                      x1={b.badgePos.x}
-                      y1={b.badgePos.y}
-                      x2={isEnd ? lx + 4 : lx - 4}
-                      y2={ly}
-                      stroke={isSel ? '#b88a1e' : '#0d3b2a'}
-                      strokeWidth={isSel ? 2 : 1.2}
-                      strokeDasharray={isSel ? undefined : '2 2'}
-                    />
-                    {isSel && <circle cx={b.badgePos.x} cy={b.badgePos.y} r="17" fill="rgba(226,185,74,0.34)" />}
-                    <circle
-                      cx={b.badgePos.x}
-                      cy={b.badgePos.y}
-                      r="12"
-                      fill={isSel ? '#e2b94a' : '#0d3b2a'}
-                      stroke="#ffffff"
-                      strokeWidth="2.2"
-                    />
-                    <text
-                      x={b.badgePos.x}
-                      y={b.badgePos.y + 4}
-                      textAnchor="middle"
-                      className={`cmap-pin-num${isSel ? ' is-selected' : ''}`}
-                    >
-                      {b.id}
-                    </text>
-
-                    <g transform={`translate(${isEnd ? lx - 104 : lx}, ${ly - 13})`}>
-                      <rect
-                        width="104"
-                        height="26"
-                        rx="6"
-                        fill={isSel ? '#0d3b2a' : '#ffffff'}
-                        stroke={isSel ? '#e2b94a' : '#c8cec4'}
-                        strokeWidth={isSel ? 1.6 : 1}
-                      />
-                      <text
-                        x="52"
-                        y="17"
-                        textAnchor="middle"
-                        className={`cmap-pin-label${isSel ? ' is-selected' : ''}`}
-                      >
-                        {b.shortLabel}
-                      </text>
-                    </g>
-                  </g>
-                )
-              })}
-            </g>
-
-            {/* Fixed HUD Overlay: Official UM Seal (top-right) & Compass Rose (bottom-left) */}
-            <g aria-hidden="true">
-              <circle cx="622" cy="54" r="36" fill="#ffffff" stroke="#d5d8cf" strokeWidth="1.5" />
-              <image
-                href={`${import.meta.env.BASE_URL}photos/seal.webp`}
-                x="588"
-                y="20"
-                width="68"
-                height="68"
-                clipPath="url(#cmap-seal-clip)"
-                preserveAspectRatio="xMidYMid meet"
-              />
-
-              <g transform="translate(46, 454)">
-                <circle cx="0" cy="0" r="18" fill="#ffffff" stroke="#d0d4cc" strokeWidth="1.2" />
-                <polygon points="0,-11 3.6,0 0,-2.5 -3.6,0" fill="#0d3b2a" />
-                <polygon points="0,11 3.6,0 0,2.5 -3.6,0" fill="#b88a1e" opacity="0.55" />
-                <text x="0" y="-22" textAnchor="middle" className="cmap-compass-n">N</text>
-              </g>
-            </g>
-          </svg>
+            −
+          </button>
+          <button
+            type="button"
+            className="cmap-tool-pct"
+            onClick={() => updateZoom(1)}
+            aria-label="Reset map zoom"
+            title="Reset zoom"
+          >
+            {Math.round(zoom * 100)}%
+          </button>
+          <button
+            type="button"
+            className="cmap-tool-btn"
+            onClick={() => updateZoom(zoom + 0.35)}
+            disabled={zoom >= MAX_ZOOM}
+            aria-label="Zoom in"
+            title="Zoom in"
+          >
+            +
+          </button>
+          <button
+            type="button"
+            className="cmap-tool-btn is-expand"
+            onClick={onOpenOriginal}
+            aria-label="Open original print map"
+            title="Open original print map"
+          >
+            <Icon name="expand" size={14} />
+          </button>
         </div>
       </div>
 
-      {/* Redesigned Right Panel: Clean Archival Building Index Accordion */}
-      <aside className="cmap-index" aria-label="Campus buildings directory">
-        <ol className="cmap-index-list">
-          {CAMPUS_BUILDINGS.map((b) => {
-            const isOpen = selectedId === b.id
-            const isFiltered = activeFilter === b.filterGroup
-            return (
-              <li className={`cmap-index-item${isOpen ? ' is-open' : ''}`} key={b.id}>
-                <button
-                  type="button"
-                  className="cmap-index-trigger"
-                  aria-expanded={isOpen}
-                  onClick={() => pickBuilding(b)}
-                >
-                  <span className="cmap-index-badge">{b.id}</span>
-                  <span className="cmap-index-title">
-                    <strong>{b.name}</strong>
-                    <small>{b.street}</small>
-                  </span>
-                  <span className="cmap-index-chev" aria-hidden="true">
-                    <Icon name={isOpen ? 'down' : 'right'} size={15} />
-                  </span>
-                </button>
+      <div
+        className={`cmap-canvas${zoom > 1 ? ' is-zoomed' : ''}`}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onDoubleClick={(e) => {
+          if (e.target.closest('.cmap-corner-card')) return
+          updateZoom(zoom > 1 ? 1 : 1.7)
+        }}
+      >
+        <svg
+          viewBox="0 0 960 540"
+          className="cmap-svg"
+          role="img"
+          aria-label="Map of the University of Manila showing all five campus buildings along De Los Santos, Gastambide, Dalupan, San Anton, Jaimedelarosa, and Legarda streets"
+        >
+          <defs>
+            <pattern id="cmap-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(13,59,42,0.045)" strokeWidth="1" />
+            </pattern>
+            <clipPath id="cmap-seal-clip">
+              <circle cx="898" cy="56" r="36" />
+            </clipPath>
+          </defs>
 
-                {isOpen && (
-                  <div className="cmap-index-body">
-                    <ul className="cmap-index-rooms">
-                      {b.rooms.map((room) => (
-                        <li key={room}>{room}</li>
-                      ))}
-                    </ul>
-                    <div className="cmap-index-foot">
-                      {isFiltered ? (
-                        <button
-                          type="button"
-                          className="cmap-index-filter is-active"
-                          onClick={() => onSelectFilter('All Buildings')}
-                        >
-                          Showing {b.filterGroup} · Show All
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          className="cmap-index-filter"
-                          onClick={() => onSelectFilter(b.filterGroup)}
-                        >
-                          Filter offices in {b.filterGroup} <Icon size={14} />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </li>
-            )
-          })}
-        </ol>
-      </aside>
+          <rect width="960" height="540" fill="#f5f3ec" rx="12" />
+          <rect width="960" height="540" fill="url(#cmap-grid)" rx="12" />
+
+          {/* Zoomable & Pannable Campus Map Layer (centered cleanly on the right 65% of the wide canvas) */}
+          <g
+            className="cmap-viewport"
+            transform={`translate(620 270) scale(${zoom}) translate(${-620 + pan.x} ${-270 + pan.y})`}
+          >
+            {/* Streets — clean parallel corridors (+250px x-offset into wide canvas) */}
+            <g stroke="#d4dce1" strokeLinecap="square" fill="none">
+              {/* Jaimedelarosa St. (top) */}
+              <path d="M 414 52 L 730 38" strokeWidth="14" />
+              {/* Dalupan / Gastambide St. (west corridor) */}
+              <path d="M 446 46 L 608 494" strokeWidth="15" />
+              {/* De Los Santos St. (central campus corridor, strictly parallel +112px east) */}
+              <path d="M 558 42 L 720 490" strokeWidth="15" />
+              {/* San Anton St. (east-west cross street) */}
+              <path d="M 526 278 L 770 238" strokeWidth="14" />
+              {/* Legarda St. (bottom diagonal avenue) */}
+              <path d="M 578 512 L 856 402" strokeWidth="22" />
+            </g>
+
+            {/* Street dashed centerlines */}
+            <g stroke="#ffffff" strokeWidth="1.2" strokeDasharray="5 5" opacity="0.72" fill="none">
+              <path d="M 414 52 L 730 38" />
+              <path d="M 446 46 L 608 494" />
+              <path d="M 558 42 L 720 490" />
+              <path d="M 526 278 L 770 238" />
+              <path d="M 578 512 L 856 402" />
+            </g>
+
+            {/* Surrounding neutral city blocks — all strictly clear of every street curb */}
+            <g fill="#d1cfc6" opacity="0.82">
+              <polygon points="466,64 492,63 500,86 474,88" />
+              <polygon points="477,96 503,94 511,118 485,120" />
+              <polygon points="506,164 578,154 587,180 515,190" />
+              <polygon points="546,290 616,278 644,356 574,368" />
+              <polygon points="579,378 648,366 664,412 595,424" />
+              <polygon points="599,434 668,422 684,466 615,478" />
+              <polygon points="580,58 628,55 638,84 590,87" />
+              <polygon points="609,144 664,136 678,176 623,184" />
+              <polygon points="628,194 682,186 694,222 640,230" />
+              <polygon points="652,266 706,257 714,280 660,289" />
+              <polygon points="679,342 734,332 741,353 686,363" />
+              <polygon points="712,474 768,452 780,480 724,502" />
+            </g>
+
+            {/* 5 Interactive University of Manila Buildings — zero street overlap */}
+            <g
+              role="button"
+              tabIndex={0}
+              aria-label="Select Building 3: Elementary and High School Building"
+              aria-pressed={selectedId === 3}
+              className={`cmap-bldg${selectedId === 3 ? ' is-selected' : ''}`}
+              onClick={() => pickBuilding(CAMPUS_BUILDINGS[2])}
+              onKeyDown={(e) => onKeyPick(e, CAMPUS_BUILDINGS[2])}
+            >
+              <polygon points="504,63 545,61 574,142 502,153 493,128 523,123" />
+            </g>
+
+            <g
+              role="button"
+              tabIndex={0}
+              aria-label="Select Building 4: International Language School / ABE Building"
+              aria-pressed={selectedId === 4}
+              className={`cmap-bldg${selectedId === 4 ? ' is-selected' : ''}`}
+              onClick={() => pickBuilding(CAMPUS_BUILDINGS[3])}
+              onKeyDown={(e) => onKeyPick(e, CAMPUS_BUILDINGS[3])}
+            >
+              <polygon points="593,98 648,90 660,126 605,134" />
+            </g>
+
+            <g
+              role="button"
+              tabIndex={0}
+              aria-label="Select Building 2: Noli-Fili Building"
+              aria-pressed={selectedId === 2}
+              className={`cmap-bldg${selectedId === 2 ? ' is-selected' : ''}`}
+              onClick={() => pickBuilding(CAMPUS_BUILDINGS[1])}
+              onKeyDown={(e) => onKeyPick(e, CAMPUS_BUILDINGS[1])}
+            >
+              <polygon points="520,202 592,191 610,246 538,258" />
+            </g>
+
+            <g
+              role="button"
+              tabIndex={0}
+              aria-label="Select Building 5: Ramona De Los Santos Building"
+              aria-pressed={selectedId === 5}
+              className={`cmap-bldg${selectedId === 5 ? ' is-selected' : ''}`}
+              onClick={() => pickBuilding(CAMPUS_BUILDINGS[4])}
+              onKeyDown={(e) => onKeyPick(e, CAMPUS_BUILDINGS[4])}
+            >
+              <polygon points="664,298 722,288 733,322 675,332" />
+              <polygon points="692,302 712,298 717,313 697,317" fill="#f5f3ec" opacity="0.88" />
+            </g>
+
+            <g
+              role="button"
+              tabIndex={0}
+              aria-label="Select Building 1: Main and Annex Building"
+              aria-pressed={selectedId === 1}
+              className={`cmap-bldg${selectedId === 1 ? ' is-selected' : ''}`}
+              onClick={() => pickBuilding(CAMPUS_BUILDINGS[0])}
+              onKeyDown={(e) => onKeyPick(e, CAMPUS_BUILDINGS[0])}
+            >
+              <polygon points="690,372 740,362 762,418 712,438" />
+              <polygon points="712,386 734,381 744,406 722,413" fill="#e8f0ea" opacity="0.52" />
+            </g>
+
+            {/* Street labels */}
+            <g className="cmap-street-labels">
+              <text x="572" y="31" textAnchor="middle">JAIMEDELAROSA ST.</text>
+              <text x="460" y="112" transform="rotate(70 460 112)" textAnchor="middle">DALUPAN ST.</text>
+              <text x="514" y="256" transform="rotate(70 514 256)" textAnchor="middle">GASTAMBIDE ST.</text>
+              <text x="570" y="410" transform="rotate(70 570 410)" textAnchor="middle">GASTAMBIDE ST.</text>
+              <text x="598" y="150" transform="rotate(70 598 150)" textAnchor="middle">DE LOS SANTOS ST.</text>
+              <text x="665" y="352" transform="rotate(70 665 352)" textAnchor="middle">DE LOS SANTOS ST.</text>
+              <text x="586" y="273" transform="rotate(-9.5 586 273)" textAnchor="middle">SAN ANTON ST.</text>
+              <text x="728" y="250" transform="rotate(-9.5 728 250)" textAnchor="middle">SAN ANTON ST.</text>
+              <text x="704" y="464" transform="rotate(-22 704 464)" textAnchor="middle">LEGARDA ST.</text>
+            </g>
+
+            {/* Landmarks */}
+            <g className="cmap-landmark" aria-hidden="true">
+              {/* Mary Chiles General Hospital */}
+              <circle cx="436" cy="296" r="11" fill="#b83b32" />
+              <rect x="433.5" y="290" width="5" height="12" fill="#fff" rx="1" />
+              <rect x="430" y="293.5" width="12" height="5" fill="#fff" rx="1" />
+              <text x="436" y="322" textAnchor="middle" className="cmap-lm-title">MARY CHILES</text>
+              <text x="436" y="335" textAnchor="middle" className="cmap-lm-sub">GENERAL HOSPITAL</text>
+
+              {/* LRT-2 Legarda Station — Actual Train Front Icon with Pantograph & Rails */}
+              <g transform="translate(836, 444)">
+                {/* Overhead catenary & pantograph */}
+                <line x1="-14" y1="-22" x2="14" y2="-22" stroke="#0d3b2a" strokeWidth="1.6" strokeLinecap="round" />
+                <path d="M -6 -16 L 0 -22 L 6 -16 L 0 -12 Z" fill="none" stroke="#0d3b2a" strokeWidth="1.6" strokeLinejoin="round" />
+                {/* Train carriage body */}
+                <rect x="-15" y="-12" width="30" height="29" rx="7" fill="#0d3b2a" />
+                {/* Destination LED bar */}
+                <rect x="-8" y="-9.5" width="16" height="3" rx="1.5" fill="#e2b94a" />
+                {/* Wide panoramic windshield */}
+                <rect x="-11" y="-4.5" width="22" height="11" rx="2.5" fill="#faf9f6" />
+                <line x1="0" y1="-4.5" x2="0" y2="6.5" stroke="#0d3b2a" strokeWidth="1.2" />
+                {/* Headlights */}
+                <circle cx="-8.5" cy="11.5" r="2.3" fill="#e2b94a" />
+                <circle cx="8.5" cy="11.5" r="2.3" fill="#e2b94a" />
+                {/* Front coupler grille */}
+                <line x1="-3.5" y1="11.5" x2="3.5" y2="11.5" stroke="#faf9f6" strokeWidth="1.5" strokeLinecap="round" />
+                {/* Perspective train tracks & ties */}
+                <line x1="-9" y1="17" x2="-15" y2="26" stroke="#0d3b2a" strokeWidth="2.2" strokeLinecap="round" />
+                <line x1="9" y1="17" x2="15" y2="26" stroke="#0d3b2a" strokeWidth="2.2" strokeLinecap="round" />
+                <line x1="-11" y1="20.5" x2="11" y2="20.5" stroke="#0d3b2a" strokeWidth="1.6" />
+                <line x1="-13.5" y1="24" x2="13.5" y2="24" stroke="#0d3b2a" strokeWidth="1.6" />
+              </g>
+              <text x="836" y="486" textAnchor="middle" className="cmap-lm-title">LRT-2 LEGARDA</text>
+              <text x="836" y="499" textAnchor="middle" className="cmap-lm-sub">STATION</text>
+            </g>
+
+            {/* Building pins + callout name pills */}
+            {CAMPUS_BUILDINGS.map((b) => {
+              const isSel = selectedId === b.id
+              const lx = b.labelPos.x
+              const ly = b.labelPos.y
+              const isEnd = b.labelPos.anchor === 'end'
+              return (
+                <g
+                  key={b.id}
+                  className={`cmap-pin-group${isSel ? ' is-selected' : ''}`}
+                  onClick={() => pickBuilding(b)}
+                  style={{ cursor: 'pointer' }}
+                >
+                  <line
+                    x1={b.badgePos.x}
+                    y1={b.badgePos.y}
+                    x2={isEnd ? lx + 4 : lx - 4}
+                    y2={ly}
+                    stroke={isSel ? '#b88a1e' : '#0d3b2a'}
+                    strokeWidth={isSel ? 2 : 1.2}
+                    strokeDasharray={isSel ? undefined : '2 2'}
+                  />
+                  {isSel && <circle cx={b.badgePos.x} cy={b.badgePos.y} r="17" fill="rgba(226,185,74,0.34)" />}
+                  <circle
+                    cx={b.badgePos.x}
+                    cy={b.badgePos.y}
+                    r="12"
+                    fill={isSel ? '#e2b94a' : '#0d3b2a'}
+                    stroke="#ffffff"
+                    strokeWidth="2.2"
+                  />
+                  <text
+                    x={b.badgePos.x}
+                    y={b.badgePos.y + 4}
+                    textAnchor="middle"
+                    className={`cmap-pin-num${isSel ? ' is-selected' : ''}`}
+                  >
+                    {b.id}
+                  </text>
+
+                  <g transform={`translate(${isEnd ? lx - 106 : lx}, ${ly - 13})`}>
+                    <rect
+                      width="106"
+                      height="26"
+                      rx="6"
+                      fill={isSel ? '#0d3b2a' : '#ffffff'}
+                      stroke={isSel ? '#e2b94a' : '#c8cec4'}
+                      strokeWidth={isSel ? 1.6 : 1}
+                    />
+                    <text
+                      x="53"
+                      y="17"
+                      textAnchor="middle"
+                      className={`cmap-pin-label${isSel ? ' is-selected' : ''}`}
+                    >
+                      {b.shortLabel}
+                    </text>
+                  </g>
+                </g>
+              )
+            })}
+          </g>
+
+          {/* Fixed HUD: UM Seal (top-right) & Compass Rose (bottom-right) */}
+          <g aria-hidden="true">
+            <circle cx="898" cy="56" r="38" fill="#ffffff" stroke="#d5d8cf" strokeWidth="1.5" />
+            <image
+              href={`${import.meta.env.BASE_URL}photos/seal.webp`}
+              x="862"
+              y="20"
+              width="72"
+              height="72"
+              clipPath="url(#cmap-seal-clip)"
+              preserveAspectRatio="xMidYMid meet"
+            />
+
+            <g transform="translate(914, 496)">
+              <circle cx="0" cy="0" r="18" fill="#ffffff" stroke="#d0d4cc" strokeWidth="1.2" />
+              <polygon points="0,-11 3.6,0 0,-2.5 -3.6,0" fill="#0d3b2a" />
+              <polygon points="0,11 3.6,0 0,2.5 -3.6,0" fill="#b88a1e" opacity="0.55" />
+              <text x="0" y="-22" textAnchor="middle" className="cmap-compass-n">N</text>
+            </g>
+          </g>
+        </svg>
+
+        {/* Integrated Corner Legend Overlay Inside the Left Side of the Map */}
+        <aside className="cmap-corner-card" aria-label="Building directory legend">
+          <div className="cmap-corner-pills" role="tablist" aria-label="Choose building">
+            {CAMPUS_BUILDINGS.map((b) => (
+              <button
+                key={b.id}
+                type="button"
+                role="tab"
+                aria-selected={selectedId === b.id}
+                className={`cmap-corner-pill${selectedId === b.id ? ' is-active' : ''}`}
+                onClick={() => pickBuilding(b)}
+              >
+                {b.id}
+              </button>
+            ))}
+          </div>
+
+          <div className="cmap-corner-head">
+            <h3>{active.name}</h3>
+            <span className="cmap-corner-street">
+              <Icon name="pin" size={13} />
+              {active.street}
+            </span>
+          </div>
+
+          <ul className="cmap-corner-rooms">
+            {active.rooms.map((room) => (
+              <li key={room}>{room}</li>
+            ))}
+          </ul>
+
+          <div className="cmap-corner-foot">
+            {isFiltered ? (
+              <button
+                type="button"
+                className="cmap-corner-filter is-active"
+                onClick={() => onSelectFilter('All Buildings')}
+              >
+                Showing {active.filterGroup} · Show All
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="cmap-corner-filter"
+                onClick={() => onSelectFilter(active.filterGroup)}
+              >
+                Filter directory: {active.filterGroup} <Icon size={13} />
+              </button>
+            )}
+          </div>
+        </aside>
+      </div>
     </section>
   )
 }

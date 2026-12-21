@@ -64,34 +64,43 @@ export function Research() {
           <p>{researchData.goalsIntro}</p>
         </div>
         <div className="research-folio" aria-label="Goals of the Research and Development Center">
-          <ol className="research-folio-col">
-            {researchData.goals.filter((_, i) => i % 2 === 0).map((g, k) => {
-              const num = k * 2 + 1
-              return (
-                <li className="research-folio-slip" key={num}>
-                  <span className="research-folio-num" aria-hidden="true">{String(num).padStart(2, '0')}</span>
-                  <div className="research-folio-body">
-                    <span className="research-folio-tag">Mandate {String(num).padStart(2, '0')}</span>
-                    <p>{g}</p>
-                  </div>
-                </li>
-              )
-            })}
-          </ol>
-          <ol className="research-folio-col is-offset" start={2}>
-            {researchData.goals.filter((_, i) => i % 2 === 1).map((g, k) => {
-              const num = k * 2 + 2
-              return (
-                <li className="research-folio-slip is-alt" key={num}>
-                  <span className="research-folio-num" aria-hidden="true">{String(num).padStart(2, '0')}</span>
-                  <div className="research-folio-body">
-                    <span className="research-folio-tag">Mandate {String(num).padStart(2, '0')}</span>
-                    <p>{g}</p>
-                  </div>
-                </li>
-              )
-            })}
-          </ol>
+          {(() => {
+            const half = Math.ceil(researchData.goals.length / 2)
+            const leftGoals = researchData.goals.slice(0, half)
+            const rightGoals = researchData.goals.slice(half)
+            return (
+              <>
+                <ol className="research-folio-col">
+                  {leftGoals.map((g, k) => {
+                    const num = k + 1
+                    return (
+                      <li className="research-folio-slip" key={num}>
+                        <span className="research-folio-num" aria-hidden="true">{String(num).padStart(2, '0')}</span>
+                        <div className="research-folio-body">
+                          <span className="research-folio-tag">Mandate {String(num).padStart(2, '0')}</span>
+                          <p>{g}</p>
+                        </div>
+                      </li>
+                    )
+                  })}
+                </ol>
+                <ol className="research-folio-col is-offset" start={half + 1}>
+                  {rightGoals.map((g, k) => {
+                    const num = half + k + 1
+                    return (
+                      <li className="research-folio-slip is-alt" key={num}>
+                        <span className="research-folio-num" aria-hidden="true">{String(num).padStart(2, '0')}</span>
+                        <div className="research-folio-body">
+                          <span className="research-folio-tag">Mandate {String(num).padStart(2, '0')}</span>
+                          <p>{g}</p>
+                        </div>
+                      </li>
+                    )
+                  })}
+                </ol>
+              </>
+            )
+          })()}
         </div>
       </div>
 

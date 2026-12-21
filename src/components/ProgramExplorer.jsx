@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Icon } from './UI.jsx'
 
-function duration(deg) {
-  if (deg.years?.length > 0) return `${deg.years.length} Years`
-  if (deg.note && /^2-year program$/i.test(deg.note.trim())) return '2 Years'
-  if (deg.note && /^other programs$/i.test(deg.note.trim())) return 'Short Course'
-  return ''
+function durationInfo(deg) {
+  if (deg.years?.length > 0) return { num: String(deg.years.length), unit: deg.years.length === 1 ? 'Year' : 'Years' }
+  if (deg.note && /^2-year program$/i.test(deg.note.trim())) return { num: '2', unit: 'Years' }
+  if (deg.note && /^other programs$/i.test(deg.note.trim())) return { num: '', unit: 'Short Course' }
+  return null
 }
 
 function description(deg) {
@@ -13,18 +13,17 @@ function description(deg) {
   return deg.note || ''
 }
 
-function ProgramRow({ deg, index, onExplore, canExplore }) {
+function ProgramRow({ deg, index }) {
   const [q, setQ] = useState('')
   const majors = deg.majors || []
   const hits = q.trim() ? majors.filter((m) => m.toLowerCase().includes(q.trim().toLowerCase())) : majors
-  const len = duration(deg)
+  const dur = durationInfo(deg)
   const note = description(deg)
 
   return (
     <li className="pex-band-row">
       <div className="pex-band-idx">
         <span className="pex-band-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-        {len && <span className="pex-duration">{len}</span>}
       </div>
 
       <div className="pex-band-main">
@@ -53,18 +52,17 @@ function ProgramRow({ deg, index, onExplore, canExplore }) {
         )}
       </div>
 
-      {canExplore && (
-        <div className="pex-band-action">
-          <button type="button" className="pex-plaque-action" onClick={onExplore}>
-            Objectives &amp; Outcomes <Icon name="down" size={16} />
-          </button>
+      {dur && (
+        <div className="pex-band-duration" aria-label={dur.num ? `${dur.num} ${dur.unit}` : dur.unit}>
+          {dur.num && <span className="pex-dur-num">{dur.num}</span>}
+          <span className="pex-dur-unit">{dur.unit}</span>
         </div>
       )}
     </li>
   )
 }
 
-export default function ProgramExplorer({ programs, onExplore, hasDetailTabs }) {
+export default function ProgramExplorer({ programs }) {
   return (
     <ol className="pex-band-list">
       {programs.map((deg, i) => (
@@ -72,8 +70,6 @@ export default function ProgramExplorer({ programs, onExplore, hasDetailTabs }) 
           key={`${deg.unitTitle || ''}-${deg.name}-${i}`}
           deg={deg}
           index={i}
-          canExplore={hasDetailTabs(deg.unitIdx)}
-          onExplore={() => onExplore(deg.unitIdx)}
         />
       ))}
     </ol>
