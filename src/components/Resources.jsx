@@ -209,26 +209,21 @@ export function Services() {
       clearLabel="Clear filter"
     />}
     {items.length > 0 && (
-      <ol className="svc-desk-grid" aria-label="Student services">
-        {items.map((s, idx) => (
-          <li className={`svc-desk-card${idx % 2 === 1 ? ' is-warm' : ''}`} key={s.office.title}>
-            <div className="svc-desk-main">
-              <div className="svc-desk-top">
-                <span className="svc-desk-num" aria-hidden="true">{idx + 1}</span>
-                <span className="svc-desk-pill">{s.tag}</span>
-              </div>
-              <h2>{s.office.title}</h2>
-              <p className="svc-desk-summary">{s.summary}</p>
-            </div>
-            <div className="svc-desk-foot">
-              <div className="svc-desk-details">
-                <span><Icon name="pin" size={14} />{s.office.location}</span>
-                <span><Icon name="calendar" size={14} />{s.hours}</span>
-                <PhoneLinks phone={s.office.phone} iconSize={14} />
-              </div>
-              <a className="svc-desk-link" href={`#directory/${s.officeIndex}`}>
+      <ol className="svc-unified-grid" aria-label="Student services">
+        {items.map((s) => (
+          <li className="svc-unified-card" key={s.office.title}>
+            <div className="svc-u-top">
+              <span className="svc-u-tag">{s.tag}</span>
+              <a className="svc-u-link" href={`#directory/${s.officeIndex}`}>
                 Directory <Icon size={14} />
               </a>
+            </div>
+            <h2>{s.office.title}</h2>
+            <p className="svc-u-summary">{s.summary}</p>
+            <div className="svc-u-meta">
+              <span><Icon name="pin" size={14} />{s.office.location}</span>
+              <span><Icon name="calendar" size={14} />{s.hours}</span>
+              <PhoneLinks phone={s.office.phone} iconSize={14} />
             </div>
           </li>
         ))}

@@ -317,8 +317,8 @@ html.still .vm-text {transform:none;transition:none}
 html.still .vm-thumb {transition:none}
 
 :root {
-  --sp-section:clamp(56px,6.4vw,92px);
-  --sp-head:clamp(24px,2.8vw,36px);
+  --sp-section:clamp(44px,5vw,72px);
+  --sp-head:clamp(22px,2.4vw,32px);
 }
 .page {padding-bottom:var(--sp-section)}
 .inst-block,.about-band,.inst-band,.heritage,.events,.timeline-section {padding-block:var(--sp-section)}
@@ -367,8 +367,8 @@ main .about-roster-copy li+li {margin-top:8px}
 
 
 :root {
-  --h1:clamp(2.5rem,5.7vw,5.125rem);
-  --h2:clamp(1.75rem,3.2vw,3.15rem);
+  --h1:clamp(2.2rem,4.4vw,3.85rem);
+  --h2:clamp(1.65rem,2.8vw,2.5rem);
 }
 h1.display {font-size:var(--h1)}
 h2.display {font-size:var(--h2)}
@@ -1850,17 +1850,9 @@ html.still .cp-top-banner-btn img {transform:none!important}
              linear-gradient(155deg,#104531 0%,var(--green) 52%,var(--green-deep) 100%);
   color:var(--paper);
 }
-/* Engraved translucent UM Seal watermark + faint white halo on LARGE full-bleed green bands only */
-.cp-programs-band > *,
-.inst-band-green > *,
-.inst-band-pine > *,
-.about-band-pine > * {
-  position:relative;z-index:1;
-}
-.cp-programs-band::before,
-.inst-band-green::before,
-.inst-band-pine::before,
-.about-band-pine::before {
+/* Engraved translucent UM Seal watermark + faint white halo ONLY on Programs Offered band (open right space) */
+.cp-programs-band > * {position:relative;z-index:1}
+.cp-programs-band::before {
   content:"";
   position:absolute;
   right:max(-36px,calc(var(--pad) - 56px));
@@ -1876,12 +1868,7 @@ html.still .cp-top-banner-btn img {transform:none!important}
   z-index:0;
 }
 @media(max-width:760px){
-  .cp-programs-band::before,
-  .inst-band-green::before,
-  .inst-band-pine::before,
-  .about-band-pine::before {
-    width:240px;right:-64px;opacity:.075;
-  }
+  .cp-programs-band::before {width:240px;right:-64px;opacity:.075}
 }
 .cp-programs-band-head {margin-bottom:clamp(18px,2.4vw,28px)}
 .cp-programs-band-head h2 {
@@ -2085,7 +2072,7 @@ html.still .cp-top-banner-btn img {transform:none!important}
 }
 .cp-rule-item,.cp-peo-item {
   position:relative;overflow:hidden;
-  display:block;
+  display:flex;align-items:center;
   padding:24px 26px 24px 68px;
   border-radius:14px;
   background:#fff;
@@ -2238,3 +2225,97 @@ html.still .cp-top-banner-btn img {transform:none!important}
 .dir-bldg-tile.is-on small {color:rgba(250,249,246,.8)}
 @media(max-width:1080px){.dir-bldg-deck {grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){.dir-bldg-deck {grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* ============ #2 Student Services — Unified Single-Color Architectural Cards ============ */
+.svc-unified-grid {
+  list-style:none;margin:20px 0 42px;padding:0;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:18px 24px;
+}
+.svc-unified-card {
+  background:#fff;
+  border:1px solid var(--line);
+  border-left:3.5px solid var(--green);
+  border-radius:12px;
+  padding:22px 24px;
+  display:flex;flex-direction:column;gap:10px;
+  box-shadow:0 12px 28px -26px rgba(7,34,24,.32);
+}
+.svc-u-top {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.svc-u-tag {
+  font:700 .72rem/1 var(--f-sans);letter-spacing:.12em;text-transform:uppercase;
+  color:var(--gold-deep);
+}
+.svc-u-link {
+  display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+  font:650 .84rem/1 var(--f-sans);color:var(--green);text-decoration:none;
+  border-bottom:1.5px solid color-mix(in srgb,var(--accent) 75%,transparent);padding-bottom:2px;
+}
+@media(hover:hover) and (pointer:fine){.svc-u-link:hover {border-bottom-color:var(--green)}}
+.svc-unified-card h2 {
+  margin:0;font:700 1.2rem/1.26 var(--f-serif);color:var(--green);
+}
+.svc-u-summary {
+  margin:0;font-size:.96rem;line-height:1.6;color:var(--ink);
+}
+.svc-u-meta {
+  margin-top:auto;padding-top:14px;border-top:1px solid var(--line);
+  display:flex;flex-direction:column;gap:6px;font-size:.88rem;color:var(--muted);
+}
+.svc-u-meta > span {display:inline-flex;align-items:center;gap:8px}
+.svc-u-meta svg {color:var(--green-bright);flex:none}
+.svc-u-meta .numbers {display:flex;align-items:flex-start;gap:8px;margin:0}
+.svc-u-meta .numbers svg {margin-top:2px}
+.svc-u-meta .number-list {display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.svc-u-meta .number-list a {
+  color:var(--green);font-weight:600;text-decoration:none;
+  border-bottom:1px solid color-mix(in srgb,var(--green) 26%,transparent);
+}
+@media(max-width:860px){.svc-unified-grid {grid-template-columns:1fr}}
+
+/* ============ #3 Career Opportunities — Clean 3-Column Ruled Architectural Index (No Pastel Boxes) ============ */
+.cp-career-grid {
+  list-style:none;margin:0;padding:0;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  column-gap:clamp(24px,3.2vw,44px);row-gap:0;
+  border-top:2px solid var(--green);
+}
+.cp-career-grid li,
+.cp-career-grid li:nth-child(3n+2),
+.cp-career-grid li:nth-child(3n+3) {
+  display:flex;align-items:center;gap:12px;
+  padding:15px 4px;border:0;border-radius:0;background:transparent;
+  border-bottom:1px solid var(--line);
+  font:600 .98rem/1.4 var(--f-sans);color:var(--green);
+}
+.cp-career-grid li::before,
+.cp-career-grid li:nth-child(3n+2)::before,
+.cp-career-grid li:nth-child(3n+3)::before {
+  content:"";width:3px;height:14px;border-radius:2px;background:var(--accent);flex:none;
+}
+@media(max-width:960px){.cp-career-grid {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.cp-career-grid {grid-template-columns:1fr}}
+
+/* ============ #5 & Global Consistency — Mathematically Centered Sans Numerals Inside All Circles ============ */
+.adm-step-num,
+.umaa-band-num,
+.step-ribbon-dot,
+.prep-step-node {
+  display:inline-flex;align-items:center;justify-content:center;
+  font-family:var(--f-sans);font-weight:700;line-height:1;
+  font-variant-numeric:lining-nums tabular-nums;
+  text-align:center;padding:0;
+}
+.adm-step-num {font-size:.88rem;width:32px;height:32px}
+.umaa-band-num {font-size:.96rem;width:36px;height:36px}
+.dir-bldg-count {
+  display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:24px;padding:0 7px;
+}
+
+/* Global Card Grid Spacing Consistency */
+.pillar-grid,.sch-card-grid.cols-2,.vm-grid:not(.is-stacked) {gap:18px 24px}
+.college-pager {align-items:center}
+.college-pager-all {display:inline-flex;align-items:center;justify-content:center;margin-inline:auto}
