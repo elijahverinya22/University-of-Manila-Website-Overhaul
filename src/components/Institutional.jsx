@@ -3,7 +3,6 @@ import { researchData, communityData, linkagesData } from '../data/institutional
 import { useMotion } from '../hooks/useMotion.js'
 import { Icon, Lightbox, PageTitle, Reveal, SlidingTabs } from './UI.jsx'
 import LinkageMap from './LinkageMap.jsx'
-import FocusList from './FocusList.jsx'
 import VisionMission from './VisionMission.jsx'
 
 function LeaderFeature({ leader, onOpen }) {
@@ -52,7 +51,15 @@ export function Research() {
           <h2>Goals of the Center</h2>
           <p>{researchData.goalsIntro}</p>
         </div>
-        <FocusList ordered items={researchData.goals.map((g) => ({ text: g }))} />
+        <ol className="bento-goals" aria-label="Goals of the Research and Development Center">
+          {researchData.goals.map((g, i) => (
+            <li className={`bento-goal-tile tile-${i}`} key={i}>
+              <span className="bento-goal-ghost" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <span className="bento-goal-badge" aria-hidden="true">Goal {String(i + 1).padStart(2, '0')}</span>
+              <p>{g}</p>
+            </li>
+          ))}
+        </ol>
       </div>
 
       <div className="inst-block inst-band inst-band-parchment inst-block-flush">
@@ -172,9 +179,24 @@ export function CommunityDevelopment() {
         <div className="about-section-head">
           <h2>CESDEV Objectives</h2>
         </div>
-        <FocusList ordered items={communityData.objectives.map((o) => ({ text: o }))} />
-        <h3 className="sch-subhead" style={{ marginTop: 42 }}>Attaining Excellence in Community Service</h3>
-        <FocusList ordered items={communityData.excellencePillars.map((x) => ({ text: x }))} />
+        <ol className="monolith-trio" aria-label="CESDEV Objectives">
+          {communityData.objectives.map((o, i) => (
+            <li className={`monolith-card tone-${i % 3}`} key={i}>
+              <span className="monolith-roman" aria-hidden="true">{['I', 'II', 'III'][i] || String(i + 1)}</span>
+              <p>{o}</p>
+            </li>
+          ))}
+        </ol>
+
+        <h3 className="sch-subhead" style={{ marginTop: 52 }}>Attaining Excellence in Community Service</h3>
+        <ol className="step-ribbon" aria-label="Attaining Excellence in Community Service">
+          {communityData.excellencePillars.map((x, i) => (
+            <li className="step-ribbon-item" key={i}>
+              <span className="step-ribbon-dot" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <p>{x}</p>
+            </li>
+          ))}
+        </ol>
       </div>
 
       <div className="inst-band inst-band-parchment">
@@ -191,13 +213,30 @@ export function CommunityDevelopment() {
           <h2>Preparing Students for Service-Learning Projects</h2>
           <p>{communityData.serviceLearningIntro}</p>
         </div>
-        <FocusList ordered items={communityData.preparationStrategies.map((x, i) => ({ meta: `Phase ${i + 1}`, text: x }))} />
+        <ol className="phase-trio" aria-label="Service-learning preparation phases">
+          {communityData.preparationStrategies.map((x, i) => (
+            <li className="phase-card" key={i}>
+              <div className="phase-card-head">
+                <span className="phase-card-step">Phase {String(i + 1).padStart(2, '0')}</span>
+                <span className="phase-card-num" aria-hidden="true">0{i + 1}</span>
+              </div>
+              <p>{x}</p>
+            </li>
+          ))}
+        </ol>
 
         <div className="inst-reflect-panel">
           <div className="inst-reflect-head">
             <h3>Reflection Exercises Help Students To</h3>
           </div>
-          <FocusList ordered tone="dark" items={communityData.reflectionBenefits.map((x) => ({ text: x }))} />
+          <ol className="reflect-bento" aria-label="Reflection benefits">
+            {communityData.reflectionBenefits.map((x, i) => (
+              <li className="reflect-tile" key={i}>
+                <span className="reflect-tile-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <p>{x}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
 

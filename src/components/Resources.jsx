@@ -6,7 +6,6 @@ import {
 } from '../data/explore.js'
 import { contact } from '../data/content.js'
 import { EmptyState, Field, FilterStatus, Icon, Lightbox, PageTitle } from './UI.jsx'
-import FocusList from './FocusList.jsx'
 
 function PhoneLinks({ phone, iconSize = 18 }) {
   return <div className="numbers"><Icon name="phone" size={iconSize} /><div className="number-list">{phone.split(' / ').map(n => n.length === 9
@@ -229,19 +228,48 @@ function EventCard({ event, onOpen }) {
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
   const [hovered, setHovered] = useState(false)
+  const [dipping, setDipping] = useState(false)
   const thumbRefs = useRef([])
+  const dipTimer = useRef(0)
   const total = event.photos.length
-  const go = (next) => setIndex((next + total) % total)
+
+  const transitionTo = (nextIdx) => {
+    const target = (nextIdx + total) % total
+    if (target === index) return
+    if (mode === 'still') {
+      setIndex(target)
+      return
+    }
+    clearTimeout(dipTimer.current)
+    setDipping(true)
+    dipTimer.current = setTimeout(() => {
+      setIndex(target)
+      setDipping(false)
+    }, 240)
+  }
 
   useEffect(() => {
+    clearTimeout(dipTimer.current)
+    setDipping(false)
     setIndex(0)
     setPaused(false)
+    return () => clearTimeout(dipTimer.current)
   }, [event.id])
 
   useEffect(() => {
     if (total < 2 || paused || hovered || mode === 'still') return
-    const timer = setInterval(() => setIndex((i) => (i + 1) % total), 4500)
-    return () => clearInterval(timer)
+    const timer = setInterval(() => {
+      clearTimeout(dipTimer.current)
+      setDipping(true)
+      dipTimer.current = setTimeout(() => {
+        setIndex((i) => (i + 1) % total)
+        setDipping(false)
+      }, 240)
+    }, 3000)
+    return () => {
+      clearInterval(timer)
+      clearTimeout(dipTimer.current)
+    }
   }, [total, paused, hovered, mode, event.id])
 
   const onKey = (e) => {
@@ -249,91 +277,108 @@ function EventCard({ event, onOpen }) {
     if (!d || total < 2) return
     e.preventDefault()
     const n = (index + d + total) % total
-    go(n)
+    transitionTo(n)
     thumbRefs.current[n]?.focus()
   }
 
+  const activePhoto = event.photos[index] || event.photos[0]
+  const isPlaying = total > 1 && !paused && !hovered && mode !== 'still'
+
   return (
     <article
-      className="event-card event-cinema-card"
+      className="slife-feature-card"
       id={event.id}
       onKeyDown={onKey}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      <div className="event-media">
-        <div className="event-viewport event-cinema-stage">
-          {event.photos.map((ph, idx) => {
-            const active = idx === index
-            return (
-              <button
-                key={ph.src}
-                type="button"
-                className={`event-cinema-slide${active ? ' is-active' : ''}`}
-                onClick={() => onOpen(idx)}
-                tabIndex={active ? 0 : -1}
-                aria-hidden={!active}
-                aria-label={`Open ${ph.title} (${idx + 1} of ${total})`}
-              >
-                <img src={ph.src} alt={ph.alt} loading={idx === 0 ? 'eager' : 'lazy'} decoding="async" />
-                <span className="photo-cue" aria-hidden="true"><Icon name="expand" size={16} /></span>
-              </button>
-            )
-          })}
-          {total > 1 && (
-            <>
-              <button
-                type="button"
-                className="event-slide-arrow prev"
-                aria-label={`Previous ${event.title} photo`}
-                onClick={() => go(index - 1)}
-              >
-                <Icon name="left" size={20} />
-              </button>
-              <button
-                type="button"
-                className="event-slide-arrow next"
-                aria-label={`Next ${event.title} photo`}
-                onClick={() => go(index + 1)}
-              >
-                <Icon name="right" size={20} />
-              </button>
-            </>
-          )}
-        </div>
+      <div className="slife-cinema-stage">
+        <button
+          type="button"
+          className="slife-cinema-frame"
+          onClick={() => onOpen(index)}
+          aria-label={`Open ${activePhoto.title} (${index + 1} of ${total})`}
+        >
+          <img
+            key={`${event.id}-${index}`}
+            src={activePhoto.src}
+            alt={activePhoto.alt}
+            className={`slife-cinema-img${mode !== 'still' ? ' is-kenburns' : ''}`}
+            decoding="async"
+          />
+          <span className={`slife-cinema-curtain${dipping ? ' is-dip' : ''}`} aria-hidden="true" />
+          <span className="slife-cinema-vignette" aria-hidden="true" />
+          <span className="slife-cinema-counter" aria-live="polite">
+            {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+          </span>
+          <span className="photo-cue" aria-hidden="true"><Icon name="expand" size={16} /></span>
+        </button>
+
         {total > 1 && (
-          <div className="event-dots-row">
-            <div className="event-thumbs" role="group" aria-label={`${event.title}: choose a photo`}>
-              {event.photos.map((ph, idx) => (
-                <button
-                  key={ph.src}
-                  type="button"
-                  className="event-thumb"
-                  ref={(el) => { thumbRefs.current[idx] = el }}
-                  aria-label={`Show photo ${idx + 1} of ${total}`}
-                  aria-current={idx === index ? 'true' : undefined}
-                  onClick={() => go(idx)}
-                >
-                  <img src={ph.src} alt="" loading="lazy" />
-                </button>
-              ))}
-            </div>
+          <>
             <button
               type="button"
-              className="event-pause"
-              aria-pressed={paused}
-              onClick={() => setPaused((p) => !p)}
+              className="event-slide-arrow prev"
+              aria-label={`Previous ${event.title} photo`}
+              onClick={() => transitionTo(index - 1)}
             >
-              {paused ? 'Play' : 'Pause'}
+              <Icon name="left" size={20} />
             </button>
-          </div>
+            <button
+              type="button"
+              className="event-slide-arrow next"
+              aria-label={`Next ${event.title} photo`}
+              onClick={() => transitionTo(index + 1)}
+            >
+              <Icon name="right" size={20} />
+            </button>
+            <div className="slife-cinema-progress" aria-hidden="true">
+              <span
+                key={`${event.id}-${index}-${isPlaying ? 'play' : 'hold'}`}
+                className={isPlaying ? 'is-running' : ''}
+              />
+            </div>
+          </>
         )}
       </div>
 
-      <div className="event-copy">
-        <span className="event-meta-count">{index + 1} / {total} Photos</span>
-        <h3>{event.title}</h3>
-        {event.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
+      <div className="slife-feature-body">
+        <div className="slife-feature-head">
+          <div>
+            <span className="slife-feature-cat">{LIFE_GROUPS[event.id] || 'Campus Life'}</span>
+            <h3>{event.title}</h3>
+          </div>
+          {total > 1 && (
+            <div className="slife-feature-controls">
+              <div className="event-thumbs" role="group" aria-label={`${event.title}: choose a photo`}>
+                {event.photos.map((ph, idx) => (
+                  <button
+                    key={ph.src}
+                    type="button"
+                    className="event-thumb"
+                    ref={(el) => { thumbRefs.current[idx] = el }}
+                    aria-label={`Show photo ${idx + 1} of ${total}`}
+                    aria-current={idx === index ? 'true' : undefined}
+                    onClick={() => transitionTo(idx)}
+                  >
+                    <img src={ph.src} alt="" loading="lazy" />
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                className="event-pause"
+                aria-pressed={paused}
+                onClick={() => setPaused((p) => !p)}
+              >
+                {paused ? 'Play' : 'Pause'}
+              </button>
+            </div>
+          )}
+        </div>
+        <div className="slife-feature-copy">
+          {event.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
+        </div>
       </div>
     </article>
   )
@@ -372,28 +417,41 @@ function StudentLifeShowcase({ onOpen }) {
         <FilterStatus shown={shown.length} total={campusEvents.length} noun="moments" />
       </div>
 
-      <div className="slife-stage">
-        <EventCard key={event.id} event={event} onOpen={(i) => onOpen(event.photos, i)} />
-      </div>
+      <div className="slife-theater">
+        <div className="slife-stage">
+          <EventCard key={event.id} event={event} onOpen={(i) => onOpen(event.photos, i)} />
+        </div>
 
-      <ul className="slife-index" aria-label="Select campus moment">
-        {shown.map((e) => (
-          <li key={e.id}>
-            <button
-              type="button"
-              className={`slife-index-btn${e.id === event.id ? ' is-active' : ''}`}
-              aria-pressed={e.id === event.id}
-              onClick={() => setSel(e.id)}
-            >
-              <img src={e.photos[0].src} alt="" loading="lazy" width="64" height="48" />
-              <span className="slife-index-copy">
-                <strong>{e.title}</strong>
-                <small>{e.photos.length} photos</small>
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
+        <aside className="slife-vreel-wrap" aria-label="Browse campus moments">
+          <div className="slife-vreel-head">
+            <span>All Moments</span>
+            <strong>{shown.length} {shown.length === 1 ? 'Event' : 'Events'}</strong>
+          </div>
+          <ul className="slife-vreel">
+            {shown.map((e) => {
+              const active = e.id === event.id
+              return (
+                <li key={e.id}>
+                  <button
+                    type="button"
+                    className={`slife-vreel-card${active ? ' is-active' : ''}`}
+                    aria-pressed={active}
+                    onClick={() => setSel(e.id)}
+                  >
+                    <img src={e.photos[0].src} alt="" loading="lazy" width="320" height="200" />
+                    <span className="slife-vreel-scrim" aria-hidden="true" />
+                    {active && <span className="slife-vreel-now" aria-hidden="true">Viewing</span>}
+                    <span className="slife-vreel-meta">
+                      <small>{e.photos.length} photos</small>
+                      <strong>{e.title}</strong>
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </aside>
+      </div>
     </div>
   )
 }
@@ -538,7 +596,14 @@ export function Alumni() {
       <div className="alumni-left-col">
         <div className="alumni-objectives-block">
           <h2>UMAA Objectives</h2>
-          <FocusList ordered items={alumniData.objectives.map((o) => ({ text: o }))} />
+          <ol className="heritage-plaques">
+            {alumniData.objectives.map((o, i) => (
+              <li className={`heritage-plaque tone-${i % 2}`} key={o}>
+                <span className="heritage-plaque-num" aria-hidden="true">0{i + 1}</span>
+                <p>{o}</p>
+              </li>
+            ))}
+          </ol>
         </div>
         <aside className="alumni-office-card" aria-label="Alumni Affairs Office">
           <span className="alumni-office-kicker">Campus Office</span>

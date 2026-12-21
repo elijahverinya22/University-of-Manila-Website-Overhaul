@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import FocusList from './FocusList.jsx'
 import { university, whyUM, seal } from '../data/content.js'
 import { aboutUsData } from '../data/institutional.js'
 import { useInView } from '../hooks/useInView.js'
@@ -164,9 +163,18 @@ export default function Ideals() {
         <div className="about-obj-layout">
           <div className="about-obj-lead">
             <h2 id="about-obj-title">Institutional Objectives</h2>
+            <span className="about-obj-rule" aria-hidden="true" />
             <p>{aboutUsData.objectivesIntro}</p>
           </div>
-          <FocusList ordered items={aboutUsData.objectives.map((o) => ({ text: o }))} />
+          <ol className="pillar-grid" aria-label="Institutional Objectives">
+            {aboutUsData.objectives.map((o, i) => (
+              <li className={`pillar-card tone-${i}`} key={i}>
+                <span className="pillar-ghost" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <span className="pillar-tag" aria-hidden="true">Objective {String(i + 1).padStart(2, '0')}</span>
+                <p>{o}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
