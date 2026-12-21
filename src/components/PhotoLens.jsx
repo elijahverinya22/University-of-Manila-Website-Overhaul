@@ -2,36 +2,17 @@ import { useEffect, useId, useRef } from 'react'
 
 import { useMotion } from '../hooks/useMotion.js'
 
-// A liquid magnifier that follows the mouse over a photo. Drop it inside a
-// positioned, overflow-hidden photo box (it finds that box through its parent)
-// and pass the same image: the zoomed photo shows through a blob of "liquid".
-//
-// The shape: a few circles chase the cursor, each lagging the one before it. They
-// are drawn inside an SVG <mask> and run through the classic goo filter (blur, then
-// a hard alpha threshold), so overlapping circles melt into one stretching shape.
-//
-// The glass: the zoomed photo is bent like a curved mirror or a water drop. A
-// displacement map pushes the picture outward from the middle of the lens, more
-// and more toward its rim, so the centre is magnified and the sides look stretched
-// and compressed; a soft blur fades in toward the rim as well. Both maps are
-// generated once as small images and follow the cursor.
-// Mouse only; touch keeps scrolling the page.
-const PRESET = 'v2' // v2: five drops, a tight snappy teardrop. v3: nine drops, a longer heavier tail.
+const PRESET = 'v2'
 
 const PRESETS = {
   v2: { blobs: 5, radius: 66, headEase: 0.38, trailEase: 0.2, drag: 1, shrink: 0.13, grow: 0.18, melt: 0.18, blur: 9, alpha: 24, offset: -10 },
   v3: { blobs: 9, radius: 62, headEase: 0.2, trailEase: 0.16, drag: 0.86, shrink: 0.055, grow: 0.16, melt: 0.07, blur: 13, alpha: 17, offset: -6.5 },
 }
 const ZOOM = 2.2
-const BEND = 0.6 // how hard the rim drags the picture outward, in lens radii (0 = flat magnifier)
-const RIM_BLUR = 2.6 // softness at the rim, px (0 = none)
-const REACH = 6 // the maps cover this many lens radii around the cursor
+const BEND = 0.6
+const RIM_BLUR = 2.6
+const REACH = 6
 
-// Two maps, drawn once. Distance from the centre is measured in lens radii.
-//  bend: red/green hold the direction away from the centre. There is no shift for the inner
-//        88% of the lens (a plain magnifier) and it eases in to the full shift at the rim;
-//  rim:  opacity is clear until 90% of the radius and solid at the rim, fading the blur in
-//        over that outer band only.
 const edge = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 let maps = null
 function makeMaps() {
@@ -47,8 +28,8 @@ function makeMaps() {
       const dx = (x + 0.5) / N * 2 - 1
       const dy = (y + 0.5) / N * 2 - 1
       const d = Math.hypot(dx, dy) || 1e-6
-      const r = d * REACH // in lens radii
-      const m = edge(0.88, 1, r) // flat magnifier inside, bending only in the last sliver at the rim
+      const r = d * REACH
+      const m = edge(0.88, 1, r)
       const i = (y * N + x) * 4
       bi.data[i] = 128 + 127 * m * (dx / d)
       bi.data[i + 1] = 128 + 127 * m * (dy / d)
@@ -64,7 +45,6 @@ function makeMaps() {
   return maps
 }
 
-// The lighter magnifier has no distortion, blur or animation loop.
 export default function PhotoLens(props) {
   const mode = useMotion()
   if (mode === 'full') return <LiquidLens {...props}/>
@@ -114,7 +94,7 @@ function LiquidLens({ src, fit = 'cover' }) {
     const target = { x: 0, y: 0 }
     const pts = circles.map(() => ({ x: 0, y: 0 }))
     let radius = 0
-    let want = 0 // radius we are easing toward (C.radius while hovering, 0 otherwise)
+    let want = 0
     let raf = 0
 
     const frame = () => {
@@ -133,7 +113,6 @@ function LiquidLens({ src, fit = 'cover' }) {
       const hx = pts[0].x
       const hy = pts[0].y
       zoomG.setAttribute('transform', `translate(${hx} ${hy}) scale(${ZOOM}) translate(${-hx} ${-hy})`)
-      // Centre both glass maps on the cursor, sized to the lens.
       const span = radius * REACH * 2
       for (const f of mapImgs) {
         f.setAttribute('x', (hx - span / 2).toFixed(1))
@@ -141,7 +120,7 @@ function LiquidLens({ src, fit = 'cover' }) {
         f.setAttribute('width', span.toFixed(1))
         f.setAttribute('height', span.toFixed(1))
       }
-      displace.setAttribute('scale', (radius * BEND * 2).toFixed(1)) // the map spans +/- half of this
+      displace.setAttribute('scale', (radius * BEND * 2).toFixed(1))
       const settled = want === 0 && radius < 0.4
       const moving = pts.some((p) => Math.abs(p.x - target.x) + Math.abs(p.y - target.y) > 0.3)
       if (settled) { el.style.visibility = 'hidden'; return }
@@ -154,7 +133,7 @@ function LiquidLens({ src, fit = 'cover' }) {
       const r = host.getBoundingClientRect()
       target.x = e.clientX - r.left
       target.y = e.clientY - r.top
-      if (want === 0) { // entering: every drop starts under the cursor
+      if (want === 0) {
         pts.forEach((p) => { p.x = target.x; p.y = target.y })
         el.style.visibility = 'visible'
       }

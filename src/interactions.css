@@ -1,12 +1,11 @@
-/* Interaction feedback */
 .btn-solid {isolation:isolate;position:relative;overflow:hidden}
 .btn-solid::before {
   content:"";position:absolute;inset:0;background:var(--green-2);z-index:-1;
   transform:scaleX(0);transform-origin:left;transition:transform .32s var(--ease)
 }
 .milestone-actions .btn-solid::before {background:#ffdc77}
-.btn-solid:hover {background:var(--green)}
-.btn-solid:is(:hover,:focus-visible)::before {transform:scaleX(1)}
+@media(hover:hover) and (pointer:fine){.btn-solid:hover {background:var(--green)}}
+@media(hover:hover) and (pointer:fine){.btn-solid:is(:hover,:focus-visible)::before {transform:scaleX(1)}}
 .btn:active,.icon-btn:active,.pick:active {transform:scale(.97)}
 :is(.cp-tab,.cp-unit-btn,.about-quick-nav button,.cp-majors-toggle,.cal-day,.chip,.fab):active {transform:scale(.97)}
 :is(.btn,.icon-btn,.pick,.result,.requirement,.profile fieldset label,.find-field,.select-label select) {
@@ -20,9 +19,9 @@
   background-size:0 1px;transition:background-size .25s var(--ease)
 }
 .foot-content div>a:not(.brand) {width:fit-content}
-:is(.text-btn,.heritage a,.foot-content div>a:not(.brand)):is(:hover,:focus-visible) {
+@media(hover:hover) and (pointer:fine){:is(.text-btn,.heritage a,.foot-content div>a:not(.brand)):is(:hover,:focus-visible) {
   text-decoration:none;background-size:100% 1px
-}
+}}
 @keyframes arrow-pass {
   0% {transform:translate(0)}
   46% {transform:translate(var(--dx),var(--dy));opacity:0}
@@ -32,10 +31,10 @@
 [data-icon=out] {--dx:90%;--dy:-90%}
 [data-icon=right] {--dx:90%;--dy:0%}
 [data-icon=left] {--dx:-90%;--dy:0%}
-[data-motion=full] :is(a,button):is(:hover,:focus-visible) svg:is([data-icon=out],[data-icon=right],[data-icon=left]) path {
+@media(hover:hover) and (pointer:fine){[data-motion=full] :is(a,button):is(:hover,:focus-visible) svg:is([data-icon=out],[data-icon=right],[data-icon=left]) path {
   animation:arrow-pass .36s ease-out
-}
-[data-motion=full] .quick a:hover svg:last-child {transform:none}
+}}
+@media(hover:hover) and (pointer:fine){[data-motion=full] .quick a:hover svg:last-child {transform:none}}
 .chips[data-indicator] {position:relative;isolation:isolate}
 [data-motion=full] .chips[data-indicator]::before {
   content:"";position:absolute;left:0;top:0;width:var(--w);height:var(--h);border-radius:999px;
@@ -45,7 +44,6 @@
 [data-motion=full] .chips[data-indicator] .chip.is-on {background:transparent;border-color:var(--green)}
 .chip,.profile select {cursor:pointer}
 
-/* Sliding indicator for all .cp-tabs workspaces */
 .cp-tabs[data-indicator] {position:relative}
 .cp-tabs[data-indicator]::after {
   content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--w,0px);
@@ -58,7 +56,6 @@
   .cp-tabs[data-indicator]::after {transition:none}
 }
 
-/* Track the step independently from the number of documents actually ready. */
 .planner-nav {position:relative}
 .planner-nav::after {position:absolute;left:0;bottom:0;height:2px;transform:scaleX(var(--step))}
 .planner-nav [aria-current] {z-index:1}
@@ -80,7 +77,6 @@
 [data-motion=full] .planner-step {animation:next-step .28s var(--ease)}
 .celebrate,.award {animation:rise .24s var(--ease)}
 
-/* Scroll-linked archive */
 .milestones {position:relative;border-color:var(--paper-2)}
 .milestones::before {content:"";position:absolute;top:0;left:-2px;width:2px;height:var(--length);background:var(--accent)}
 .milestone[data-reached=true]:not(.is-active)::before {background:var(--accent);border-color:#97731e}
@@ -88,10 +84,6 @@
 .milestone-figure img {transition:filter .5s}
 [data-motion=full] .milestone:not(.is-active) .milestone-figure img {filter:grayscale(.65)}
 @media(max-width:860px) {.milestone.is-cta::before {left:-21px}}
-
-/* Motif-specific hover motion stays inside each seal. */
-[data-motion=full] .mk-icon {transform-origin:100px 100px;transition:scale .35s var(--ease)}
-[data-motion=full] .emblem:is(:hover,:focus-visible) .mk-icon {scale:1.055}
 [data-motion=full] .emblem {
   & :is(.balance,.mk-icon>g>path,.mk-icon>g>ellipse:not([transform]),.mk-icon>g>rect) {
     transform-box:fill-box;transform-origin:center;transition:rotate .55s var(--ease),scale .5s var(--ease),translate .5s var(--ease)
@@ -109,7 +101,6 @@
   &[data-motif=criminology]:hover .mk-icon>g>path:first-child {translate:0 -4px}
 }
 
-/* Light mode avoids large moving surfaces and continuously running effects. */
 html:not([data-motion=full]) {
   .archive-bg,.pause {display:none}
   .archive-img,.counter-label,.hero-statue {filter:none;transform:none;transition:none}
@@ -123,7 +114,7 @@ html:not([data-motion=full]) {
   .feature-photo img,.planner-step,.chat,.award,.celebrate,.bubble,.submenu,.tw-latin {animation:fade-in .16s ease-out}
   .hero-counter::after,.tw-latin,.tw-meaning,.heritage {transition-duration:.18s}
 }
-html.still .btn:hover,html.still .quick a:hover svg:last-child {transform:none}
+@media(hover:hover) and (pointer:fine){html.still .btn:hover, html.still .quick a:hover svg:last-child {transform:none}}
 html.still :is(.btn,.icon-btn,.pick,.cp-tab,.cp-unit-btn,.about-quick-nav button,.cp-majors-toggle,.cal-day,.chip,.fab):active {transform:none;scale:1}
 html.still :is(.reveal,.reveal-stagger > *) {opacity:1!important;transform:none!important}
 html.still .overlay::backdrop {animation:none}
@@ -134,5 +125,5 @@ html.still .overlay::backdrop {animation:none}
   position:absolute;inset:0;width:100%;height:100%;z-index:3;
   opacity:0;cursor:zoom-in
 }
-.simple-lens:hover {opacity:1;transform:scale(2);cursor:zoom-out}
+@media(hover:hover) and (pointer:fine){.simple-lens:hover {opacity:1;transform:scale(2);cursor:zoom-out}}
 @media(hover:none) {.simple-lens {display:none}}

@@ -48,12 +48,12 @@ export default function App() {
     <a className="skip-link" href="#main" onClick={e=>{e.preventDefault();document.getElementById('main').focus()}}>Skip to Content</a>
     <Header page={page} settings={settings} setSettings={setSettings}/>
     <main id="main" tabIndex={-1}>
-      {page!=='top' && !college && <nav className="crumb" aria-label="Breadcrumb"><a href="#top">Home</a><span>/</span>{pages[page]}</nav>}
+      {page!=='top' && !college && <nav className="crumb" aria-label="Breadcrumb"><a href="#top">Home</a><span>/</span><span className="crumb-current" aria-current="page">{pages[page]}</span></nav>}
       {content[page]}
     </main>
     <Footer/>
     <Assistant page={page}/>
-    <ScrollThumb routeKey={hash}/>
+    <ScrollThumb/>
     {new URLSearchParams(location.search).has('data') && <DevDataToggle/>}
   </Motion.Provider>
 }

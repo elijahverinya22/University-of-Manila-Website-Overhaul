@@ -18,7 +18,7 @@ function Search({close}) {
   const rows = searchSite(query)
   return <Modal origin=".search-trigger" title="Search UM" close={close}>
     <form onSubmit={e=>{e.preventDefault(); if(rows.length){location.hash=rows[0][2];close()}}}>
-      <Field focus label="Search the university" placeholder="Programs, colleges, offices, tuition…" value={query} setValue={setQuery}/>
+      <Field focus label="Search the university" placeholder="Programs, colleges, offices, tuition…  (press / anywhere to search)" value={query} setValue={setQuery}/>
     </form>
     <p className="eyebrow" role="status">{query.trim()?rows.length+' Results':'Quick Links'}</p>
     {!rows.length && <p>Try a shorter search or <a href="#directory">browse the directory</a>.</p>}
@@ -68,6 +68,13 @@ export default function Header({page,settings,setSettings}) {
         closeMenus()
         setModal('search')
       }
+      const t=e.target
+      const typing=t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))
+      if(e.key==='/' && !e.ctrlKey && !e.metaKey && !e.altKey && !typing && !document.querySelector('dialog[open]')){
+        e.preventDefault()
+        closeMenus()
+        setModal('search')
+      }
       if(e.key==='Escape'){
         if(menu) toggle.current?.focus()
         else if(drop) bar.current?.querySelector('.nav-group [aria-expanded="true"]')?.focus()
@@ -112,7 +119,7 @@ export default function Header({page,settings,setSettings}) {
         <div className="mobile-utilities">{utilities}<a className="btn btn-solid" href="#admissions">Plan Enrollment</a></div>
       </nav>
       <button className="plain-icon desktop-access" aria-label="Reading Preferences" title="Accessibility & Reading Preferences" onClick={()=>{closeMenus();setModal('access')}}><Icon name="access" size={22}/></button>
-      <button className="plain-icon search-trigger" aria-label="Search UM" title="Search UM (Ctrl + K)" onClick={()=>{closeMenus();setModal('search')}}><Icon name="search" size={23}/></button>
+      <button className="plain-icon search-trigger" aria-label="Search UM" title="Search UM (press / or Ctrl + K)" aria-keyshortcuts="/ Control+K" onClick={()=>{closeMenus();setModal('search')}}><Icon name="search" size={23}/></button>
       <a className="btn btn-solid mast-action" href="#admissions">Plan Enrollment <Icon name="out" size={17}/></a>
       <button ref={toggle} className="plain-icon mobile-toggle" aria-controls="navigation" aria-label={menu?'Close Menu':'Open Menu'} aria-expanded={menu} onClick={()=>{setMenu(!menu);setDrop('')}}><svg width="26" height="26" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
           <path d="M3 6H21"/><path d="M3 12H21"/><path d="M3 18H21"/>

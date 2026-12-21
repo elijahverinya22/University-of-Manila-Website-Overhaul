@@ -1,9 +1,7 @@
 import { programs } from './content.js'
 import { colleges } from './colleges.js'
 
-// UM publishes some seven-digit numbers. Keep those as printed in the directory.
 
-// Source: UM Contact > Office Directory. Campus location and published lines.
 export const offices = [
   ['Registrar, Scholarships & Records','Ground floor, Annex Building','5310-0247 / 5310-0177','Enrollment, transcripts, transfer documents, financial aid'],
   ['Accounting & Finance','Ground floor, Annex Building','5310-9627','Tuition, payments and fees'],
@@ -25,7 +23,6 @@ export const offices = [
   ['Alumni Affairs','Ground floor, Annex Building','735-5085','Alumni membership'],
 ].map(([title, location, phone, topic])=>({title,location,phone,topic}))
 
-// Search aliases direct a visitor to the relevant college. They do not certify a degree title.
 const fields = {
   'College of Computer Science': ['BSCS CS BScs BS Computer Science IT BSIT Information Technology programming software coding',3,'Algorithms, software design and computing systems'],
   'College of Business Administration': ['BSBA BSA BS Business Administration accountancy marketing management',4,'Organizations, markets and business decisions'],
@@ -160,7 +157,6 @@ const evt = (file, title, alt) => ({
 const eventSet = (label, prefix, count) =>
   Array.from({ length: count }, (_, i) => evt(`${prefix}${i + 1}.jpg`, `${label} — Photo ${i + 1}`, `${label} at the University of Manila (${i + 1} of ${count})`))
 
-// Verbatim event descriptions from https://www.um.edu.ph/students/
 export const campusEvents = [
   {
     id: 'orientation',

@@ -26,8 +26,6 @@ export function useMotionMode(still) {
     if (mode !== 'full') transition?.skipTransition()
   }, [mode])
 
-  // Sample short windows during activity only. Ignore startup, hidden tabs and
-  // isolated stalls. Two slow windows lower the cost for this visit only.
   useEffect(() => {
     if (mode !== 'full') return
     let raf = 0, last = 0, slow = 0, frames = 0, strikes = 0, next = 0
@@ -58,8 +56,6 @@ export function useMotionMode(still) {
   return mode
 }
 
-// Let the browser capture only the visible viewport. Commit React changes
-// inside the snapshot callback so focus and the final scroll position agree.
 let transition
 export function changeView(kind, update) {
   const root = document.documentElement
@@ -70,7 +66,6 @@ export function changeView(kind, update) {
   transition?.skipTransition()
   root.dataset.transition = kind
   const current = document.startViewTransition(() => flushSync(update))
-  // Skipping a snapshot rejects ready, even though the DOM update succeeds.
   current.ready.catch(error => {
     if (error.name !== 'AbortError') console.warn('View transition unavailable', error)
   })
@@ -83,8 +78,6 @@ export function changeView(kind, update) {
   })
 }
 
-// Animate only surviving results, by a bounded distance even for long lists.
-// Use layout coordinates so rapid typing never measures an in-flight transform.
 export function useReorder(key) {
   const mode = useMotion()
   const ref = useRef(null)
@@ -111,7 +104,6 @@ export function useReorder(key) {
   return ref
 }
 
-// One highlight moves between the measured labels, including wrapped rows.
 export function useIndicator(selection, selector = '.is-on') {
   const ref = useRef(null)
   useLayoutEffect(() => {

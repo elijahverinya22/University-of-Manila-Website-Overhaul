@@ -13,8 +13,6 @@ function yearsSinceFounding(now = new Date()) {
   return now.getFullYear() - FOUNDED.year - (now < anniversary ? 1 : 0)
 }
 
-// Eases the shown number from wherever it is now to `target` (starts at 0),
-// so a change of target plays the count up or back down. Reduced motion jumps.
 function useCountTo(target, mode) {
   const duration = mode === 'full' ? 1250 : 350
   const [value, setValue] = useState(0)
@@ -40,12 +38,11 @@ function useCountTo(target, mode) {
   return value
 }
 
-// The three verbs of the founder's quote are the only words that get the highlighter.
 const QUOTE_MARKS = ['live rightly', 'think clearly', 'serve']
 
 function Heritage() {
   const quoteRef = useScrollHighlight()
-  const [rewound, setRewound] = useState(false) // clicked: back to the founding day
+  const [rewound, setRewound] = useState(false)
   const mode = useMotion()
   const [counter,visible] = useInView({threshold:0.1})
   const years = useCountTo(rewound || (!visible && mode !== 'still') ? 0 : yearsSinceFounding(), mode)
@@ -90,15 +87,17 @@ const slides = [
 function HeroStage({children}) {
   const mode = useMotion()
   const [slide,setSlide] = useState(0)
-  const [paused,setPaused] = useState(false)
   const current = slides[slide]
   const go = next => setSlide((next + slides.length) % slides.length)
-
-  useEffect(() => {
-    if (paused || mode === 'still') return
-    const timer = setInterval(() => setSlide(s => (s + 1) % slides.length), 6000)
-    return () => clearInterval(timer)
-  }, [paused, mode, slide])
+  const thumbs = useRef([])
+  const onKey = e => {
+    const d = e.key==='ArrowRight' ? 1 : e.key==='ArrowLeft' ? -1 : 0
+    if (!d) return
+    e.preventDefault()
+    const n = (slide + d + slides.length) % slides.length
+    go(n)
+    thumbs.current[n]?.focus()
+  }
 
   return <section className="welcome" aria-label="University of Manila">
     <div className="hero-slides" aria-hidden="true">
@@ -107,18 +106,17 @@ function HeroStage({children}) {
     <div className="hero-scrim" aria-hidden="true"/>
     <div className="hero-inner">
       {children}
-      <div className="hero-controls" role="region" aria-label="Campus photo slideshow">
+      <div className="hero-controls" role="region" aria-label="Campus photo picker" onKeyDown={onKey}>
         <div className="hero-caption" aria-live="polite">
           <div className="numbering">0{slide+1}<i style={{'--portion':(slide+1)/slides.length}}/>0{slides.length}</div>
           <a key={current.src} href="#campus">{current.title} <Icon name="out" size={16}/></a>
         </div>
         <div className="hero-nav">
-          <div className="hero-dots" role="group" aria-label="Select campus photo">
-            {slides.map((s,i)=><button key={s.src} type="button" className="hero-dot" aria-label={`Show ${s.title}`}
-              aria-current={i===slide?'true':undefined} onClick={()=>go(i)}/>)}
+          <div className="hero-dots" role="group" aria-label="Choose a campus photo (left and right arrow keys also work)">
+            {slides.map((s,i)=><button key={s.src} type="button" className="hero-thumb" ref={el=>{thumbs.current[i]=el}}
+              aria-label={`Show ${s.title}`} aria-current={i===slide?'true':undefined} onClick={()=>go(i)}>
+              <img src={s.src} alt="" loading="lazy"/></button>)}
           </div>
-          <button type="button" className="hero-pause" aria-pressed={paused}
-            onClick={()=>setPaused(p=>!p)}>{paused?'Play':'Pause'}</button>
           <div className="photo-arrows">{[-1,1].map(d=><button key={d} type="button" className="icon-btn"
             aria-label={d===1?'Next photo':'Previous photo'} onClick={()=>go(slide+d)}>
             <Icon name={d===1?'right':'left'} size={18}/></button>)}</div>
@@ -134,7 +132,6 @@ export default function Hero(){
   return <>
     <HeroStage>
       <div className="intro">
-        <div className="eyebrow"><i/> Established 1913</div>
         <h1 className="hero-title">{university.trilogy.map(t=>
           <button key={t.word} className="trilogy-word" aria-label={t.word+' — '+t.meaning}
             aria-pressed={revealed===t.word} onClick={()=>setRevealed(revealed===t.word?'':t.word)}>

@@ -17,18 +17,21 @@ export default function Assistant({page}) {
   const [mounted, setMounted] = useState(false)
   const [messages, setMessages] = useState([GREETING])
   const [input, setInput] = useState('')
+  const [typing, setTyping] = useState(false)
+  const pending = useRef(0)
   const logRef = useRef(null)
   const inputRef = useRef(null)
 
   useEffect(() => {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: mode === 'full' ? 'smooth' : 'instant' })
-  }, [messages, mode])
+  }, [messages, mode, typing])
+
+  useEffect(() => () => clearTimeout(pending.current), [])
 
   useEffect(() => {
     if (open && mounted) inputRef.current?.focus()
   }, [open,mounted])
 
-  // The chat stays mounted for the length of its closing animation, then goes.
   useEffect(() => {
     if (open) { setMounted(true); return }
     if (mode !== "full") { setMounted(false); return }
@@ -53,12 +56,31 @@ export default function Assistant({page}) {
   const send = (text) => {
     const t = text.trim()
     if (!t) return
-    setMessages((m) => [...m, { from: 'me', text: t }, { from: 'bot', ...reply(t) }])
+    setMessages((m) => [...m, { from: 'me', text: t }])
     setInput('')
+    setTyping(true)
+    clearTimeout(pending.current)
+    pending.current = setTimeout(() => {
+      setMessages((m) => [...m, { from: 'bot', ...reply(t) }])
+      setTyping(false)
+    }, mode === 'still' ? 250 : 650)
   }
 
+  const [compact, setCompact] = useState(false)
+  useEffect(() => {
+    let last = window.scrollY
+    const onScroll = () => {
+      const y = window.scrollY
+      if (Math.abs(y - last) < 12) return
+      setCompact(y > last && y > 240)
+      last = y
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
   return (
-    <div className={`assistant${open ? ' is-open' : ''}`}>
+    <div className={`assistant${open ? ' is-open' : ''}${compact && !open ? ' is-compact' : ''}`}>
       <button ref={launcher} className="fab" title={open?'Close campus assistant':'Ask UM'}
         onClick={()=>setOpen(o=>!o)} aria-expanded={open}
         aria-label={open?'Close campus assistant':'Ask UM campus assistant'}>
@@ -72,7 +94,7 @@ export default function Assistant({page}) {
               <strong>Campus Assistant</strong>
               <span className="small">UM information guide</span>
             </div>
-            <button className="text-btn" onClick={()=>setMessages([GREETING])}>Clear</button>
+            <button className="text-btn" onClick={()=>{clearTimeout(pending.current);setTyping(false);setMessages([GREETING])}}>Clear</button>
           </div>
 
           <div className="chat-log" ref={logRef} aria-live="polite">
@@ -84,6 +106,9 @@ export default function Assistant({page}) {
                 )}
               </div>
             ))}
+            {typing && <div className="bubble bot is-typing" aria-label="Assistant is typing">
+              <p aria-hidden="true"><i/><i/><i/></p>
+            </div>}
           </div>
 
           <div className="chat-suggest">

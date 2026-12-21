@@ -1,4 +1,3 @@
-// Official scholarships, discounts, incentives, and board performance data from https://www.um.edu.ph/academics/scholarships/
 
 const collegeImg = (file) => `${import.meta.env.BASE_URL}photos/colleges/${file}`
 

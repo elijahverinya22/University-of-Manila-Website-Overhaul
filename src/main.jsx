@@ -1,4 +1,4 @@
-import './data/devFixtures.js' // must run before components read content (dev only)
+import './data/devFixtures.js'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
@@ -6,7 +6,7 @@ import './index.css'
 import './site.css'
 import './motion.css'
 import './interactions.css'
-import './scrollbar.css'
+import './polish.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

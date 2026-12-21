@@ -1,8 +1,3 @@
-// Official University of Manila institutional data sourced from:
-// - https://www.um.edu.ph/aboutus/
-// - https://www.um.edu.ph/research/
-// - https://www.um.edu.ph/community-development/
-// - https://www.um.edu.ph/linkages/
 
 const base = import.meta.env.BASE_URL
 const aboutImg = (f) => `${base}photos/about/${f}`

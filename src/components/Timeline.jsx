@@ -4,8 +4,8 @@ import { timeline } from '../data/content.js'
 import PhotoLens from './PhotoLens.jsx'
 import { useScrollHighlight } from '../hooks/useScrollHighlight.js'
 import { highlighted } from './highlighted.jsx'
+import { FilterStatus } from './UI.jsx'
 
-// A milestone's paragraph; `marks` (from the data's `mark` field) get the highlighter.
 function MilestoneText({ text, marks }) {
   const ref = useScrollHighlight()
   return <p ref={ref}>{highlighted(text, marks)}</p>
@@ -23,12 +23,10 @@ export default function Timeline() {
   const mode = useMotion()
   const rail = useRef(null)
 
-  const items = useMemo(
-    () => (tag === 'All' ? timeline : timeline.filter((m) => m.tag === tag)),
-    [tag],
-  )
+  const items = timeline
+  const matches = (m) => tag === 'All' || m.tag === tag || m.cta
+  const matchCount = useMemo(() => timeline.filter((m) => tag === 'All' || m.tag === tag).length, [tag])
 
-  // Cache row positions on resize. Scrolling needs just one viewport read.
   useEffect(() => {
     const list = rail.current
     let positions, frame = 0, last = -1
@@ -108,7 +106,6 @@ export default function Timeline() {
               ))}
               {mode !== 'still' && magnify && active.img && <PhotoLens src={active.img.src} fit={active.img.kind === 'portrait' ? 'contain' : 'cover'} />}
             </div>
-            <figcaption>{active.img?.caption}</figcaption>
           </figure>
 
           <button className="text-btn lens-control" onClick={()=>setMagnify(!magnify)} aria-pressed={magnify}>{magnify?"Disable":"Enable"} magnifier</button>
@@ -144,6 +141,7 @@ export default function Timeline() {
               </button>
             ))}
           </div>
+          <FilterStatus shown={matchCount} total={timeline.length} noun="milestones" />
         </aside>
 
         <ol ref={rail} className="milestones">
@@ -151,7 +149,7 @@ export default function Timeline() {
             <li
               key={`${m.year}-${m.title}`}
               data-reached={i<=activeIdx}
-              className={`milestone${i === activeIdx ? ' is-active' : ''}${m.cta ? ' is-cta' : ''}`}
+              className={`milestone${i === activeIdx ? ' is-active' : ''}${m.cta ? ' is-cta' : ''}${matches(m) ? '' : ' is-dim'}`}
             >
               <p className="milestone-meta">
                 <span>{m.date}</span>
@@ -160,8 +158,7 @@ export default function Timeline() {
               <h3>{m.title}</h3>
               {m.img && (
                 <figure className={`milestone-figure is-${m.img.kind}`}>
-                  <img src={m.img.src} alt={m.img.alt} loading="lazy" decoding="async" />
-                  <figcaption>{m.img.caption}</figcaption>
+                  <img src={m.img.src} alt={m.img.caption ? `${m.img.alt} (${m.img.caption})` : m.img.alt} loading="lazy" decoding="async" />
                 </figure>
               )}
               <MilestoneText text={m.text} marks={m.mark ? [m.mark] : []} />

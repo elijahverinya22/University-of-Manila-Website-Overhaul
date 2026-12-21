@@ -10,3 +10,6 @@ docs/screenshots
 .unslop-anything
 *.log
 .DS_Store
+
+# local image-enhancement workspace (tools, originals backup)
+.enhance/

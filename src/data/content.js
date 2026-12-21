@@ -1,14 +1,8 @@
-// All university facts below come from www.um.edu.ph (Home, About Us, History,
-// Admissions, Scholarships, Academics, Graduate School, Basic Education pages).
-// Items marked `sample: true` are placeholders for the prototype and must be
-// replaced with the official calendar before going live.
 
-// Photos: every image in public/photos was downloaded from www.um.edu.ph
-// (its WordPress media library) and only cropped, resized and converted to WebP.
 const photo = (name) => `${import.meta.env.BASE_URL}photos/${name}.webp`
 export const seal = photo('seal')
 
-export const FOUNDED = { year: 1913, month: 9, day: 5 } // Oct 5, 1913 (month is 0-based)
+export const FOUNDED = { year: 1913, month: 9, day: 5 }
 
 export const university = {
   name: 'University of Manila',
@@ -46,7 +40,6 @@ export const contact = {
   mapQuery: '546 Mariano V. delos Santos Street, Sampaloc, Manila',
 }
 
-// era: used for colour coding; tag: used for filter chips
 export const timeline = [
   { year: 1913, date: 'October 5, 1913', tag: 'Campus', title: 'Instituto de Manila is born',
     text: 'Five young Filipinos found the Instituto de Manila in Intramuros, led by Dr. Apolinario G. de los Santos, its founder and first president.',
@@ -59,7 +52,7 @@ export const timeline = [
     img: { src: photo('t-1930'), alt: 'Corner of a UM building with a tall sign listing its colleges, including the College of Law', caption: 'UM on Dr. Mariano V. delos Santos St., 1930. The sign lists the College of Law.', kind: 'photo' }, },
   { year: 1921, date: 'November 3, 1921', tag: 'Campus', title: 'Becoming a university',
     text: 'The institute is re-incorporated as the University of Manila.',
-    mark: 'University of Manila', // the one phrase in this milestone that gets the scroll highlighter
+    mark: 'University of Manila',
     img: { src: photo('t-1921'), alt: 'Old building with a University of Manila sign', caption: 'The University of Manila on Gastambide St., Sampaloc, 1921', kind: 'photo' }, },
   { year: 1923, date: '1923', tag: 'Campus', title: 'A branch in Tondo',
     text: 'UM opens its Tondo Branch, bringing education closer to more Manileños.',
@@ -100,8 +93,6 @@ export const whyUM = [
   { title: 'Prime Location', text: 'In the heart of Sampaloc, Manila — the University Belt, minutes from everything.' },
 ]
 
-// Campus gallery. Building names come from signs in the photos or the
-// file names on um.edu.ph; student-life captions describe what is shown.
 export const campus = [
   { src: photo('c-main'), group: 'Buildings', title: 'Main Building', alt: 'Four-storey white building with blue trim around an open courtyard' },
   { src: photo('c-memorial-hall'), group: 'Buildings', title: 'Dr. M.V. de los Santos Memorial Hall', alt: 'Concrete building with the UM seal and a Memorial Hall sign', tall: true },
@@ -189,10 +180,8 @@ export const applicantTypes = [
   },
 ]
 
-export const tuitionRange = { min: 10000, max: 15000 } // per semester, "for many programs"
+export const tuitionRange = { min: 10000, max: 15000 }
 
-// pct = tuition discount used by the estimator (null = amount not published;
-// 'talent' uses the low end of its 20–50% range).
 export const scholarships = [
   { id: 'val', pct: 100, q: 'I graduated valedictorian', name: 'Valedictorian Scholarship', benefit: 'Free tuition for one academic year (2 semesters)' },
   { id: 'sal', pct: 100, q: 'I graduated salutatorian', name: 'Salutatorian Scholarship', benefit: 'Free tuition for one semester' },
@@ -207,7 +196,6 @@ export const scholarships = [
   { id: 'talent', pct: 20, q: 'I have a special talent', name: 'Special Talent Discount', benefit: 'About 20%–50%, set by the Scholarship Committee' },
 ]
 
-// Prototype calendar. Only the founding anniversary is a real fixed date.
 export const events = [
   { date: '2026-12-18', title: 'Christmas Program', cat: 'Campus', sample: true },
   { date: '2026-12-21', end: '2027-01-03', title: 'Christmas Break', cat: 'Holiday', sample: true },

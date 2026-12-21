@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { colleges } from '../data/colleges.js'
 import { offices } from '../data/explore.js'
 import { useIndicator } from '../hooks/useMotion.js'
-import { Icon, Lightbox, PageTitle, Reveal, SlidingTabs } from './UI.jsx'
+import { FilterStatus, Icon, Lightbox, PageTitle, SlidingTabs } from './UI.jsx'
+import ProgramExplorer from './ProgramExplorer.jsx'
 
 function initials(name) {
   return name
@@ -60,25 +61,46 @@ function PortraitCard({ leader, photoIndex, onOpen, compact }) {
   )
 }
 
-function formatDuration(deg) {
-  if (deg.years?.length > 0) return { label: `${deg.years.length} Years`, description: deg.note || '' }
-  if (deg.note && /^2-year program$/i.test(deg.note.trim())) return { label: '2 Years', description: '' }
-  if (deg.note && /^other programs$/i.test(deg.note.trim())) return { label: 'Special Program', description: '' }
-  return { label: '', description: deg.note || '' }
+function UnitSwitch({ units, unitIdx, onPick, label, className }) {
+  const refs = useRef([])
+  const onKey = (e) => {
+    const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
+    if (!d && e.key !== 'Home' && e.key !== 'End') return
+    e.preventDefault()
+    const n = e.key === 'Home' ? 0 : e.key === 'End' ? units.length - 1 : (unitIdx + d + units.length) % units.length
+    onPick(n)
+    refs.current[n]?.focus()
+  }
+  return (
+    <div className={`cp-unit-switch${className ? ' ' + className : ''}`} role="tablist" aria-label={label} onKeyDown={onKey}>
+      {units.map((u, idx) => (
+        <button
+          key={u.id}
+          ref={(el) => { refs.current[idx] = el }}
+          type="button"
+          role="tab"
+          aria-selected={unitIdx === idx}
+          tabIndex={unitIdx === idx ? 0 : -1}
+          className={`cp-unit-btn${unitIdx === idx ? ' is-active' : ''}`}
+          onClick={() => onPick(idx)}
+        >
+          {u.title}
+        </button>
+      ))}
+    </div>
+  )
 }
 
 function CollegeDetail({ college }) {
   const [unitIdx, setUnitIdx] = useState(0)
   const [tab, setTab] = useState('overview')
   const [lightboxIdx, setLightboxIdx] = useState(null)
-  const [openMajors, setOpenMajors] = useState({})
   const [activeAttr, setActiveAttr] = useState(0)
 
   useEffect(() => {
     setUnitIdx(0)
     setTab('overview')
     setLightboxIdx(null)
-    setOpenMajors({})
     setActiveAttr(0)
   }, [college.slug])
 
@@ -86,8 +108,11 @@ function CollegeDetail({ college }) {
     setActiveAttr(0)
   }, [unitIdx])
 
-  const toggleMajors = (key) => {
-    setOpenMajors((prev) => ({ ...prev, [key]: !prev[key] }))
+  const workspaceRef = useRef(null)
+  const exploreProgram = (idx) => {
+    setUnitIdx(idx)
+    setTab('objectives')
+    requestAnimationFrame(() => workspaceRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
   }
 
   const hasSharedCore =
@@ -106,10 +131,11 @@ function CollegeDetail({ college }) {
 
   const allPrograms = useMemo(() => {
     const items = []
-    college.units.forEach((u) => {
+    college.units.forEach((u, unitIdx) => {
       u.degrees.forEach((deg) => {
         items.push({
           ...deg,
+          unitIdx,
           unitTitle: college.units.length > 1 && !hasSharedCore ? u.title : null,
         })
       })
@@ -176,7 +202,6 @@ function CollegeDetail({ college }) {
 
   return (
     <div className="cp-page-wrap">
-      {/* Full-bleed uncropped top banner with subtle green atmospheric left scrim */}
       <div className="cp-top-banner">
         <button
           type="button"
@@ -193,11 +218,10 @@ function CollegeDetail({ college }) {
       <nav className="crumb" aria-label="Breadcrumb">
         <a href="#top">Home</a><span>/</span>
         <a href="#colleges">Colleges & Schools</a><span>/</span>
-        {college.name}
+        <span className="crumb-current" aria-current="page">{college.name}</span>
       </nav>
 
       <section className="page cp-page">
-      {/* Above-the-Fold Split Hero — Logo beside title, Established below title, editorial portraits right */}
       <header className={`cp-hero${leaderCount >= 2 ? ' is-multi' : ''}`}>
         <div className="cp-hero-main">
           <div className="cp-title-row">
@@ -305,76 +329,22 @@ function CollegeDetail({ college }) {
         </div>
       </header>
 
-      {/* Priority Section: Program(s) Offered — structured stationary course blocks BEFORE Overview & Heritage */}
       {allPrograms.length > 0 && (
         <div className="cp-programs-section" aria-label={allPrograms.length === 1 ? 'Program offered' : 'Programs offered'}>
           <div className="cp-programs-head">
-            <span className="eyebrow">{allPrograms.length === 1 ? 'Academic Program' : 'Academic Programs'}</span>
             <h2>{allPrograms.length === 1 ? 'Program Offered' : 'Programs Offered'}</h2>
           </div>
-          <div className={`cp-program-grid ${allPrograms.length === 1 ? 'count-1' : allPrograms.length === 2 ? 'count-2' : 'count-multi'}`}>
-            {allPrograms.map((deg, idx) => {
-              const { label, description } = formatDuration(deg)
-              const key = `${deg.unitTitle || ''}-${deg.name}`
-              const hasMajors = (deg.majors?.length || 0) > 0
-              const hasManyMajors = (deg.majors?.length || 0) >= 5
-              const isExpanded = !!openMajors[key]
-              return (
-                <article className={`cp-program-card${hasMajors ? ' has-majors' : ''}${isExpanded ? ' is-open' : ''}`} key={key}>
-                  <div className="cp-program-top">
-                    <div className="cp-program-id">
-                      <span className="cp-program-icon" aria-hidden="true"><Icon name="cap" size={18} /></span>
-                      <span className="cp-program-num">{String(idx + 1).padStart(2, '0')}</span>
-                      {deg.unitTitle && <span className="cp-program-unit">{deg.unitTitle}</span>}
-                    </div>
-                    {label && <span className="cp-duration-pill">{label}</span>}
-                  </div>
-                  <h3>{deg.name}</h3>
-                  {description && <p className="cp-program-note">{description}</p>}
-                  {hasMajors && (
-                    <div className="cp-majors-wrap">
-                      <button
-                        type="button"
-                        className="cp-majors-toggle"
-                        aria-expanded={isExpanded}
-                        onClick={() => toggleMajors(key)}
-                      >
-                        <span>{isExpanded ? 'Hide Majors' : `View Majors (${deg.majors.length})`}</span>
-                        <Icon name="down" size={16} />
-                      </button>
-                      <div className={`cp-majors-drawer${isExpanded ? ' is-open' : ''}`}>
-                        <div className="cp-majors-inner">
-                          <ul className={hasManyMajors ? 'is-two-col' : undefined}>
-                            {deg.majors.map((m) => <li key={m}>{m}</li>)}
-                          </ul>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </article>
-              )
-            })}
-          </div>
+          <ProgramExplorer
+            programs={allPrograms}
+            hasDetailTabs={(i) => { const u = college.units[i]; return !!(u && (u.generalObjectives || u.specificObjectivesGroups?.length > 0)) }}
+            onExplore={exploreProgram}
+          />
         </div>
       )}
 
-      {/* Part 2: Clean Tabbed Content Workspace */}
-      <div className="cp-workspace">
+      <div className="cp-workspace" ref={workspaceRef}>
         {showTopUnitSwitch && (
-          <div className="cp-unit-switch" role="tablist" aria-label="Academic units">
-            {college.units.map((u, idx) => (
-              <button
-                key={u.id}
-                type="button"
-                role="tab"
-                aria-selected={unitIdx === idx}
-                className={`cp-unit-btn${unitIdx === idx ? ' is-active' : ''}`}
-                onClick={() => { setUnitIdx(idx); setTab('overview') }}
-              >
-                {u.title}
-              </button>
-            ))}
-          </div>
+          <UnitSwitch units={college.units} unitIdx={unitIdx} label="Academic units" onPick={(idx) => { setUnitIdx(idx); setTab('overview') }} />
         )}
 
         {contentTabs.length > 1 && (
@@ -387,24 +357,13 @@ function CollegeDetail({ college }) {
         )}
 
         {showInlineProgramSwitch && (
-          <div className="cp-unit-switch cp-program-switch" role="tablist" aria-label="Select program">
-            {college.units.map((u, idx) => (
-              <button
-                key={u.id}
-                type="button"
-                role="tab"
-                aria-selected={unitIdx === idx}
-                className={`cp-unit-btn${unitIdx === idx ? ' is-active' : ''}`}
-                onClick={() => setUnitIdx(idx)}
-              >
-                {u.title}
-              </button>
-            ))}
-          </div>
+          <UnitSwitch units={college.units} unitIdx={unitIdx} label="Select program" className="cp-program-switch" onPick={setUnitIdx} />
         )}
 
-        <div className="cp-tabpanel" role="tabpanel" key={`${hasSharedCore && !isProgramSpecificTab ? 'shared' : unit.id}-${activeTab}`}>
-          {activeTab === 'overview' && (
+        <div className="tab-stack">
+          {contentTabs.map((t) => (
+            <div key={t.id} role="tabpanel" aria-label={t.label} className={`tab-pane${activeTab === t.id ? ' is-on' : ''}`} inert={activeTab !== t.id}>
+          {t.id === 'overview' && (
             <article className="cp-prose-col">
               <h2>Overview & Heritage</h2>
               <div className={`cp-prose cp-prose-card${unit.about.length >= 2 ? ' is-two-col' : ''}`}>
@@ -413,11 +372,10 @@ function CollegeDetail({ college }) {
             </article>
           )}
 
-          {activeTab === 'objectives' && (
+          {t.id === 'objectives' && (
             <div className="cp-section-body">
               {unit.generalObjectives && (
                 <blockquote className="cp-general-obj">
-                  <span className="eyebrow">General Objectives</span>
                   <p>{unit.generalObjectives}</p>
                 </blockquote>
               )}
@@ -437,7 +395,7 @@ function CollegeDetail({ college }) {
             </div>
           )}
 
-          {activeTab === 'attributes' && (
+          {t.id === 'attributes' && (
             <div className="cp-section-body cp-attr-stack">
               {unit.attributes.map((attr, aIdx) => (
                 <div className="cp-acrostic-layout" key={attr.heading}>
@@ -481,7 +439,7 @@ function CollegeDetail({ college }) {
             </div>
           )}
 
-          {activeTab === 'outcomes' && (
+          {t.id === 'outcomes' && (
             <div className="cp-section-body">
               {unit.peo?.length > 0 && (
                 <div className="cp-outcomes-block">
@@ -517,7 +475,7 @@ function CollegeDetail({ college }) {
             </div>
           )}
 
-          {activeTab === 'careers' && (
+          {t.id === 'careers' && (
             <div className="cp-section-body">
               <h2>Career Opportunities</h2>
               <ul className="cp-career-grid">
@@ -527,6 +485,8 @@ function CollegeDetail({ college }) {
               </ul>
             </div>
           )}
+            </div>
+          ))}
         </div>
       </div>
 
@@ -562,17 +522,12 @@ export default function Colleges({ college }) {
   if (college) return <CollegeDetail college={college} />
 
   const levels = ['All', 'Undergraduate', 'Graduate', 'Basic Education']
-  const list = level === 'All' ? colleges : colleges.filter((c) => c.level === level)
+  const count = (lv) => (lv === 'All' ? colleges.length : colleges.filter((c) => c.level === lv).length)
+  const shown = count(level)
 
   return (
     <section className="page">
-      <div className="colleges-page-head">
-        <PageTitle title="Colleges & Schools" />
-        <div className="colleges-count-badge" aria-label={`${colleges.length} academic units`}>
-          <strong>{colleges.length}</strong>
-          <span>Academic Units</span>
-        </div>
-      </div>
+      <PageTitle title="Colleges & Schools" />
       <div className="split finder">
         <div ref={filters} className="chips" role="group" aria-label="Filter colleges by level">
           {levels.map((lv) => (
@@ -583,18 +538,19 @@ export default function Colleges({ college }) {
               aria-pressed={level === lv}
               onClick={() => setLevel(lv)}
             >
-              {lv}
+              {lv} <span className="lmap-n" aria-hidden="true">{count(lv)}</span>
             </button>
           ))}
         </div>
-        <span className="hint" style={{ margin: 0 }}>{list.length} {list.length === 1 ? 'unit' : 'units'} shown</span>
+        <FilterStatus shown={shown} total={colleges.length} noun="academic units" />
       </div>
-      <Reveal key={level} className="college-grid reveal-stagger">
-        {list.map((c) => {
+      <div className="college-grid">
+        {colleges.map((c) => {
+          const on = level === 'All' || c.level === level
           const degreeCount = c.units.reduce((sum, u) => sum + u.degrees.length, 0)
           const isOpaque = /\.(jpe?g)$/i.test(c.logo)
           return (
-            <a className="college-card" key={c.slug} href={`#colleges/${c.slug}`}>
+            <a className={`college-card${on ? '' : ' is-out'}`} key={c.slug} href={`#colleges/${c.slug}`} inert={!on}>
               <div className="college-card-media">
                 <img src={c.banner} alt="" loading="lazy" />
                 <span className="college-card-scrim" aria-hidden="true" />
@@ -618,7 +574,7 @@ export default function Colleges({ college }) {
             </a>
           )
         })}
-      </Reveal>
+      </div>
     </section>
   )
 }

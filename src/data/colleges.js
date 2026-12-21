@@ -1,5 +1,3 @@
-// Official college and school profiles sourced from www.um.edu.ph.
-// Images are stored locally in public/photos/colleges/ (and shared campus photos in public/photos/).
 
 const img = (file) => `${import.meta.env.BASE_URL}photos/colleges/${file}`
 const photo = (name) => `${import.meta.env.BASE_URL}photos/${name}.webp`
@@ -1205,14 +1203,14 @@ export const colleges = [
         attributes: [],
         careers: [],
         degrees: [
-          { name: 'Doctor of Education', years: FOUR_YEARS },
-          { name: 'Doctor of Public Administration', years: FOUR_YEARS },
-          { name: 'Master of Business Administration', years: FOUR_YEARS },
-          { name: 'Master of Laws', years: FOUR_YEARS },
-          { name: 'Master of Public Administration', years: FOUR_YEARS },
-          { name: 'Master of Arts in Education', years: FOUR_YEARS },
-          { name: 'Master of Arts in Political Science', years: FOUR_YEARS },
-          { name: 'Master of Arts in History', years: FOUR_YEARS },
+          { name: 'Doctor of Education' },
+          { name: 'Doctor of Public Administration' },
+          { name: 'Master of Business Administration' },
+          { name: 'Master of Laws' },
+          { name: 'Master of Public Administration' },
+          { name: 'Master of Arts in Education' },
+          { name: 'Master of Arts in Political Science' },
+          { name: 'Master of Arts in History' },
         ],
       },
     ],
@@ -1261,23 +1259,3 @@ export const colleges = [
 ]
 
 export const collegeById = (slug) => colleges.find((c) => c.slug === slug)
-
-const programToSlug = {
-  'College of Education': 'college-of-education',
-  'College of Engineering': 'college-of-engineering',
-  'College of Hospitality Management': 'hospitality-foreign-service',
-  'School of Foreign Service': 'hospitality-foreign-service',
-  'College of Business Administration': 'college-of-business-administration',
-  'College of Criminology': 'college-of-criminology',
-  'College of Computer Science': 'college-of-computer-science',
-  'College of Liberal Arts': 'college-of-liberal-arts',
-  'College of Law': 'college-of-law',
-  'Elementary': 'elementary-and-high-school',
-  'High School': 'elementary-and-high-school',
-}
-
-export const collegeForProgram = (item) => {
-  if (!item) return undefined
-  if (item.graduate) return collegeById('school-of-graduate-studies')
-  return collegeById(programToSlug[item.name])
-}

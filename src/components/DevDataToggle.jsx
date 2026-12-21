@@ -2,14 +2,13 @@ import { DATA_MODES, dataMode } from '../data/devFixtures.js'
 
 const LABELS = { demo: 'Demo data', worst: 'Worst case', one: 'One item' }
 
-// Dev-only chrome for switching fixtures. Not part of the design under test.
 export default function DevDataToggle() {
   if (!import.meta.env.DEV) return null
   const pick = (mode) => {
     const url = new URL(location.href)
     if (mode === 'demo') url.searchParams.delete('data')
     else url.searchParams.set('data', mode)
-    location.assign(url) // reload so module-level values pick up the fixture
+    location.assign(url)
   }
   return (
     <div style={{

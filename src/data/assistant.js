@@ -1,5 +1,3 @@
-// Rule-based FAQ "brain" for the campus assistant. No external API: every
-// answer is built from content.js so the bot never says anything the site doesn't.
 import {
   admissionSteps, applicantTypes, contact, programs, scholarships,
   timeline, tuitionRange, university,
@@ -60,7 +58,6 @@ export const intents = [
     answer: () => `UM is accredited ${university.accreditation.join(' and ')}.`, link: '#ideals' },
   { keys: ['thank', 'salamat', 'thanks'],
     answer: () => 'You’re welcome. Patria, Scientia et Virtus.' },
-  // Greetings last and whole-word only, so "hi" doesn't match "high school".
   { keys: ['hi', 'hello', 'hey', 'kumusta', 'good morning', 'good afternoon'], whole: true,
     answer: () => 'Hi! I’m the UM campus assistant. Ask me about admissions, requirements, tuition, scholarships, programs, events or how to reach us.' },
 ]
@@ -69,7 +66,6 @@ export const suggestions = ['How do I apply?', 'Requirements', 'Tuition & schola
 
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-// Keys match at a word start ("scholar" finds "scholarships"); `whole` keys must match a full word.
 function matches(q, key, whole) {
   return new RegExp(`\\b${escapeRe(key)}${whole ? '\\b' : ''}`).test(q)
 }

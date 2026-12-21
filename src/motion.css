@@ -1,20 +1,11 @@
-/* Static layout is always the starting point. Only full motion uses scroll
-   timelines, viewport snapshots, parallax, blur or SVG tracing. */
 @keyframes fade-in { from { opacity:0 } }
 @keyframes rise { from { opacity:0; translate:0 10px } }
 @keyframes extend { from { transform:scaleX(0) } }
 @keyframes mark { from { stroke-dashoffset:1 } }
 @keyframes lift-type { from { translate:0 105% } }
-@keyframes cover {
-  from { clip-path:inset(0 100% 0 0 round 0 6px 6px 0) }
-  to { clip-path:inset(0 0 0 0 round 0 6px 6px 0) }
-}
 @keyframes glint { from {background-position:100% 0} to {background-position:0 0} }
-@keyframes drift { to {translate:0 2.5%} }
 @keyframes bronze { from {translate:0 10px} to {translate:0 -6px} }
-@keyframes reading { from {transform:scaleX(0)} to {transform:scaleX(1)} }
 
-/* The independent translate property leaves the Latin/English switch intact. */
 html[data-motion=full] {
   .intro .eyebrow i {transform-origin:left;animation:extend .43s var(--ease)}
   .intro .eyebrow {animation:fade-in .32s ease-out}
@@ -77,21 +68,13 @@ html[data-motion=full] {
 @supports (animation-timeline:view()) {
   html[data-motion=full] {
     .hero-statue {animation:bronze linear both;animation-timeline:view();animation-range:entry 0% cover 55%}
-    .mast::after {
-      position:absolute;content:"";inset:auto 0 -1px;height:2px;background:var(--accent);
-      transform-origin:left;animation:reading linear both;animation-timeline:scroll(root)
-    }
   }
 }
 
-/* Moving the mast keeps its original space in the document. */
 .mast {transition:translate .26s var(--ease)}
 .mast>:is(.brand,nav,.plain-icon,.mast-action,.assistant) {transition:translate .26s var(--ease)}
 .mast .brand img {transition:scale .26s var(--ease)}
 @media(min-width:1101px) {
-  [data-motion=full] .mast.compact {translate:0 -14px}
-  [data-motion=full] .mast.compact>:is(.brand,nav,.plain-icon,.mast-action,.assistant) {translate:0 7px}
-  [data-motion=full] .mast.compact .brand img {scale:.86}
   #navigation {position:relative}
   #navigation::before {
     content:"";position:absolute;left:0;bottom:0;height:2px;width:var(--w,0px);background:var(--accent);
@@ -121,7 +104,6 @@ html[data-motion=full] {
 @keyframes page-out {to {opacity:0}}
 @keyframes page-in {from {opacity:0;transform:translateY(10px)}}
 html[data-transition=page] .mast {view-transition-name:mast}
-html[data-transition=page] .utility {view-transition-name:utility}
 html[data-transition=page]::view-transition-old(root) {animation:page-out .15s ease-in both}
 html[data-transition=page]::view-transition-new(root) {animation:page-in .27s var(--ease) both}
 html[data-transition=page]::view-transition-group(mast),
@@ -131,12 +113,8 @@ html[data-motion=light] #main>section:first-of-type {animation:fade-in .15s ease
   [data-motion=full] #main>section:first-of-type {animation:rise .23s var(--ease)}
 }
 
-/* Preserve image aspect and keep the still photograph anchored in its frame. */
 .photo-frame {overflow:hidden;border-radius:6px;position:relative}
 .photo-frame img {transition:transform .55s var(--ease)}
-.enlarged {position:relative;overflow:hidden}
-.enlarged img {display:block}
-html[data-transition=gallery] .enlarged {view-transition-name:campus-photo}
 html[data-transition=gallery]::view-transition-group(campus-photo) {
   animation-duration:.38s;animation-timing-function:var(--ease);overflow:hidden;z-index:1
 }
@@ -144,12 +122,10 @@ html[data-transition=gallery]::view-transition-old(campus-photo),
 html[data-transition=gallery]::view-transition-new(campus-photo) {height:100%;width:100%;object-fit:cover;animation-duration:.32s}
 html[data-transition=gallery]::view-transition-old(root),
 html[data-transition=gallery]::view-transition-new(root) {animation-duration:.22s}
-html:not([data-transition=gallery]) .enlarged img {animation:fade-in .2s ease-out}
 @media(hover:hover) and (pointer:fine) {
   [data-motion=full] .scenes :is(button,a):hover img {transform:scale(1.04)}
 }
 
-/* One-shot scroll reveal & non-uniform stagger choreography (strictly full motion) */
 html[data-motion=full] .reveal {
   opacity:0;transform:translateY(16px);
   transition:opacity 520ms var(--ease-out) var(--reveal-delay,0ms),transform 560ms var(--ease-out) var(--reveal-delay,0ms);

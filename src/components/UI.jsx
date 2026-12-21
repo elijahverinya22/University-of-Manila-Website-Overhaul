@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useInView } from '../hooks/useInView.js'
 import { useIndicator } from '../hooks/useMotion.js'
 
@@ -128,6 +128,49 @@ export function Field({ label, value, setValue, placeholder, focus }) {
     <Icon name="search" size={23}/><span className="sr-only">{label}</span>
     <input type="search" autoFocus={focus} value={value} onChange={e=>setValue(e.target.value)} placeholder={placeholder}/>
   </label>
+}
+
+export function FilterStatus({ shown, total, noun = 'results', className = '' }) {
+  return (
+    <p className={`filter-status${className ? ` ${className}` : ''}`} role="status" aria-live="polite">
+      Showing <strong>{shown}</strong> of {total} {noun}
+    </p>
+  )
+}
+
+export function EmptyState({ message, suggestions = [], onPick, onClear, clearLabel = 'Clear search' }) {
+  return (
+    <div className="empty-state" role="status">
+      <p className="empty-state-msg">{message}</p>
+      {suggestions.length > 0 && (
+        <div className="empty-state-chips" role="group" aria-label="Suggested searches">
+          {suggestions.map((s) => <button key={s} type="button" className="chip" onClick={() => onPick(s)}>{s}</button>)}
+        </div>
+      )}
+      <button type="button" className="btn btn-ghost" onClick={onClear}>{clearLabel}</button>
+    </div>
+  )
+}
+
+export function useTween(target, still) {
+  const [value, setValue] = useState(target)
+  const shown = useRef(target)
+  useEffect(() => {
+    if (still || shown.current === target) { shown.current = target; setValue(target); return }
+    const from = shown.current
+    const t0 = performance.now()
+    let raf
+    const tick = (t) => {
+      const p = Math.min(1, (t - t0) / 260)
+      const v = Math.round(from + (target - from) * (1 - Math.pow(1 - p, 3)))
+      shown.current = v
+      setValue(v)
+      if (p < 1) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [target, still])
+  return value
 }
 
 export function Reveal({ as: Tag = 'div', className = '', delay = 0, style, children, ...props }) {

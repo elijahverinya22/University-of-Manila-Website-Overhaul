@@ -1,24 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
-import { useIndicator, useMotion, useReorder } from '../hooks/useMotion.js'
+import { useRef, useState } from 'react'
+import { useIndicator } from '../hooks/useMotion.js'
 import { useSaved } from '../hooks/useSaved.js'
 import {
   offices, matches, studentServices, studentPrograms, campusEvents, alumniData,
 } from '../data/explore.js'
 import { contact } from '../data/content.js'
-import { Field, Icon, Lightbox, PageTitle, Reveal } from './UI.jsx'
+import { EmptyState, Field, FilterStatus, Icon, Lightbox, PageTitle } from './UI.jsx'
+import FocusList from './FocusList.jsx'
+import ListDetail from './ListDetail.jsx'
 
 function PhoneLinks({ phone, iconSize = 18 }) {
   return <div className="numbers"><Icon name="phone" size={iconSize} /><div className="number-list">{phone.split(' / ').map(n => n.length === 9
     ? <a key={n} href={'tel:+632' + n.replaceAll('-', '')}>(02) {n}</a>
     : <span key={n}>{n}</span>)}</div></div>
-}
-
-export function Office({ office }) {
-  return <article className="office">
-    <h2>{office.title}</h2><p>{office.topic}</p>
-    <div><Icon name="pin" size={18} />{office.location}</div>
-    <PhoneLinks phone={office.phone} />
-  </article>
 }
 
 const SERVICE_META = [
@@ -41,11 +35,51 @@ function officeBuilding(loc) {
   return 'Other Buildings'
 }
 
-function floorLabel(loc) {
-  const m = loc.match(/^(Ground floor|\d+(?:st|nd|rd|th) floor)/i)
-  if (m) return m[1]
-  return loc.split(',')[0].trim()
+function CopyNumber({ text }) {
+  const [done, setDone] = useState(false)
+  const timer = useRef(0)
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(text) } catch {
+      const ta = document.createElement('textarea')
+      ta.value = text
+      document.body.appendChild(ta)
+      ta.select()
+      try { document.execCommand('copy') } catch {}
+      ta.remove()
+    }
+    setDone(true)
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => setDone(false), 2000)
+  }
+  return <span className="copy-wrap">
+    <button type="button" className={`copy-btn${done ? ' is-done' : ''}`} onClick={copy} aria-label={`Copy number ${text}`}>
+      <Icon name={done ? 'check' : 'list'} size={15} />{done ? 'Copied' : 'Copy number'}
+    </button>
+    <span className="sr-only" role="status" aria-live="polite">{done ? `Copied ${text}` : ''}</span>
+  </span>
 }
+
+function OfficeDetail({ o }) {
+  const numbers = o.phone.split(' / ')
+  const showTopic = o.topic && o.topic.trim().toLowerCase() !== o.title.trim().toLowerCase()
+  return <>
+    <h2>{o.title}</h2>
+    {showTopic && <p className="ld-statement">{o.topic}</p>}
+    <dl className="service-meta">
+      <div><dt>Location</dt><dd><Icon name="pin" size={16} />{o.location}</dd></div>
+      <div><dt>Contact</dt><dd>
+        <ul className="dir-numbers">
+          {numbers.map(n => <li key={n}>
+            {n.length === 9 ? <a href={'tel:+632' + n.replaceAll('-', '')}>(02) {n}</a> : <span>{n}</span>}
+            <CopyNumber text={n.length === 9 ? '(02) ' + n : n} />
+          </li>)}
+        </ul>
+      </dd></div>
+    </dl>
+  </>
+}
+
+const OFFICE_SUGGESTIONS = ['Registrar', 'Clinic', 'Library']
 
 export function Directory({ detail }) {
   const [q, setQ] = useState('')
@@ -59,26 +93,17 @@ export function Directory({ detail }) {
   const rows = office || bldg === 'All Buildings'
     ? baseRows
     : baseRows.filter(o => officeBuilding(o.location) === bldg)
-
-  const zoneOrder = [
-    { id: 'Annex Building', label: 'Annex Building' },
-    { id: 'Noli-Fili Building', label: 'Noli-Fili Building' },
-    { id: 'ABE Building', label: 'ABE Building' },
-    { id: 'Other Buildings', label: 'Main, Basic Ed & Campus Facilities' },
-  ]
-  const zones = zoneOrder
-    .map(z => ({ ...z, items: rows.filter(o => officeBuilding(o.location) === z.id) }))
-    .filter(z => z.items.length > 0)
+  const reset = () => { setQ(''); setBldg('All Buildings') }
 
   const mapPhoto = [{
     src: `${import.meta.env.BASE_URL}photos/about/campus-map.jpg`,
-    title: 'University of Manila — Campus Map',
+    title: 'University of Manila: Campus Map. Click to zoom.',
     alt: 'University of Manila Campus Map showing building locations',
   }]
 
   return <section className="page">
     <PageTitle title="Office Directory" />
-    {office ? <a className="text-btn" href="#directory" onClick={() => { setQ(''); setBldg('All Buildings') }}><Icon name="left" /> All Offices</a> : (
+    {office ? <a className="text-btn" href="#directory" onClick={reset}><Icon name="left" /> All Offices</a> : (
       <div className="dir-wayfinder-head">
         <div className="dir-wayfinder-controls">
           <Field label="Search offices" value={q} setValue={setQ} placeholder="Registrar, tuition, library…" />
@@ -93,46 +118,34 @@ export function Directory({ detail }) {
               >{b}</button>
             ))}
           </div>
-          <p className="hint" role="status" style={{ margin: '6px 0 0' }}>{rows.length} {rows.length === 1 ? 'office' : 'offices'} · <a href="#services">View all student services</a></p>
+          <FilterStatus shown={rows.length} total={offices.length} noun="offices" />
         </div>
         <button type="button" className="dir-map-card" onClick={() => setMapOpen(true)} aria-label="Enlarge University of Manila Campus Map">
           <img src={mapPhoto[0].src} alt={mapPhoto[0].alt} />
           <span className="dir-map-scrim" aria-hidden="true" />
           <span className="photo-cue" aria-hidden="true"><Icon name="expand" size={16} /></span>
-          <span className="dir-map-caption">
-            <Icon name="pin" size={15} />
-            <strong>Campus Map</strong>
-            <small>Click to zoom</small>
-          </span>
         </button>
       </div>
     )}
-    {!rows.length && <div style={{ margin: '24px 0' }}><button className="text-btn" onClick={() => { setQ(''); setBldg('All Buildings') }}>Clear Search &amp; Filters</button></div>}
-    <div className="dir-zones">
-      {zones.map(zone => (
-        <section className="dir-zone" key={zone.id} aria-label={zone.label}>
-          <header className="dir-zone-head">
-            <span className="dir-zone-title"><Icon name="hall" size={20} /><h2>{zone.label}</h2></span>
-            <span className="dir-zone-count">{zone.items.length} {zone.items.length === 1 ? 'office' : 'offices'}</span>
-          </header>
-          <div className="dir-zone-grid">
-            {zone.items.map(o => (
-              <article className="dir-office-card" key={o.title}>
-                <div className="dir-office-top">
-                  <span className="dir-floor-pill">{floorLabel(o.location)}</span>
-                </div>
-                <h3>{o.title}</h3>
-                <p className="dir-office-topic">{o.topic}</p>
-                <div className="dir-office-meta">
-                  <div className="dir-office-loc"><Icon name="pin" size={16} /><span>{o.location}</span></div>
-                  <PhoneLinks phone={o.phone} iconSize={16} />
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-      ))}
-    </div>
+    {!rows.length
+      ? <EmptyState
+          message={q ? `No office matches “${q}”${bldg !== 'All Buildings' ? ' in ' + bldg : ''}.` : `No offices are listed in ${bldg}.`}
+          suggestions={OFFICE_SUGGESTIONS}
+          onPick={(t) => { setQ(t); setBldg('All Buildings') }}
+          onClear={reset}
+          clearLabel="Clear search and filters"
+        />
+      : <ListDetail
+          key={q + '|' + bldg + '|' + (office ? detail : '')}
+          label="Offices"
+          className="dir-ld"
+          items={rows.map(o => ({
+            id: o.title,
+            meta: officeBuilding(o.location),
+            label: o.title,
+            body: <OfficeDetail o={o} />,
+          }))}
+        />}
     <p className="hint">For seven-digit local numbers, call <a href="tel:+63287355085">(02) 8735-5085</a> and ask to be connected to the office.</p>
     <a href="#contact" className="btn btn-solid">Campus Directions <Icon /></a>
     {mapOpen && <Lightbox photos={mapPhoto} index={0} onChange={() => {}} onClose={() => setMapOpen(false)} />}
@@ -141,7 +154,6 @@ export function Directory({ detail }) {
 
 export function Services() {
   const [q, setQ] = useState('')
-  const grid = useReorder(q)
   const items = studentServices
     .map((s, i) => ({ ...s, office: offices[s.officeIndex], visual: SERVICE_META[i % SERVICE_META.length] }))
     .filter(s => matches(q, s.office.title, s.tag, s.summary, s.office.location, s.office.topic))
@@ -161,27 +173,38 @@ export function Services() {
       <Field label="Filter student services" value={q} setValue={setQ} placeholder="Filter: library, tuition, clinic, guidance…" />
       <a href="#students" className="text-btn">Student Life &amp; Programs <Icon /></a>
     </div>
-    <p className="hint" role="status">{items.length} {items.length === 1 ? 'service' : 'services'} shown</p>
-    {!items.length && <button className="text-btn" onClick={() => setQ('')}>Clear Filter</button>}
-    <div ref={grid} className="service-cards hub-mosaic">
-      {items.map(s => <article className={`service-card hub-card tone-${s.visual.tone}`} key={s.office.title}>
-        <div className="hub-card-top">
-          <span className="hub-icon" aria-hidden="true"><Icon name={s.visual.icon} size={22} /></span>
-          <div className="hub-title-group">
-            <span className="hub-tag">{s.tag}</span>
-            <h2>{s.office.title}</h2>
-          </div>
-        </div>
-        <div className="hub-card-body">
-          <p className="service-summary">{s.summary}</p>
-          <dl className="service-meta">
-            <div><dt>Location</dt><dd><Icon name="pin" size={16} />{s.office.location}</dd></div>
-            <div><dt>Hours</dt><dd>{s.hours}</dd></div>
-            <div><dt>Contact</dt><dd><PhoneLinks phone={s.office.phone} iconSize={16} /></dd></div>
-          </dl>
-        </div>
-      </article>)}
-    </div>
+    <FilterStatus shown={items.length} total={studentServices.length} noun="services" />
+    {!items.length && <EmptyState
+      message={`No student service matches “${q}”.`}
+      suggestions={['Library', 'Clinic', 'Guidance']}
+      onPick={setQ}
+      onClear={() => setQ('')}
+      clearLabel="Clear filter"
+    />}
+    {items.length > 0 && (
+      <ListDetail
+        key={q}
+        label="Student services"
+        className="svc"
+        items={items.map((s) => ({
+          id: s.office.title,
+          meta: s.tag,
+          label: s.office.title,
+          body: (
+            <>
+              <h2>{s.office.title}</h2>
+              <p className="ld-statement">{s.summary}</p>
+              <dl className="service-meta">
+                <div><dt>Location</dt><dd><Icon name="pin" size={16} />{s.office.location}</dd></div>
+                <div><dt>Hours</dt><dd>{s.hours}</dd></div>
+                <div><dt>Contact</dt><dd><PhoneLinks phone={s.office.phone} iconSize={16} /></dd></div>
+              </dl>
+              <a className="pex-go" href={`#directory/${s.officeIndex}`}>Find it in the directory <Icon /></a>
+            </>
+          ),
+        }))}
+      />
+    )}
     <div className="actions">
       <a className="btn btn-solid" href="#students">Students <Icon /></a>
       <a className="btn btn-ghost" href="#directory">Full Office Directory</a>
@@ -189,29 +212,22 @@ export function Services() {
   </section>
 }
 
-function EventCard({ event, onOpen, lightboxOpen }) {
-  const mode = useMotion()
+function EventCard({ event, onOpen }) {
   const [index, setIndex] = useState(0)
-  const [paused, setPaused] = useState(false)
-  const [hovered, setHovered] = useState(false)
+  const thumbRefs = useRef([])
   const total = event.photos.length
   const go = (next) => setIndex((next + total) % total)
-
-  useEffect(() => {
-    if (paused || hovered || lightboxOpen || mode === 'still' || total < 2) return
-    const timer = setInterval(() => setIndex((i) => (i + 1) % total), 4500)
-    return () => clearInterval(timer)
-  }, [paused, hovered, lightboxOpen, mode, total])
+  const onKey = (e) => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+    if (!d || total < 2) return
+    e.preventDefault()
+    const n = (index + d + total) % total
+    go(n)
+    thumbRefs.current[n]?.focus()
+  }
 
   return (
-    <article
-      className="event-card"
-      id={event.id}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onFocus={() => setHovered(true)}
-      onBlur={() => setHovered(false)}
-    >
+    <article className="event-card" id={event.id} onKeyDown={onKey}>
       <div className="event-media">
         <div className="event-viewport">
           <div className="event-track" style={{ transform: `translateX(-${index * 100}%)` }}>
@@ -251,30 +267,22 @@ function EventCard({ event, onOpen, lightboxOpen }) {
         </div>
         {total > 1 && (
           <>
-            <div className="event-progress-rail" aria-hidden="true">
-              <i style={{ transform: `scaleX(${(index + 1) / total})` }} />
-            </div>
             <div className="event-dots-row">
-              <div className="event-dots" role="group" aria-label={`${event.title} slides`}>
+              <div className="event-thumbs" role="group" aria-label={`${event.title}: choose a photo (left and right arrow keys also work)`}>
                 {event.photos.map((ph, idx) => (
                   <button
                     key={ph.src}
                     type="button"
-                    className="event-dot"
+                    className="event-thumb"
+                    ref={(el) => { thumbRefs.current[idx] = el }}
                     aria-label={`Show photo ${idx + 1} of ${total}`}
                     aria-current={idx === index ? 'true' : undefined}
                     onClick={() => go(idx)}
-                  />
+                  >
+                    <img src={ph.src} alt="" loading="lazy" />
+                  </button>
                 ))}
               </div>
-              <button
-                type="button"
-                className="event-pause"
-                aria-pressed={paused}
-                onClick={() => setPaused((p) => !p)}
-              >
-                {paused ? 'Auto-Play' : 'Pause'}
-              </button>
             </div>
           </>
         )}
@@ -286,6 +294,49 @@ function EventCard({ event, onOpen, lightboxOpen }) {
         {event.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
       </div>
     </article>
+  )
+}
+
+const LIFE_GROUPS = {
+  'orientation': 'Start of year', 'blood-donation': 'Service', 'educ-day': 'Celebrations', 'foundation-day': 'Celebrations',
+  'year-end-party': 'Celebrations', 'intramurals': 'Celebrations', 'research-seminar': 'Academics',
+  'graduation-mass': 'Graduation', 'baccalaureate-mass': 'Graduation', 'commencement-exercises': 'Graduation',
+}
+
+function StudentLifeShowcase({ onOpen }) {
+  const [sel, setSel] = useState(campusEvents[0].id)
+  const [group, setGroup] = useState('All')
+  const groups = ['All', ...new Set(campusEvents.map((e) => LIFE_GROUPS[e.id]))]
+  const shown = campusEvents.filter((e) => group === 'All' || LIFE_GROUPS[e.id] === group)
+  const event = campusEvents.find((e) => e.id === sel)
+  return (
+    <div className="slife">
+      <div className="slife-bar">
+        <div className="slife-filters" role="group" aria-label="Filter moments">
+          {groups.map((g) => (
+            <button type="button" key={g} className={`chip${group === g ? ' is-on' : ''}`} aria-pressed={group === g} onClick={() => setGroup(g)}>{g}</button>
+          ))}
+        </div>
+        <FilterStatus shown={shown.length} total={campusEvents.length} noun="moments" />
+      </div>
+      <ul className="slife-rail">
+        {shown.map((e) => (
+          <li key={e.id}>
+            <button type="button" className={`slife-tile${e.id === sel ? ' is-active' : ''}`} aria-pressed={e.id === sel} onClick={() => setSel(e.id)}>
+              <img src={e.photos[0].src} alt="" loading="lazy" width="320" height="240" />
+              <span className="slife-tile-scrim" aria-hidden="true" />
+              <span className="slife-tile-text">
+                <small>{e.photos.length} photos</small>
+                <strong>{e.title}</strong>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="slife-stage">
+        <EventCard key={event.id} event={event} onOpen={(i) => onOpen(event.photos, i)} />
+      </div>
+    </div>
   )
 }
 
@@ -303,33 +354,19 @@ export function CurrentStudents() {
     <div className="section-block" id="campus-events">
       <div className="events-heading">
         <h2>UManian’s Life</h2>
-        <span className="heading-rule" aria-hidden="true" />
       </div>
-      <div className="event-stack">
-        {campusEvents.map(ev => (
-          <Reveal key={ev.id}>
-            <EventCard
-              event={ev}
-              lightboxOpen={!!lightbox}
-              onOpen={(index) => setLightbox({ photos: ev.photos, index })}
-            />
-          </Reveal>
-        ))}
-      </div>
+      <StudentLifeShowcase onOpen={(photos, index) => setLightbox({ photos, index })} />
     </div>
 
     <div className="inst-band inst-band-green students-dev-band" style={{ marginTop: 56 }}>
       <div className="about-section-head about-head-light">
-        <span className="eyebrow">Holistic Formation</span>
         <h2>Student Development Programs</h2>
       </div>
-      <Reveal className="pillar-grid is-dark reveal-stagger">
-        {studentPrograms.map((p, i) => <article className="pillar-card is-dark" key={p.title}>
-          <span className="pillar-index">0{i + 1}</span>
-          <h3>{p.title}</h3>
-          <p>{p.body}</p>
-        </article>)}
-      </Reveal>
+      <ListDetail
+        tone="dark"
+        label="Student development programs"
+        items={studentPrograms.map((p) => ({ id: p.title, label: p.title, body: <><h3>{p.title}</h3><p className="ld-statement">{p.body}</p></> }))}
+      />
     </div>
 
     <div className="section-block callout-bar" style={{ marginTop: 48 }}>
@@ -356,18 +393,56 @@ export function CurrentStudents() {
 
 const emptyAlumni = { fullName: '', batchYear: '', program: '', email: '', phone: '' }
 
+function validateAlumni(f) {
+  const e = {}
+  if (!f.fullName.trim()) e.fullName = 'Enter your full name.'
+  if (!f.batchYear.trim()) e.batchYear = 'Enter the year you graduated, for example 2024.'
+  else if (!/^\d{4}$/.test(f.batchYear.trim())) e.batchYear = 'Use a four-digit year, for example 2024.'
+  if (!f.email.trim()) e.email = 'Enter your email address.'
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = 'Use an email like name@example.com.'
+  return e
+}
+
+function AlumniField({ id, label, error, children }) {
+  return <label htmlFor={id}>{label}
+    {children}
+    <span id={id + '-err'} className={`field-error${error ? ' is-shown' : ''}`} role={error ? 'alert' : undefined}>{error || ''}</span>
+  </label>
+}
+
 export function Alumni() {
   const [form, setForm] = useState(emptyAlumni)
+  const [touched, setTouched] = useState({})
   const [registrations, setRegistrations] = useSaved('um-alumni-reg', [])
-  const [submitted, setSubmitted] = useState(false)
+  const [done, setDone] = useState(null)
   const alumniOffice = offices[17]
+  const errors = validateAlumni(form)
+  const shown = (k) => (touched[k] ? errors[k] : undefined)
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
+  const bind = (k) => ({
+    id: 'al-' + k, value: form[k], onChange: set(k), onBlur: () => setTouched(t => ({ ...t, [k]: true })),
+    'aria-invalid': shown(k) ? 'true' : undefined, 'aria-describedby': 'al-' + k + '-err',
+  })
 
   const onSubmit = e => {
     e.preventDefault()
-    if (!form.fullName.trim() || !form.email.trim() || !form.batchYear.trim()) return
-    setRegistrations(prev => [{ ...form, id: Date.now() }, ...prev])
-    setSubmitted(true)
+    const errs = validateAlumni(form)
+    if (Object.keys(errs).length) {
+      setTouched({ fullName: true, batchYear: true, email: true })
+      document.getElementById('al-' + Object.keys(errs)[0])?.focus()
+      return
+    }
+    const entry = { ...form, id: Date.now() }
+    setRegistrations(prev => [entry, ...prev])
+    setDone(entry)
     setForm(emptyAlumni)
+    setTouched({})
+  }
+  const edit = () => {
+    setRegistrations(prev => prev.filter(r => r.id !== done.id))
+    const { id, ...fields } = done
+    setForm(fields)
+    setDone(null)
   }
 
   return <section className="page inst-page">
@@ -385,24 +460,21 @@ export function Alumni() {
     </div>
 
     <div className="inst-band inst-band-green alumni-metrics-band">
-      <Reveal className="alumni-metrics is-dark reveal-stagger">
-        {alumniData.highlights.map(h => <div className="alumni-metric" key={h.label}>
-          <span className="eyebrow">{h.label}</span>
-          <strong>{h.value}</strong>
-          <p>{h.detail}</p>
-        </div>)}
-      </Reveal>
+      <ListDetail
+        tone="dark"
+        label="Alumni facts"
+        items={alumniData.highlights.map(h => ({
+          id: h.label,
+          label: h.label,
+          body: <><h3>{h.value}</h3><p className="ld-statement">{h.detail}</p></>,
+        }))}
+      />
     </div>
 
     <div className="details-grid alumni-layout" style={{ marginTop: 48 }}>
       <div>
         <h2>UMAA Objectives</h2>
-        <ol className="cp-rule-grid is-single">
-          {alumniData.objectives.map((o, i) => <li className="cp-rule-item" key={o}>
-            <span className="cp-rule-num">0{i + 1}</span>
-            <p>{o}</p>
-          </li>)}
-        </ol>
+        <FocusList ordered items={alumniData.objectives.map((o) => ({ text: o }))} />
         <div className="office office-plaque" style={{ marginTop: 28 }}>
           <h2>Alumni Affairs Office</h2>
           <p>Membership records, alumni activities, and graduate tracer coordination.</p>
@@ -414,19 +486,35 @@ export function Alumni() {
       <div className="alumni-panel">
         <h2>Alumni Membership Registration</h2>
         <p>Join the University of Manila Alumni Association to stay connected with reunions, university initiatives, and fellow graduates.</p>
-        <form className="alumni-form" onSubmit={onSubmit}>
-          <label>Full Name<input required value={form.fullName} onChange={e => setForm({ ...form, fullName: e.target.value })} placeholder="Juan Dela Cruz" /></label>
-          <div className="alumni-row">
-            <label>Batch / Year Graduated<input required value={form.batchYear} onChange={e => setForm({ ...form, batchYear: e.target.value })} placeholder="2024" inputMode="numeric" /></label>
-            <label>College / Program<input value={form.program} onChange={e => setForm({ ...form, program: e.target.value })} placeholder="BS Computer Science" /></label>
+        <div className="swap-stack">
+          <div className={`swap-pane${done ? '' : ' is-on'}`} inert={!!done}>
+            <form className="alumni-form" onSubmit={onSubmit} noValidate>
+              <AlumniField id="al-fullName" label="Full Name" error={shown('fullName')}>
+                <input {...bind('fullName')} autoComplete="name" placeholder="Juan Dela Cruz" />
+              </AlumniField>
+              <div className="alumni-row">
+                <AlumniField id="al-batchYear" label="Batch / Year Graduated" error={shown('batchYear')}>
+                  <input {...bind('batchYear')} placeholder="2024" inputMode="numeric" />
+                </AlumniField>
+                <label htmlFor="al-program">College / Program<input id="al-program" value={form.program} onChange={set('program')} placeholder="BS Computer Science" /></label>
+              </div>
+              <div className="alumni-row">
+                <AlumniField id="al-email" label="Email Address" error={shown('email')}>
+                  <input {...bind('email')} type="email" autoComplete="email" placeholder="name@example.com" />
+                </AlumniField>
+                <label htmlFor="al-phone">Contact Number<input id="al-phone" value={form.phone} onChange={set('phone')} placeholder="+63 9XX XXX XXXX" /></label>
+              </div>
+              <button type="submit" className="btn btn-solid">Submit Registration <Icon /></button>
+            </form>
           </div>
-          <div className="alumni-row">
-            <label>Email Address<input required type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} placeholder="name@example.com" /></label>
-            <label>Contact Number<input value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} placeholder="+63 9XX XXX XXXX" /></label>
+          <div className={`swap-pane${done ? ' is-on' : ''}`} inert={!done}>
+            {done && <div className="celebrate form-done" role="status">
+              <strong><Icon name="check" size={18} /> Registered: {done.fullName}, Batch {done.batchYear}</strong>
+              <p>Registration saved. Bring a valid ID to the Alumni Affairs Office (Ground floor, Annex Building) to finalize your UMAA membership.</p>
+              <button type="button" className="btn btn-ghost" onClick={edit}>Edit my details</button>
+            </div>}
           </div>
-          <button type="submit" className="btn btn-solid">Submit Registration <Icon /></button>
-        </form>
-        {submitted && <p className="celebrate" role="status">Registration saved. Bring a valid ID to the Alumni Affairs Office (Ground floor, Annex Building) to finalize your UMAA membership.</p>}
+        </div>
         {registrations.length > 0 && <p className="hint">{registrations.length} saved {registrations.length === 1 ? 'entry' : 'entries'} on this device.</p>}
       </div>
     </div>
@@ -436,17 +524,20 @@ export function Alumni() {
 export function Visit() {
   const url = 'https://www.google.com/maps?q=' + encodeURIComponent(contact.mapQuery)
   const [map, setMap] = useState(false)
-  return <section className="page visit">
-    <div className="visit-card"><PageTitle title="Visit Campus">{contact.address}</PageTitle>
+  return <section className="page">
+    <PageTitle title="Visit Campus">{contact.address}</PageTitle>
+    <div className="visit">
+    <div className="visit-card">
       <h2>General Office Hours</h2><p>Monday–Saturday, 8:00 AM–7:00 PM<br />Office hours may vary by department.</p>
       <address><a href="tel:+63287355085">(02) 8735-5085</a>
         {contact.mobiles.map(n => <a key={n} href={'tel:' + n.replaceAll(' ', '')}>{n}</a>)}
         <a href={'mailto:' + contact.email}>{contact.email}</a><a href={contact.facebook}>UM on Facebook ↗</a></address>
-      <div className="actions"><a className="btn btn-solid" href={url}>Get directions <Icon name="out" /></a>
-        <a href="#directory" className="text-btn">Office directory <Icon /></a></div>
+      <div className="actions"><a className="btn btn-solid" href={url}>Get Directions <Icon name="out" /></a>
+        <a href="#directory" className="text-btn">Office Directory <Icon /></a></div>
     </div>
     <div className="visit-map">{map ? <iframe title="University of Manila location" src={url + '&output=embed'} /> :
       <><img src={import.meta.env.BASE_URL + 'photos/facade.webp'} alt="University of Manila entrance" />
-        <button className="btn" onClick={() => setMap(true)}><Icon name="pin" /> Show Google map</button></>}</div>
+        <button className="btn" onClick={() => setMap(true)}><Icon name="pin" /> Show Google Map</button></>}</div>
+    </div>
   </section>
 }

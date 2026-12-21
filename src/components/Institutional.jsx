@@ -1,7 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { researchData, communityData, linkagesData } from '../data/institutional.js'
 import { useMotion } from '../hooks/useMotion.js'
 import { Icon, Lightbox, PageTitle, Reveal, SlidingTabs } from './UI.jsx'
+import LinkageMap from './LinkageMap.jsx'
+import ListDetail from './ListDetail.jsx'
+import FocusList from './FocusList.jsx'
+import VisionMission from './VisionMission.jsx'
 
 function LeaderFeature({ leader, onOpen }) {
   return (
@@ -40,57 +44,25 @@ export function Research() {
         <LeaderFeature leader={dir} onOpen={() => setLightboxOpen(true)} />
       </div>
 
-      {/* Full-bleed Deep Seal Green Vision & Mission Band */}
       <div className="inst-band inst-band-green">
-        <Reveal className="inst-vm-split reveal-stagger">
-          <article className="inst-vm-col">
-            <span className="eyebrow">Research Vision</span>
-            <p>{researchData.vision}</p>
-          </article>
-          <article className="inst-vm-col">
-            <span className="eyebrow">Research Mission</span>
-            <p>{researchData.mission}</p>
-          </article>
-        </Reveal>
+        <Reveal><VisionMission tone="dark" name="Research" vision={researchData.vision} mission={researchData.mission} /></Reveal>
       </div>
 
       <div className="inst-block">
         <div className="about-section-head">
-          <span className="eyebrow about-eyebrow-dark">Research &amp; Development Center</span>
           <h2>Goals of the Center</h2>
           <p>{researchData.goalsIntro}</p>
         </div>
-        <Reveal as="ol" className="cp-rule-grid reveal-stagger">
-          {researchData.goals.map((g, i) => (
-            <li className="cp-rule-item" key={i}>
-              <span className="cp-rule-num">{String(i + 1).padStart(2, '0')}</span>
-              <p>{g}</p>
-            </li>
-          ))}
-        </Reveal>
+        <FocusList ordered items={researchData.goals.map((g) => ({ text: g }))} />
       </div>
 
       <div className="inst-block inst-band inst-band-parchment inst-block-flush">
         <div className="about-section-head">
-          <span className="eyebrow about-eyebrow-dark">Scholarly Output</span>
           <h2>Research Publications</h2>
         </div>
         <Reveal className="inst-pub-grid reveal-stagger">
           {researchData.publications.map((pub, i) => (
-            <article className={`inst-journal-card tone-${i % 3}`} key={pub.title}>
-              <div className="inst-journal-cover">
-                <span className="inst-journal-pill">{pub.type}</span>
-                <h3>{pub.title}</h3>
-              </div>
-              <div className="inst-journal-body">
-                <p>{pub.summary}</p>
-                {pub.href && (
-                  <a className="cp-inline-link" href={pub.href} target="_blank" rel="noreferrer">
-                    Open PDF Issue <Icon name="out" size={15} />
-                  </a>
-                )}
-              </div>
-            </article>
+            <JournalCard pub={pub} tone={i % 3} key={pub.title} />
           ))}
         </Reveal>
       </div>
@@ -110,9 +82,7 @@ export function Research() {
 export function CommunityDevelopment() {
   const mode = useMotion()
   const [slide, setSlide] = useState(0)
-  const [paused, setPaused] = useState(false)
-  const [hovered, setHovered] = useState(false)
-  const [activeC, setActiveC] = useState(0)
+  const thumbRefs = useRef([])
   const [lightboxIdx, setLightboxIdx] = useState(null)
 
   const dir = communityData.director
@@ -125,44 +95,30 @@ export function CommunityDevelopment() {
     ...outreach.photos,
   ]
 
-  useEffect(() => {
-    if (paused || hovered || lightboxIdx !== null || mode === 'still' || total < 2) return
-    const timer = setInterval(() => setSlide((i) => (i + 1) % total), 4500)
-    return () => clearInterval(timer)
-  }, [paused, hovered, lightboxIdx, mode, total])
+  const onKey = (e) => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+    if (!d) return
+    e.preventDefault()
+    const n = (slide + d + total) % total
+    go(n)
+    thumbRefs.current[n]?.focus()
+  }
 
   return (
     <section className="page inst-page">
       <div className="inst-hero-split">
         <div className="inst-hero-copy">
           <PageTitle title="Community Development" />
-          <div className="inst-diptych" style={{ marginTop: 18 }}>
-            <article className="inst-diptych-panel is-green">
-              <span className="eyebrow">CESDEV Vision</span>
-              <p>{communityData.vision}</p>
-            </article>
-            <article className="inst-diptych-panel is-sage">
-              <span className="eyebrow">CESDEV Mission</span>
-              <p>{communityData.mission}</p>
-            </article>
-          </div>
+          <VisionMission name="CESDEV" vision={communityData.vision} mission={communityData.mission} />
         </div>
         <LeaderFeature leader={dir} onOpen={() => setLightboxIdx(0)} />
       </div>
 
-      {/* Outreach Spotlight — Full-bleed Deep Emerald Exhibition Band */}
       <div className="inst-band inst-band-green">
         <div className="about-section-head about-head-light">
-          <span className="eyebrow">Community Development Activities</span>
           <h2>{outreach.title}</h2>
         </div>
-        <article
-          className="event-card is-square inst-exhibition-card"
-          onMouseEnter={() => setHovered(true)}
-          onMouseLeave={() => setHovered(false)}
-          onFocus={() => setHovered(true)}
-          onBlur={() => setHovered(false)}
-        >
+        <article className="event-card is-square inst-exhibition-card" onKeyDown={onKey}>
           <div className="event-media">
             <div className="event-viewport">
               <div className="event-track" style={{ transform: `translateX(-${slide * 100}%)` }}>
@@ -186,25 +142,22 @@ export function CommunityDevelopment() {
                 <Icon name="right" size={20} />
               </button>
             </div>
-            <div className="event-progress-rail" aria-hidden="true">
-              <i style={{ transform: `scaleX(${(slide + 1) / total})` }} />
-            </div>
             <div className="event-dots-row">
-              <div className="event-dots" role="group" aria-label="Outreach slides">
+              <div className="event-thumbs" role="group" aria-label="Choose an outreach photo (left and right arrow keys also work)">
                 {outreach.photos.map((ph, idx) => (
                   <button
                     key={ph.src}
                     type="button"
-                    className="event-dot"
+                    className="event-thumb"
+                    ref={(el) => { thumbRefs.current[idx] = el }}
                     aria-label={`Show photo ${idx + 1} of ${total}`}
                     aria-current={idx === slide ? 'true' : undefined}
                     onClick={() => go(idx)}
-                  />
+                  >
+                    <img src={ph.src} alt="" loading="lazy" />
+                  </button>
                 ))}
               </div>
-              <button type="button" className="event-pause" aria-pressed={paused} onClick={() => setPaused((p) => !p)}>
-                {paused ? 'Auto-Play' : 'Pause'}
-              </button>
             </div>
           </div>
           <div className="event-copy">
@@ -216,107 +169,53 @@ export function CommunityDevelopment() {
         </article>
       </div>
 
-      {/* Objectives & Excellence Pillars (Tonal Triad) */}
       <div className="inst-block">
         <div className="about-section-head">
-          <span className="eyebrow about-eyebrow-dark">Program Direction</span>
           <h2>CESDEV Objectives</h2>
         </div>
-        <Reveal as="ol" className="cp-rule-grid reveal-stagger">
-          {communityData.objectives.map((item, i) => (
-            <li className="cp-rule-item" key={i}>
-              <span className="cp-rule-num">{String(i + 1).padStart(2, '0')}</span>
-              <p>{item}</p>
-            </li>
-          ))}
-        </Reveal>
+        <FocusList ordered items={communityData.objectives.map((o) => ({ text: o }))} />
         <h3 className="sch-subhead" style={{ marginTop: 42 }}>Attaining Excellence in Community Service</h3>
-        <Reveal className="inst-triad-grid reveal-stagger">
-          {communityData.excellencePillars.map((p, i) => (
-            <article className={`inst-triad-card tone-${i}`} key={p}>
-              <span className="inst-triad-num">0{i + 1}</span>
-              <p>{p}</p>
-            </article>
-          ))}
-        </Reveal>
+        <FocusList ordered items={communityData.excellencePillars.map((x) => ({ text: x }))} />
       </div>
 
-      {/* Benefits of Outreach & Engagement */}
       <div className="inst-band inst-band-parchment">
         <div className="about-section-head">
-          <span className="eyebrow about-eyebrow-dark">Community Impact</span>
           <h2>Benefits of Outreach and Engagement</h2>
         </div>
-        <Reveal as="ul" className="inst-benefit-grid reveal-stagger">
-          {communityData.benefits.map((b) => (
-            <li key={b}>
-              <span className="inst-check-badge" aria-hidden="true"><Icon name="check" size={15} /></span>
-              <span>{b}</span>
-            </li>
-          ))}
-        </Reveal>
+        <ul className="plain-list">
+          {communityData.benefits.map((b) => <li key={b}>{b}</li>)}
+        </ul>
       </div>
 
-      {/* Service-Learning */}
       <div className="inst-block">
         <div className="about-section-head">
-          <span className="eyebrow about-eyebrow-dark">Three Phase Development Model</span>
           <h2>Preparing Students for Service-Learning Projects</h2>
           <p>{communityData.serviceLearningIntro}</p>
         </div>
-        <Reveal as="ol" className="inst-phase-grid reveal-stagger">
-          {communityData.preparationStrategies.map((s, i) => (
-            <li className={`inst-phase-card tone-${i % 3}`} key={i}>
-              <span className="inst-phase-badge">Phase {String(i + 1).padStart(2, '0')}</span>
-              <p>{s}</p>
-            </li>
-          ))}
-        </Reveal>
+        <FocusList ordered items={communityData.preparationStrategies.map((x, i) => ({ meta: `Phase ${i + 1}`, text: x }))} />
 
         <div className="inst-reflect-panel">
           <div className="inst-reflect-head">
-            <span className="eyebrow">Student Reflection</span>
             <h3>Reflection Exercises Help Students To</h3>
           </div>
-          <ol className="inst-reflect-list">
-            {communityData.reflectionBenefits.map((rb, i) => (
-              <li key={rb}>
-                <span className="inst-reflect-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                <span>{rb}</span>
-              </li>
-            ))}
-          </ol>
+          <FocusList ordered tone="dark" items={communityData.reflectionBenefits.map((x) => ({ text: x }))} />
         </div>
       </div>
 
-      {/* The 4 C's of Reflection — Full-bleed ACE-Inspired Interactive Deck */}
       <div className="inst-band inst-band-pine inst-block-flush">
         <div className="about-section-head about-head-light">
-          <span className="eyebrow">Service-Learning Reflection</span>
           <h2>The 4 C’s of Reflection</h2>
         </div>
-        <div className="about-pillars-deck" role="group" aria-label="The 4 C's of Reflection">
-          {communityData.fourCs.map((c, i) => {
-            const isOpen = activeC === i
-            return (
-              <button
-                type="button"
-                key={c.title}
-                aria-pressed={isOpen}
-                className={`about-pillar-card${isOpen ? ' is-open' : ''}`}
-                onClick={() => setActiveC(i)}
-                onMouseEnter={() => setActiveC(i)}
-              >
-                <span className="about-pillar-glyph" aria-hidden="true">{c.letter}</span>
-                <div className="about-pillar-top">
-                  <span className="about-pillar-num">0{i + 1}</span>
-                  <h3>{c.title}</h3>
-                </div>
-                <p>{c.detail}</p>
-              </button>
-            )
-          })}
-        </div>
+        <ListDetail
+          tone="dark"
+          label="The 4 C's of Reflection"
+          items={communityData.fourCs.map((c) => ({
+            id: c.title,
+            meta: c.letter,
+            label: c.title,
+            body: <><h3>{c.title}</h3><p className="ld-statement">{c.detail}</p></>,
+          }))}
+        />
       </div>
 
       {lightboxIdx !== null && (
@@ -328,6 +227,55 @@ export function CommunityDevelopment() {
         />
       )}
     </section>
+  )
+}
+
+function JournalCard({ pub, tone }) {
+  const [flipped, setFlipped] = useState(false)
+  return (
+    <div className={`jcard tone-${tone}${flipped ? ' is-flipped' : ''}`}>
+      <div className="jcard-inner">
+        <div className="jcard-face jcard-front" inert={flipped}>
+          <span className="inst-journal-pill">{pub.type}</span>
+          <h3>{pub.title}</h3>
+          <button type="button" className="jcard-flip" aria-expanded={flipped} onClick={() => setFlipped(true)}>
+            Read the summary <Icon name="right" size={16} />
+          </button>
+        </div>
+        <div className="jcard-face jcard-back" inert={!flipped}>
+          <p>{pub.summary}</p>
+          <div className="jcard-actions">
+            {pub.href && <a className="cp-inline-link" href={pub.href} target="_blank" rel="noreferrer">Open PDF issue <Icon name="out" size={15} /></a>}
+            <button type="button" className="jcard-back-btn" onClick={() => setFlipped(false)}>Back to cover</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function AlumniStage({ stories, onOpen }) {
+  const [i, setI] = useState(0)
+  const n = stories.length
+  const a = stories[i]
+  return (
+    <div className="astage" role="group" aria-roledescription="carousel" aria-label="Alumni success stories">
+      <div className="astage-main">
+        <button type="button" className="astage-img" onClick={() => onOpen(i + 1)} aria-label={`Enlarge ${a.title}`}>
+          <img key={a.src} src={a.src} alt={a.title} />
+          <span className="photo-cue" aria-hidden="true"><Icon name="expand" size={16} /></span>
+        </button>
+      </div>
+      <ul className="astage-thumbs">
+        {stories.map((s, k) => (
+          <li key={s.src}>
+            <button type="button" className={k === i ? 'is-active' : ''} aria-pressed={k === i} aria-label={`Show ${s.title}`} onClick={() => setI(k)}>
+              <img src={s.src} alt="" loading="lazy" />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
@@ -365,23 +313,7 @@ export function Linkages() {
         {tab === 'international' && (
           <div>
             <h2>Sisterhood Agreements &amp; Academic Exchanges</h2>
-            <div className="inst-atlas-grid">
-              {linkagesData.sisterSchools.map((s) => {
-                const loc = s.location.toLowerCase()
-                const country = loc.includes('japan') ? 'japan'
-                  : loc.includes('korea') ? 'korea'
-                  : loc.includes('taiwan') ? 'taiwan'
-                  : 'thailand'
-                const label = country === 'korea' ? 'South Korea' : country.charAt(0).toUpperCase() + country.slice(1)
-                return (
-                  <article className={`inst-atlas-card is-${country}`} key={s.name}>
-                    <span className="inst-country-pill">{label}</span>
-                    <strong>{s.name}</strong>
-                    <span className="inst-atlas-loc"><Icon name="pin" size={14} />{s.location}</span>
-                  </article>
-                )
-              })}
-            </div>
+            <LinkageMap schools={linkagesData.sisterSchools} />
           </div>
         )}
 
@@ -422,7 +354,6 @@ export function Linkages() {
         )}
       </div>
 
-      {/* Faculty + OJT & SEEMESOL — Full-bleed Warm Parchment Band */}
       <div className="inst-band inst-band-parchment">
         <div className="inst-ojt-grid">
           <figure className="inst-ojt-media">
@@ -432,7 +363,6 @@ export function Linkages() {
             </button>
           </figure>
           <div>
-            <span className="eyebrow about-eyebrow-dark">{linkagesData.ojt.tagline}</span>
             <h2 className="inst-display-sub">{linkagesData.ojt.title}</h2>
             <img className="inst-seemesol" src={linkagesData.ojt.seemesolLogo} alt="SEEMESOL career partner logo" />
             <div className="cp-prose">
@@ -446,26 +376,11 @@ export function Linkages() {
         </div>
       </div>
 
-      {/* Alumni Success Stories */}
       <div className="inst-block">
         <div className="about-section-head">
-          <span className="eyebrow about-eyebrow-dark">Career Outcomes</span>
           <h2>Alumni Success Stories</h2>
         </div>
-        <Reveal className="inst-alumni-grid reveal-stagger">
-          {linkagesData.alumniStories.map((a, idx) => (
-            <button
-              key={a.src}
-              type="button"
-              className="inst-alumni-card"
-              onClick={() => setLightboxIdx(idx + 1)}
-              aria-label={`Enlarge ${a.title}`}
-            >
-              <img src={a.src} alt={a.title} loading="lazy" />
-              <span className="photo-cue" aria-hidden="true"><Icon name="expand" size={16} /></span>
-            </button>
-          ))}
-        </Reveal>
+        <AlumniStage stories={linkagesData.alumniStories} onOpen={setLightboxIdx} />
       </div>
 
       {lightboxIdx !== null && (
