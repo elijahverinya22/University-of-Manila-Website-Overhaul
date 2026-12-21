@@ -240,7 +240,7 @@ progress {width:100%;height:14px;accent-color:var(--green);margin-top:19px}
 .award p,.aid h2+p {margin:8px 0}
 .cost {background:var(--green);color:var(--paper);padding:clamp(22px,3vw,48px);border-radius:16px}
 .cost-showcase {
-  background:radial-gradient(circle at 90% 10%,rgba(226,185,74,.22),transparent 48%),var(--green);
+  background:radial-gradient(circle at 90% 10%,rgba(255,255,255,.08),transparent 48%),var(--green);
   box-shadow:0 24px 56px -26px rgba(7,34,24,.45);
 }
 .cost p {color:var(--paper);font-size:1rem}
@@ -372,7 +372,7 @@ progress {width:100%;height:14px;accent-color:var(--green);margin-top:19px}
 .about-philo-monolith {
   position:relative;overflow:hidden;border-radius:20px;
   padding:clamp(32px,4vw,54px);
-  background:radial-gradient(circle at 88% 12%,rgba(226,185,74,.2),transparent 46%),var(--green);
+  background:radial-gradient(circle at 88% 12%,rgba(255,255,255,.07),transparent 46%),var(--green);
   color:var(--paper);display:flex;flex-direction:column;justify-content:center;
   box-shadow:0 24px 60px -24px rgba(7,34,24,.45);
 }
@@ -392,8 +392,9 @@ progress {width:100%;height:14px;accent-color:var(--green);margin-top:19px}
 .about-band-paper {background:var(--paper);color:var(--ink)}
 .about-band-parchment {background:var(--parchment);color:var(--ink);border-block:1px solid var(--line)}
 .about-band-pine {
-  background:radial-gradient(circle at 12% 85%,rgba(226,185,74,.1),transparent 42%),var(--green-deep);
+  background:radial-gradient(circle at 86% 50%,rgba(255,255,255,.08),transparent 46%),var(--green-deep);
   color:var(--paper);
+  overflow:hidden;
 }
 .about-ideals-center {padding-block:clamp(64px,7.5vw,108px)}
 .about-section-head {margin-bottom:clamp(28px,3.6vw,44px);max-width:none}
@@ -568,12 +569,14 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
   position:relative;
 }
 .inst-band-green {
-  background:radial-gradient(circle at 88% 15%,rgba(226,185,74,.16),transparent 45%),var(--green);
+  background:radial-gradient(circle at 86% 50%,rgba(255,255,255,.085),transparent 46%),var(--green);
   color:var(--paper);
+  overflow:hidden;
 }
 .inst-band-pine {
-  background:radial-gradient(circle at 15% 85%,rgba(226,185,74,.12),transparent 45%),var(--green-deep);
+  background:radial-gradient(circle at 86% 50%,rgba(255,255,255,.075),transparent 46%),var(--green-deep);
   color:var(--paper);
+  overflow:hidden;
 }
 .inst-band-parchment {background:var(--parchment);border-block:1px solid var(--line)}
 .inst-block {padding-block:clamp(44px,5.5vw,74px)}
@@ -1160,7 +1163,7 @@ html[data-motion=full] .about-seal-ring:not(.is-outer) {
 
 .cp-general-obj {
   margin:0 0 36px;padding:clamp(26px,3.2vw,40px);border-radius:16px;
-  background:radial-gradient(circle at 90% 18%,rgba(226,185,74,.16),transparent 46%),var(--green);
+  background:radial-gradient(circle at 90% 18%,rgba(255,255,255,.07),transparent 46%),var(--green);
   border:0;color:var(--paper);
 }
 .cp-general-obj .eyebrow {color:#f0df9e;font-size:.76rem;margin-bottom:10px}

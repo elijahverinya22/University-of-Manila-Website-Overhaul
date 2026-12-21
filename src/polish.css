@@ -1278,7 +1278,7 @@ html.still .cp-top-banner-btn img {transform:none!important}
   position:relative;overflow:hidden;border-radius:16px;
   padding:clamp(22px,2.4vw,28px);
   display:flex;flex-direction:column;gap:14px;
-  background:radial-gradient(circle at 90% 10%,rgba(226,185,74,.16),transparent 48%),var(--green);
+  background:radial-gradient(circle at 90% 10%,rgba(255,255,255,.065),transparent 48%),var(--green);
   border:1px solid var(--green);
   box-shadow:0 16px 34px -26px rgba(7,34,24,.55);
 }
@@ -1485,7 +1485,7 @@ html.still .cp-top-banner-btn img {transform:none!important}
 @media(max-width:520px){.alumni-founder-showcase {flex-direction:column;text-align:center}}
 
 .alumni-office-card {
-  background:radial-gradient(circle at 92% 14%,rgba(226,185,74,.2),transparent 48%),var(--green);
+  background:radial-gradient(circle at 92% 14%,rgba(255,255,255,.07),transparent 48%),var(--green);
   color:var(--paper);border-radius:16px;
   padding:clamp(22px,2.6vw,30px);display:flex;flex-direction:column;gap:10px;
 }
@@ -1788,7 +1788,7 @@ html.still .cp-top-banner-btn img {transform:none!important}
 .four-c-pillar {
   position:relative;overflow:hidden;border-radius:16px;
   padding:26px 22px 24px;
-  background:radial-gradient(circle at 86% 14%,rgba(226,185,74,.14),transparent 52%),
+  background:radial-gradient(circle at 86% 14%,rgba(255,255,255,.06),transparent 52%),
              rgba(250,249,246,.05);
   border:1px solid rgba(226,185,74,.26);
   display:flex;flex-direction:column;gap:12px;
@@ -1840,14 +1840,48 @@ html.still .cp-top-banner-btn img {transform:none!important}
   .cp-hero:not(.is-multi) .cp-portrait-frame {max-width:280px;margin-left:0}
 }
 
-/* ============ #4 College Programs Offered — Full-Bleed Forest-Green Band (No Side-by-Side Blocks) ============ */
+/* ============ #4 College Programs Offered — Full-Bleed Forest-Green Band with UM Seal Watermark & Faint White Glow ============ */
 .cp-programs-band {
+  position:relative;overflow:hidden;
   margin-inline:calc(var(--pad) * -1);
   margin-top:clamp(28px,3.6vw,44px);
   padding:clamp(34px,4.2vw,52px) var(--pad);
-  background:radial-gradient(circle at 88% 14%,rgba(226,185,74,.16),transparent 46%),
+  background:radial-gradient(circle at 86% 50%,rgba(255,255,255,.09),transparent 46%),
              linear-gradient(155deg,#104531 0%,var(--green) 52%,var(--green-deep) 100%);
   color:var(--paper);
+}
+/* Engraved translucent UM Seal watermark + faint white halo on LARGE full-bleed green bands only */
+.cp-programs-band > *,
+.inst-band-green > *,
+.inst-band-pine > *,
+.about-band-pine > * {
+  position:relative;z-index:1;
+}
+.cp-programs-band::before,
+.inst-band-green::before,
+.inst-band-pine::before,
+.about-band-pine::before {
+  content:"";
+  position:absolute;
+  right:max(-36px,calc(var(--pad) - 56px));
+  top:50%;
+  transform:translateY(-50%);
+  width:clamp(270px,31vw,430px);
+  aspect-ratio:1;
+  background:url('/photos/seal.webp') center / contain no-repeat;
+  opacity:.10;
+  filter:grayscale(1) invert(1) contrast(1.65) drop-shadow(0 0 28px rgba(255,255,255,.55));
+  mix-blend-mode:screen;
+  pointer-events:none;
+  z-index:0;
+}
+@media(max-width:760px){
+  .cp-programs-band::before,
+  .inst-band-green::before,
+  .inst-band-pine::before,
+  .about-band-pine::before {
+    width:240px;right:-64px;opacity:.075;
+  }
 }
 .cp-programs-band-head {margin-bottom:clamp(18px,2.4vw,28px)}
 .cp-programs-band-head h2 {
