@@ -806,26 +806,27 @@ main :is(.inst-monograph,.cp-prose,.event-copy) p {text-align:left}
 }
 .slife-feature-card {
   background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;
-  display:grid;grid-template-columns:minmax(0,1.22fr) minmax(240px,.88fr);
-  align-items:stretch;min-height:385px;
+  display:grid;grid-template-columns:minmax(0,1.18fr) minmax(260px,.92fr);
+  align-items:stretch;height:435px;
   box-shadow:0 20px 44px -32px rgba(7,34,24,.45);
 }
 .slife-cinema-stage {
-  position:relative;aspect-ratio:4/3;min-height:340px;height:100%;background:#050e0a;overflow:hidden;
+  position:relative;width:100%;height:100%;min-width:0;max-width:100%;
+  background:#050e0a;overflow:hidden;
 }
 .slife-cinema-frame {
   position:relative;display:block;width:100%;height:100%;padding:0;border:0;
   background:#050e0a;cursor:zoom-in;overflow:hidden;
 }
 .slife-cinema-img {
-  display:block;width:100%;height:100%;object-fit:cover;object-position:center 22%;transform-origin:center 30%;
+  display:block;width:100%;height:100%;object-fit:cover;object-position:center 26%;transform-origin:center 35%;
 }
 .slife-cinema-img.is-kenburns {
   animation:um-kenburns 3.2s ease-out forwards;
 }
 @keyframes um-kenburns {
   from {transform:scale(1)}
-  to {transform:scale(1.09)}
+  to {transform:scale(1.045)}
 }
 .slife-cinema-curtain {
   position:absolute;inset:0;background:#040a07;opacity:0;pointer-events:none;z-index:2;
@@ -860,7 +861,8 @@ main :is(.inst-monograph,.cp-prose,.event-copy) p {text-align:left}
   to {transform:scaleX(1)}
 }
 .slife-feature-body {
-  padding:clamp(18px,2.2vw,26px);display:flex;flex-direction:column;justify-content:center;gap:12px;
+  padding:clamp(18px,2vw,24px);display:flex;flex-direction:column;justify-content:center;gap:10px;
+  min-width:0;overflow-y:auto;
 }
 .slife-feature-cat {
   display:block;font:700 .72rem/1 var(--f-sans);letter-spacing:.11em;text-transform:uppercase;
@@ -881,8 +883,8 @@ main :is(.inst-monograph,.cp-prose,.event-copy) p {text-align:left}
   max-height:435px;overflow:hidden;
 }
 @media(max-width:1120px){
-  .slife-feature-card {grid-template-columns:1fr}
-  .slife-cinema-stage {aspect-ratio:16/10;min-height:0;height:auto}
+  .slife-feature-card {grid-template-columns:1fr;height:auto}
+  .slife-cinema-stage {aspect-ratio:16/10;height:auto}
   .slife-vreel-wrap {max-height:560px}
 }
 .slife-vreel-head {
@@ -937,11 +939,19 @@ main :is(.inst-monograph,.cp-prose,.event-copy) p {text-align:left}
 html.still .slife-cinema-img.is-kenburns,html.still .slife-cinema-progress span.is-running {animation:none}
 html.still .slife-cinema-curtain {transition:none}
 
-/* ============ #2 College Banner — Restore Full-Bleed Edge-to-Edge Size (No Side White Bars) + Smooth Scroll Fade ============ */
+/* ============ #3 College Banner — Smooth Shutter Close-Up (Bottom Gold Line Glides Up) ============ */
 .cp-top-banner {
   background:#fff;
-  transform-origin:center top;
-  will-change:transform,opacity;
+  display:grid;
+  grid-template-rows:1fr;
+  border-bottom:3px solid var(--accent);
+  transition:grid-template-rows 420ms cubic-bezier(.22,1,.36,1);
+}
+.cp-top-banner.is-closed {
+  grid-template-rows:0fr;
+}
+.cp-top-banner-clip {
+  overflow:hidden;min-height:0;
 }
 .cp-top-banner-btn:not(.is-photo) {
   width:100%;max-width:none;margin-inline:0;
@@ -951,8 +961,8 @@ html.still .slife-cinema-curtain {transition:none}
 }
 .cp-top-banner-btn.is-photo {height:auto}
 .cp-top-banner-btn.is-photo img {width:100%;aspect-ratio:1920/625;height:auto;object-fit:cover;object-position:center 38%}
-@media(prefers-reduced-motion:reduce){.cp-top-banner {transform:none!important;opacity:1!important}}
-html.still .cp-top-banner {transform:none!important;opacity:1!important}
+@media(prefers-reduced-motion:reduce){.cp-top-banner {transition:none}}
+html.still .cp-top-banner {transition:none}
 
 /* ============ #4 About Us Opening with Darkened UM Building Background ============ */
 .about-opening.has-campus-bg {
@@ -1055,13 +1065,19 @@ html.still .cp-top-banner {transform:none!important;opacity:1!important}
 }
 .inst-cinema-bg {
   position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%;
-  filter:brightness(.26) saturate(.68);z-index:0;pointer-events:none;
+  filter:brightness(.44) saturate(.84);z-index:0;pointer-events:none;
 }
 .inst-cinema-scrim {
   position:absolute;inset:0;z-index:1;pointer-events:none;
   background:
-    radial-gradient(circle at 82% 45%,rgba(13,59,42,.25),rgba(4,16,11,.9) 68%),
-    linear-gradient(105deg,rgba(4,16,11,.94) 0%,rgba(6,24,17,.82) 56%,rgba(4,14,10,.92) 100%);
+    radial-gradient(circle at 82% 45%,rgba(13,59,42,.22),rgba(4,16,11,.84) 68%),
+    linear-gradient(105deg,rgba(4,16,11,.88) 0%,rgba(6,24,17,.68) 54%,rgba(4,14,10,.82) 100%);
+}
+.sch-cinema-hero .inst-cinema-bg {
+  filter:brightness(.62) saturate(.92);object-position:center 46%;
+}
+.sch-cinema-hero .inst-cinema-scrim {
+  background:linear-gradient(104deg,rgba(6,22,16,.84) 0%,rgba(6,24,17,.52) 52%,rgba(6,20,14,.74) 100%);
 }
 .inst-cinema-grid {
   position:relative;z-index:2;
@@ -1177,54 +1193,59 @@ html.still .cp-top-banner {transform:none!important;opacity:1!important}
   .research-folio-slip {grid-template-columns:54px minmax(0,1fr);padding:20px}
 }
 
-/* ============ #8 & Sketch #9 CESDEV Objectives — Giant Gold Number Intersecting Box Left Wall ============ */
+/* ============ #8 & Sketch #9 CESDEV Objectives — Giant Gold Number Intersecting Box Left Wall (No Text Overlap) ============ */
 .obj-sketch-grid {
-  list-style:none;margin:clamp(28px,3.5vw,44px) 0 0;padding:0 0 0 28px;
+  list-style:none;margin:clamp(24px,3vw,36px) 0 0;padding:0 0 0 46px;
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:clamp(42px,4.8vw,68px);align-items:stretch;
+  gap:clamp(48px,5.2vw,74px);align-items:stretch;
 }
 .obj-sketch-card {
   position:relative;background:var(--paper);
   border:3px solid var(--green);border-left:0;
-  padding:28px 26px 28px 54px;
-  display:flex;align-items:center;min-height:185px;
+  padding:28px 24px 28px 74px;
+  display:flex;align-items:center;min-height:175px;
 }
-/* Small top-left and bottom-left corner returns so the border visibly breaks around the giant numeral, matching the sketch! */
 .obj-sketch-card::before,.obj-sketch-card::after {
   content:"";position:absolute;left:0;width:3px;background:var(--green);
 }
-.obj-sketch-card::before {top:-3px;height:18px}
-.obj-sketch-card::after {bottom:-3px;height:18px}
+.obj-sketch-card::before {top:-3px;height:20px}
+.obj-sketch-card::after {bottom:-3px;height:20px}
 .obj-sketch-num {
-  position:absolute;left:-34px;top:50%;transform:translateY(-50%);z-index:2;
-  font:700 clamp(7.2rem,9.5vw,9.4rem)/.76 var(--f-display);
+  position:absolute;left:-42px;top:50%;transform:translateY(-50%);z-index:2;
+  width:76px;text-align:center;
+  font:700 clamp(5.2rem,6.6vw,6.4rem)/.82 var(--f-display);
   color:#d9a628;font-variant-numeric:lining-nums;user-select:none;pointer-events:none;
   text-shadow:
-    -4px 0 0 var(--paper),
-    4px 0 0 var(--paper),
-    0 -4px 0 var(--paper),
-    0 4px 0 var(--paper),
-    0 6px 16px rgba(7,34,24,.12);
+    -5px 0 0 var(--paper),
+    5px 0 0 var(--paper),
+    0 -5px 0 var(--paper),
+    0 5px 0 var(--paper),
+    0 6px 16px rgba(7,34,24,.1);
 }
 .obj-sketch-card p {
-  margin:0;font:500 1.02rem/1.64 var(--f-sans);color:var(--ink);position:relative;z-index:1;
+  margin:0;font:500 1rem/1.62 var(--f-sans);color:var(--ink);position:relative;z-index:1;
 }
 @media(max-width:980px){
-  .obj-sketch-grid {grid-template-columns:1fr;gap:34px;padding-left:34px}
+  .obj-sketch-grid {grid-template-columns:1fr;gap:30px;padding-left:46px}
 }
 
-/* ============ #9 (Image 10) Service-Learning Preparation — 5-Step Architectural Staircase ============ */
+/* ============ #10 Service-Learning Preparation — Ascending 5-Step Staircase (Phase 1 Bottom-Left -> Phase 5 Top-Right) ============ */
+.inst-block.inst-block-tight {
+  margin-block:0;padding-block:clamp(28px,3.2vw,42px);
+}
+.about-section-head.is-wide-caption {margin-bottom:22px}
+.about-section-head.is-wide-caption p {max-width:none;width:100%}
 .prep-staircase {
-  list-style:none;margin:clamp(24px,3vw,36px) 0 48px;padding:0;
-  display:flex;flex-direction:column;gap:0;
+  list-style:none;margin:0;padding:0;
+  display:flex;flex-direction:column-reverse;gap:0;
 }
 .stair-step {
-  position:relative;display:grid;grid-template-columns:116px minmax(0,1fr);
+  position:relative;display:grid;grid-template-columns:112px minmax(0,1fr);
   width:min(640px,100%);
   background:#fff;border:1.5px solid color-mix(in srgb,var(--green) 24%,var(--line));
   border-radius:12px;overflow:hidden;
-  box-shadow:0 14px 30px -24px rgba(7,34,24,.45);
-  margin-top:-1px;
+  box-shadow:0 14px 30px -24px rgba(7,34,24,.42);
+  margin-bottom:-1px;
 }
 .stair-step.step-1 {margin-left:0%}
 .stair-step.step-2 {margin-left:9%}
@@ -1233,14 +1254,14 @@ html.still .cp-top-banner {transform:none!important;opacity:1!important}
 .stair-step.step-5 {margin-left:36%}
 .stair-riser {
   background:var(--green);color:var(--accent);
-  display:flex;align-items:center;justify-content:center;padding:18px 14px;
+  display:flex;align-items:center;justify-content:center;padding:16px 14px;
   border-right:3px solid var(--accent);
 }
 .stair-badge {
-  font:700 .78rem/1.1 var(--f-sans);letter-spacing:.12em;text-transform:uppercase;text-align:center;
+  font:700 .76rem/1.1 var(--f-sans);letter-spacing:.12em;text-transform:uppercase;text-align:center;
 }
-.stair-tread {padding:18px 22px;display:flex;align-items:center}
-.stair-tread p {margin:0;font-size:.98rem;line-height:1.58;color:var(--ink)}
+.stair-tread {padding:16px 22px;display:flex;align-items:center}
+.stair-tread p {margin:0;font-size:.98rem;line-height:1.56;color:var(--ink)}
 @media(max-width:1080px){
   .stair-step {width:min(580px,100%)}
   .stair-step.step-2 {margin-left:5%}
@@ -1249,9 +1270,9 @@ html.still .cp-top-banner {transform:none!important;opacity:1!important}
   .stair-step.step-5 {margin-left:20%}
 }
 @media(max-width:740px){
-  .prep-staircase {gap:10px}
+  .prep-staircase {flex-direction:column;gap:10px}
   .stair-step,.stair-step.step-2,.stair-step.step-3,.stair-step.step-4,.stair-step.step-5 {
-    width:100%;margin-left:0;margin-top:0;grid-template-columns:88px minmax(0,1fr);
+    width:100%;margin-left:0;margin-bottom:0;grid-template-columns:88px minmax(0,1fr);
   }
 }
 
@@ -1734,30 +1755,33 @@ html.still .cp-top-banner {transform:none!important;opacity:1!important}
 }
 @media(max-width:560px){.cmap-rooms {grid-template-columns:1fr}}
 
-/* ============ #6 Compact 10 Benefits of Outreach & Engagement (Zero Wasted Whitespace) ============ */
-.benefits-compact {display:flex;flex-direction:column;gap:22px}
+/* ============ #9 Compact 10 Benefits of Outreach & Engagement — Open Architectural Rule Ledger (No Plain Boxes) ============ */
+.inst-band.is-tight-band {padding-block:clamp(26px,3.2vw,42px)}
+.benefits-compact {display:flex;flex-direction:column;gap:18px}
 .benefits-compact-head {
-  display:flex;align-items:center;gap:20px;flex-wrap:wrap;
-  padding-bottom:18px;border-bottom:2px solid var(--green);
+  display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+  padding-bottom:14px;border-bottom:2px solid var(--green);
 }
 .benefits-compact-num {
-  font:700 clamp(2.8rem,4.2vw,3.8rem)/.88 var(--f-serif);color:var(--gold-deep);
+  font:700 clamp(2.6rem,3.8vw,3.4rem)/.88 var(--f-serif);color:var(--gold-deep);
   letter-spacing:-.04em;flex:none;
 }
-.benefits-compact-title {display:flex;flex-direction:column;gap:4px}
-.benefits-compact-title h2 {margin:0;color:var(--green);font-size:clamp(1.5rem,2.4vw,2rem)}
-.benefits-compact-title p {margin:0;font-size:.96rem;color:var(--muted)}
+.benefits-compact-title {display:flex;flex-direction:column;gap:3px}
+.benefits-compact-title h2 {margin:0;color:var(--green);font-size:clamp(1.45rem,2.3vw,1.9rem)}
+.benefits-compact-title p {margin:0;font-size:.95rem;color:var(--muted)}
 .benefits-compact-grid {
   list-style:none;margin:0;padding:0;
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(28px,4vw,56px);row-gap:0;
 }
 .benefits-compact-item {
-  display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:baseline;
-  padding:12px 16px;background:rgba(255,255,255,.78);
-  border:1px solid color-mix(in srgb,var(--green) 14%,var(--line));border-radius:10px;
+  display:grid;grid-template-columns:38px minmax(0,1fr);gap:14px;align-items:baseline;
+  padding:13px 4px;background:transparent;border:0;border-radius:0;
+  border-bottom:1px solid color-mix(in srgb,var(--green) 16%,transparent);
 }
 .benefits-compact-idx {
-  font:italic 700 1.05rem/1 var(--f-serif);color:var(--gold-deep);font-variant-numeric:lining-nums;
+  font:700 .96rem/1 var(--f-serif);color:var(--gold-deep);
+  font-variant-numeric:lining-nums tabular-nums;text-align:right;
+  padding-right:8px;border-right:2px solid color-mix(in srgb,var(--accent) 65%,transparent);
 }
 .benefits-compact-item p {margin:0;font:600 .98rem/1.44 var(--f-sans);color:var(--green)}
 @media(max-width:740px){.benefits-compact-grid {grid-template-columns:1fr}}
@@ -1814,3 +1838,196 @@ html.still .cp-top-banner {transform:none!important;opacity:1!important}
 }
 @media(max-width:1120px){.four-cs-showcase {grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.four-cs-showcase {grid-template-columns:1fr}}
+
+
+/* ============ #2 College Detail — Refined Proportional Leader Portrait Size ============ */
+.cp-hero {
+  grid-template-columns:minmax(0,1.85fr) minmax(210px,268px);
+  align-items:center;
+}
+.cp-hero.is-multi {
+  grid-template-columns:minmax(0,1.35fr) minmax(350px,440px);
+  align-items:center;
+}
+.cp-hero:not(.is-multi) .cp-portrait-frame {max-width:268px;margin-left:auto}
+@media(max-width:960px){
+  .cp-hero,.cp-hero.is-multi {grid-template-columns:1fr}
+  .cp-hero:not(.is-multi) .cp-portrait-frame {max-width:280px;margin-left:0}
+}
+
+/* ============ #4 College Programs Offered — Full-Bleed Forest-Green Band (No Side-by-Side Blocks) ============ */
+.cp-programs-band {
+  margin-inline:calc(var(--pad) * -1);
+  margin-top:clamp(28px,3.6vw,44px);
+  padding:clamp(34px,4.2vw,52px) var(--pad);
+  background:radial-gradient(circle at 88% 14%,rgba(226,185,74,.16),transparent 46%),
+             linear-gradient(155deg,#104531 0%,var(--green) 52%,var(--green-deep) 100%);
+  color:var(--paper);
+}
+.cp-programs-band-head {margin-bottom:clamp(18px,2.4vw,28px)}
+.cp-programs-band-head h2 {
+  margin:0;font:700 clamp(1.8rem,2.8vw,2.45rem)/1.12 var(--f-serif);color:#fff;
+}
+.pex-band-list {
+  list-style:none;margin:0;padding:0;
+  border-top:1px solid rgba(250,249,246,.22);
+}
+.pex-band-row {
+  display:grid;grid-template-columns:126px minmax(0,1fr) auto;
+  gap:16px clamp(20px,3vw,42px);align-items:start;
+  padding:clamp(20px,2.4vw,28px) 0;
+  border-bottom:1px solid rgba(250,249,246,.16);
+}
+.pex-band-idx {display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding-top:2px}
+.pex-band-num {
+  font:700 clamp(1.9rem,2.6vw,2.35rem)/.9 var(--f-serif);color:var(--accent);
+  font-variant-numeric:lining-nums;
+}
+.pex-band-main {display:flex;flex-direction:column;gap:8px;min-width:0}
+.pex-band-title {
+  margin:0;font:700 clamp(1.25rem,1.8vw,1.62rem)/1.24 var(--f-serif);color:#fff;
+}
+.page .pex-band-note,.pex-band-note {
+  margin:0;font-size:.96rem;line-height:1.58;color:rgba(250,249,246,.84);max-width:66ch;
+}
+.pex-band-majors {margin-top:8px;padding-top:12px;border-top:1px dashed rgba(226,185,74,.3)}
+.pex-band-majors-head {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;
+}
+.pex-band-majors-head h4 {
+  margin:0;font:700 .76rem/1.2 var(--f-sans);letter-spacing:.11em;text-transform:uppercase;color:var(--accent);
+}
+.pex-band-majors-head h4 span {color:rgba(250,249,246,.72);font-weight:600}
+.pex-band-majors .pex-search {
+  background:rgba(7,34,24,.55);border-color:rgba(250,249,246,.26);color:rgba(250,249,246,.84);min-height:34px;
+}
+.pex-band-majors .pex-search input {color:#fff;width:130px;font-size:.86rem}
+.pex-band-majors .pex-search input::placeholder {color:rgba(250,249,246,.56)}
+.pex-band-majors ul {list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.pex-band-majors li {
+  padding:6px 13px;border-radius:999px;
+  background:rgba(250,249,246,.11);border:1px solid rgba(250,249,246,.2);
+  color:#fff;font:600 .88rem/1.25 var(--f-sans);
+}
+.pex-band-action {padding-top:6px;white-space:nowrap}
+@media(max-width:900px){
+  .pex-band-row {grid-template-columns:1fr;gap:12px}
+  .pex-band-idx {flex-direction:row;align-items:center;gap:12px}
+}
+
+/* ============ #6 PRC Board Examination Performance — Aligned Columns & Monumental Percentage ============ */
+.sch-prc-row {
+  grid-template-columns:154px minmax(0,1fr) auto;
+  gap:16px 24px;align-items:center;
+  padding:18px 22px;
+}
+.sch-prc-row strong {
+  font:700 1.25rem/1.1 var(--f-serif);color:var(--accent);white-space:nowrap;
+}
+.sch-prc-date {display:flex;flex-direction:column;gap:3px;min-width:0}
+.sch-prc-date span {font:700 1.02rem/1.25 var(--f-sans);color:#fff}
+.sch-prc-date small {font-size:.86rem;color:rgba(250,249,246,.72)}
+.sch-prc-row .sch-prc-rate {
+  display:flex;align-items:baseline;justify-content:flex-end;gap:8px;white-space:nowrap;
+}
+.sch-prc-row .sch-prc-pct {
+  font:700 clamp(2.25rem,3.4vw,3rem)/.9 var(--f-serif);color:var(--accent);
+  font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.02em;
+}
+.sch-prc-row .sch-prc-unit {
+  font:700 .78rem/1 var(--f-sans);letter-spacing:.11em;text-transform:uppercase;
+  color:rgba(250,249,246,.82);
+}
+@media(max-width:640px){
+  .sch-prc-row {grid-template-columns:minmax(0,1fr) auto;row-gap:8px;padding:16px}
+  .sch-prc-row strong {grid-column:1;grid-row:1}
+  .sch-prc-date {grid-column:1;grid-row:2}
+  .sch-prc-rate {grid-column:2;grid-row:1 / span 2;flex-direction:column;align-items:flex-end;gap:4px}
+}
+
+/* ============ #7 Zoomable UM Campus Map Toolbar + Redesigned Archival Building Index ============ */
+.cmap-tools {display:inline-flex;align-items:center;gap:4px}
+.cmap-tool-btn,.cmap-tool-pct {
+  min-height:34px;min-width:34px;padding:0 10px;border-radius:8px;
+  border:1px solid color-mix(in srgb,var(--green) 22%,var(--line));
+  background:var(--paper);color:var(--green);
+  font:700 .88rem/1 var(--f-sans);cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;
+  transition:background-color .15s var(--ease-out),color .15s var(--ease-out);
+}
+.cmap-tool-pct {font-size:.78rem;min-width:52px;font-variant-numeric:tabular-nums}
+.cmap-tool-btn:disabled {opacity:.42;cursor:default}
+@media(hover:hover) and (pointer:fine){
+  .cmap-tool-btn:not(:disabled):hover,.cmap-tool-pct:hover {background:var(--green);border-color:var(--green);color:var(--paper)}
+}
+.cmap-svg-wrap {touch-action:none;user-select:none}
+.cmap-svg-wrap.is-zoomed {cursor:grab}
+.cmap-svg-wrap.is-zoomed:active {cursor:grabbing}
+.cmap-viewport {transition:transform 160ms var(--ease-out)}
+.cmap-svg-wrap.is-zoomed:active .cmap-viewport {transition:none}
+
+.cmap-index {
+  background:#fff;border:1px solid var(--line);border-top:3px solid var(--green);
+  border-radius:18px;padding:10px 18px;display:flex;flex-direction:column;
+  box-shadow:0 18px 40px -32px rgba(7,34,24,.35);
+}
+.cmap-index-list {list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.cmap-index-item {border-bottom:1px solid var(--line)}
+.cmap-index-item:last-child {border-bottom:0}
+.cmap-index-trigger {
+  width:100%;display:grid;grid-template-columns:34px minmax(0,1fr) 20px;gap:12px;align-items:center;
+  padding:13px 4px;border:0;background:transparent;text-align:left;cursor:pointer;
+}
+.cmap-index-badge {
+  width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
+  background:var(--sage);color:var(--green);font:700 .92rem/1 var(--f-serif);
+  transition:background-color .16s var(--ease-out),color .16s var(--ease-out);
+}
+.cmap-index-item.is-open .cmap-index-badge {background:var(--green);color:var(--accent)}
+.cmap-index-title {display:flex;flex-direction:column;gap:2px;min-width:0}
+.cmap-index-title strong {font:700 .98rem/1.28 var(--f-serif);color:var(--green)}
+.cmap-index-title small {font:500 .8rem/1.3 var(--f-sans);color:var(--muted)}
+.cmap-index-chev {color:var(--green-bright);display:grid;place-items:center}
+.cmap-index-body {
+  padding:0 4px 16px 46px;display:flex;flex-direction:column;gap:12px;
+}
+.cmap-index-rooms {
+  list-style:none;margin:0;padding:10px 0 0;border-top:1px dashed var(--line);
+  display:flex;flex-wrap:wrap;gap:6px;
+}
+.cmap-index-rooms li {
+  padding:5px 10px;border-radius:6px;background:var(--parchment);
+  font:500 .8rem/1.3 var(--f-sans);color:var(--ink);
+}
+.cmap-index-foot {display:flex}
+.cmap-index-filter {
+  display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;
+  border:0;background:var(--green);color:var(--paper);
+  font:650 .82rem/1.1 var(--f-sans);cursor:pointer;
+}
+.cmap-index-filter.is-active {background:var(--gold-tint);color:var(--green);border:1px solid color-mix(in srgb,var(--gold-deep) 35%,transparent)}
+@media(hover:hover) and (pointer:fine){
+  .cmap-index-filter:not(.is-active):hover {background:var(--green-2)}
+}
+
+/* ============ #11 Events Calendar — Dark-Forest & Brass-Gold Matching Filter Pills ============ */
+.events .chips {gap:8px}
+.events .chips .chip {
+  background:rgba(250,249,246,.07);
+  border:1.5px solid rgba(250,249,246,.24);
+  border-bottom-width:1.5px;
+  color:rgba(250,249,246,.84);
+  font:600 .88rem/1 var(--f-sans);
+  box-shadow:none;
+}
+.events .chips .chip.is-on {
+  background:var(--accent);
+  border-color:var(--accent);
+  color:var(--green-deep);
+  font-weight:700;
+}
+@media(hover:hover) and (pointer:fine){
+  .events .chips .chip:hover:not(.is-on) {
+    background:rgba(250,249,246,.14);border-color:rgba(226,185,74,.55);color:#fff;
+  }
+}

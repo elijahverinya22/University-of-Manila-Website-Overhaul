@@ -233,7 +233,7 @@ export function CommunityDevelopment() {
         </ol>
       </div>
 
-      <div className="inst-band inst-band-parchment">
+      <div className="inst-band inst-band-parchment is-tight-band">
         <div className="benefits-compact">
           <header className="benefits-compact-head">
             <span className="benefits-compact-num" aria-hidden="true">{communityData.benefits.length}</span>
@@ -253,8 +253,8 @@ export function CommunityDevelopment() {
         </div>
       </div>
 
-      <div className="inst-block">
-        <div className="about-section-head">
+      <div className="inst-block inst-block-tight">
+        <div className="about-section-head is-wide-caption">
           <h2>Preparing Students for Service-Learning Projects</h2>
           <p>{communityData.serviceLearningIntro}</p>
         </div>
@@ -428,7 +428,7 @@ export function Linkages() {
         )}
       </div>
 
-      <div className="inst-band inst-band-parchment">
+      <div className="inst-band inst-band-parchment is-tight-band">
         <div className="inst-ojt-grid">
           <figure className="inst-ojt-media">
             <button type="button" onClick={() => setLightboxIdx(0)} aria-label="Enlarge On-the-Job Training poster">

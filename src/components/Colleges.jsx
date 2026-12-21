@@ -96,12 +96,14 @@ function CollegeDetail({ college }) {
   const [tab, setTab] = useState('overview')
   const [lightboxIdx, setLightboxIdx] = useState(null)
   const [activeAttr, setActiveAttr] = useState(0)
+  const [bannerClosed, setBannerClosed] = useState(false)
 
   useEffect(() => {
     setUnitIdx(0)
     setTab('overview')
     setLightboxIdx(null)
     setActiveAttr(0)
+    setBannerClosed(false)
   }, [college.slug])
 
   useEffect(() => {
@@ -109,18 +111,13 @@ function CollegeDetail({ college }) {
   }, [unitIdx])
 
   const workspaceRef = useRef(null)
-  const bannerRef = useRef(null)
 
   useEffect(() => {
-    const el = bannerRef.current
-    if (!el) return
     let raf = 0
     const sync = () => {
       raf = 0
-      const p = Math.min(1, Math.max(0, window.scrollY / 220))
-      el.style.opacity = String(1 - p)
-      el.style.transform = `translate3d(0, ${(-p * 26).toFixed(1)}px, 0) scale(${(1 - p * 0.035).toFixed(4)})`
-      el.style.pointerEvents = p > 0.85 ? 'none' : ''
+      const y = window.scrollY
+      setBannerClosed((prev) => (prev ? y > 8 : y > 44))
     }
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(sync) }
     sync()
@@ -223,17 +220,20 @@ function CollegeDetail({ college }) {
 
   return (
     <div className="cp-page-wrap">
-      <div className="cp-top-banner" ref={bannerRef}>
-        <button
-          type="button"
-          className={`cp-top-banner-btn${isOfficialBanner ? '' : ' is-photo'}`}
-          onClick={() => setLightboxIdx(bannerIndex)}
-          aria-label={`Enlarge ${college.name} official banner`}
-        >
-          <img src={college.banner} alt={`${college.name} official banner`} fetchPriority="high" />
-          <span className="cp-top-banner-scrim" aria-hidden="true" />
-          <span className="photo-cue" aria-hidden="true"><Icon name="expand" size={16} /></span>
-        </button>
+      <div className={`cp-top-banner${bannerClosed ? ' is-closed' : ''}`}>
+        <div className="cp-top-banner-clip">
+          <button
+            type="button"
+            className={`cp-top-banner-btn${isOfficialBanner ? '' : ' is-photo'}`}
+            onClick={() => setLightboxIdx(bannerIndex)}
+            aria-label={`Enlarge ${college.name} official banner`}
+            tabIndex={bannerClosed ? -1 : 0}
+          >
+            <img src={college.banner} alt={`${college.name} official banner`} fetchPriority="high" />
+            <span className="cp-top-banner-scrim" aria-hidden="true" />
+            <span className="photo-cue" aria-hidden="true"><Icon name="expand" size={16} /></span>
+          </button>
+        </div>
       </div>
 
       <nav className="crumb" aria-label="Breadcrumb">
@@ -355,8 +355,9 @@ function CollegeDetail({ college }) {
       </header>
 
       {allPrograms.length > 0 && (
-        <div className="cp-programs-section" aria-label={allPrograms.length === 1 ? 'Program offered' : 'Programs offered'}>
-          <div className="cp-programs-head">
+        <div className="cp-programs-band" aria-label={allPrograms.length === 1 ? 'Program offered' : 'Programs offered'}>
+          <div className="cp-programs-band-head">
+            <span className="tab-hero-eyebrow">Academic Offerings</span>
             <h2>{allPrograms.length === 1 ? 'Program Offered' : 'Programs Offered'}</h2>
           </div>
           <ProgramExplorer

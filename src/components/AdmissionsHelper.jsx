@@ -254,11 +254,21 @@ export default function AdmissionsHelper({initial,tuitionOnly}){
           <h3>{scholarshipsOverview.recognition.prcTitle}</h3>
           <p>{scholarshipsOverview.recognition.prcSummary}</p>
           <div className="sch-prc-list">
-            {scholarshipsOverview.recognition.prcResults.map(r=><div className="sch-prc-row" key={r.period}>
-              <strong>{r.rank}</strong>
-              <div><span>{r.period}</span><small>{r.bracket}</small></div>
-              <b>{r.rate}</b>
-            </div>)}
+            {scholarshipsOverview.recognition.prcResults.map(r => {
+              const parts = String(r.rate).trim().split(/\s+/)
+              const pct = parts[0] || r.rate
+              const label = parts.slice(1).join(' ')
+              return (
+                <div className="sch-prc-row" key={r.period}>
+                  <strong>{r.rank}</strong>
+                  <div className="sch-prc-date"><span>{r.period}</span><small>{r.bracket}</small></div>
+                  <b className="sch-prc-rate">
+                    <span className="sch-prc-pct">{pct}</span>
+                    {label && <small className="sch-prc-unit">{label}</small>}
+                  </b>
+                </div>
+              )
+            })}
           </div>
         </div>
       </div>
